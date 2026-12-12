@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>09 · Type Assertion, unknown &amp; never — Learning Guide</title>
+  <meta name="description" content="Learn TypeScript type assertions, the unknown type, and the never type with interactive examples, mental models, and exercises for Vue 3 and React.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6a7282;
+      --code-bg: #f8f9fa;
+      --border: #e1e4e8;
+      --accent: #2b6cb0;
+      --accent-soft: #ebf4ff;
+      --success: #276749;
+      --success-soft: #f0fff4;
+      --warning: #b7791f;
+      --warning-soft: #fffaf0;
+      --error: #c53030;
+      --error-soft: #fff5f5;
+      --card-bg: #fafafa;
+      --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --code-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: #1a3a5c;
+      --success: #3fb950;
+      --success-soft: #0d2818;
+      --warning: #d29922;
+      --warning-soft: #2d2006;
+      --error: #f85149;
+      --error-soft: #2d1010;
+      --card-bg: #161b22;
+      --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+
+    /* Layout */
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+
+    /* Header */
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+
+    /* Progress bar */
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+
+    /* TOC */
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    .toc .toc-l2 { padding-left: 1rem; font-size: 0.82rem; }
+
+    /* Sections */
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+
+    /* Articles */
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+
+    /* Cards grid */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+    /* Mental model callout */
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+
+    /* Diagram */
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+
+    /* Code blocks */
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code[class*="language-"], :not(pre) > code {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.15em 0.4em; font-size: 0.9em;
+    }
+
+    /* Code annotations (CSS-only tooltips) */
+    .annotated { position: relative; cursor: help; }
+    .annotated::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 0.4rem 0.75rem; border-radius: 4px;
+      font-size: 0.78rem; white-space: nowrap; pointer-events: none; opacity: 0;
+      transition: opacity 0.2s; z-index: 10; font-style: normal;
+    }
+    .annotated:hover::after { opacity: 1; }
+
+    /* Framework examples */
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+
+    /* Comparison (wrong vs right) */
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+
+    /* Exercise accordions */
+    .exercise {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 1rem; overflow: hidden;
+    }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem;
+      list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty {
+      font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px;
+      font-weight: 500; text-transform: uppercase;
+    }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+
+    /* Noscript warning */
+.noscript-warning {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.noscript-warning a { color: var(--accent); font-weight: 600; }
+
+    /* Playground button */
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+
+    /* Next / Prev navigation */
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+
+    /* Print styles */
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .interactive,
+      .btn-show, .btn-hide, .exercise summary::before,
+      footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      .toc { display: block !important; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 50%; width: 44px; height: 44px;
+      font-size: 1.2rem; cursor: pointer; display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 100;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .scroll-top:hover { transform: scale(1.1); opacity: 0.9; }
+    .scroll-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+  </style>
+
+  <!-- Theme init (prevents flash) -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>09 · Type Assertion, <code>unknown</code> &amp; <code>never</code></h1>
+      <p class="subtitle">Three edges of TypeScript's type system — when to use them, when to avoid them, and how they work together for defensive coding.</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <!-- ===== TOC ===== -->
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+
+    <!-- ===== SECTION 1: Key Concepts ===== -->
+    <section id="key-concepts">
+      <h2>Key Concepts to Remember</h2>
+
+      <!-- Concept 1: unknown -->
+      <article id="concept-unknown">
+        <h3><code>unknown</code> — The Type-Safe Top Type</h3>
+        <p><code>unknown</code> is the type-safe counterpart to <code>any</code>. Every type is assignable to <code>unknown</code>, but nothing can be done with an <code>unknown</code> value without narrowing it first. This forces you to validate before you use — exactly what you want at system boundaries.</p>
+
+        <div class="mental-model">
+          <h4>💡 Mental Model</h4>
+          <p>"A locked vault — you know a treasure is inside, but you can't touch it until you unlock it with the right key (a type guard). The vault doesn't stop you from opening it; it just makes you prove you know what you're doing."</p>
+        </div>
+
+        <figure class="diagram">
+          <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+            <defs>
+              <marker id="pipeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+            <rect x="10" y="65" width="120" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4"/>
+            <text x="70" y="90" text-anchor="middle" font-size="12" fill="var(--accent)" font-weight="700">value: unknown</text>
+            <text x="70" y="50" text-anchor="middle" font-size="8" fill="var(--muted)">🔒 Locked Vault</text>
+            <line x1="130" y1="85" x2="170" y2="85" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+            <polygon points="180,60 240,85 180,110 120,85" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+            <text x="180" y="88" text-anchor="middle" font-size="9" fill="var(--warning)" font-weight="600">typeof guard</text>
+            <line x1="240" y1="65" x2="380" y2="65" stroke="var(--success)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+            <rect x="380" y="55" width="100" height="28" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+            <text x="430" y="73" text-anchor="middle" font-size="10" fill="var(--text)" font-weight="600">string</text>
+            <line x1="180" y1="110" x2="180" y2="130" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4"/>
+            <text x="165" y="125" text-anchor="end" font-size="8" fill="var(--muted)">no</text>
+            <polygon points="180,135 240,160 180,185 120,160" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+            <text x="180" y="163" text-anchor="middle" font-size="9" fill="var(--warning)" font-weight="600">instanceof</text>
+            <line x1="240" y1="142" x2="380" y2="142" stroke="var(--success)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+            <rect x="380" y="132" width="100" height="28" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+            <text x="430" y="150" text-anchor="middle" font-size="10" fill="var(--text)" font-weight="600">Date</text>
+            <line x1="180" y1="185" x2="180" y2="200" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4"/>
+            <text x="430" y="198" text-anchor="middle" font-size="8" fill="var(--muted)">Each guard unlocks one possible type</text>
+          </svg>
+          <figcaption>The <code>unknown</code> vault stays locked until a type guard provides the right key</figcaption>
+        </figure>
+
+        <div class="code-example">
+          <h4>Narrowing <code>unknown</code> Before Use</h4>
+          <pre><code class="language-typescript">function processValue(value: unknown): string {
+  if (typeof value === "string") {
+    return `Message: ${value.toUpperCase()}`;
+  }
+  if (typeof value === "number") {
+    return `Count: ${value.toFixed(2)}`;
+  }
+  if (value instanceof Date) {
+    return `Date: ${value.toISOString()}`;
+  }
+  if (value instanceof Error) {
+    return `Error: ${value.message}`;
+  }
+  if (Array.isArray(value)) {
+    return `Array of ${value.length} items`;
+  }
+  if (typeof value === "object" && value !== null) {
+    return "Some other object";
+  }
+  return "Unrecognized value";
+}</code></pre>
+        </div>
+
+        <div class="framework-example vue">
+          <div class="framework-label vue">🟢 Vue 3 — Composable Returning unknown</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref, onMounted } from 'vue'
+
+function useUserData(id: number) {
+  const data = ref&lt;unknown&gt;(null)
+  const loading = ref(true)
+  const error = ref&lt;string | null&gt;(null)
+
+  onMounted(async () =&gt; {
+    try {
+      const res = await fetch(`/api/users/${id}`)
+      data.value = await res.json()
+    } catch (e) {
+      error.value = 'Failed to load user'
+    } finally {
+      loading.value = false
+    }
+  })
+
+  return { data, loading, error }
+}
+
+const { data, loading, error } = useUserData(1)
+
+function getUserName(): string {
+  if (typeof data.value !== 'object' || data.value === null) {
+    return 'Unknown user'
+  }
+  const obj = data.value as Record&lt;string, unknown&gt;
+  return typeof obj.name === 'string' ? obj.name : 'Anonymous'
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;p v-if="loading"&gt;Loading...&lt;/p&gt;
+  &lt;p v-else-if="error"&gt;{{ error }}&lt;/p&gt;
+  &lt;p v-else&gt;Hello, {{ getUserName() }}&lt;/p&gt;
+&lt;/template&gt;</code></pre>
+        </div>
+
+        <div class="framework-example react">
+          <div class="framework-label react">⚛️ React — Fetch Hook Returning unknown</div>
+          <pre><code class="language-tsx">import { useState, useEffect } from 'react';
+
+function useFetch(url: string) {
+  const [data, setData] = useState&lt;unknown&gt;(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() =&gt; {
+    fetch(url)
+      .then(r =&gt; r.json())
+      .then(setData)
+      .finally(() =&gt; setLoading(false));
+  }, [url]);
+
+  return { data, loading };
+}
+
+function UserProfile({ userId }: { userId: number }) {
+  const { data, loading } = useFetch(`/api/users/${userId}`);
+
+  if (loading) return &lt;p&gt;Loading...&lt;/p&gt;;
+
+  if (typeof data !== "object" || data === null) {
+    return &lt;p&gt;Invalid user data&lt;/p&gt;;
+  }
+
+  const user = data as Record&lt;string, unknown&gt;;
+  const name = typeof user.name === "string" ? user.name : "Anonymous";
+
+  return &lt;h1&gt;{name}&lt;/h1&gt;;
+}</code></pre>
+        </div>
+
+      </article>
+
+      <!-- Concept 2: Type Assertions -->
+      <article id="concept-assertions">
+        <h3>Type Assertions — <code>as</code>, <code>as const</code>, Double Assertions</h3>
+        <p>Type assertions (<code>as</code>) tell TypeScript "I know more than you." They're a compile-time-only operation — no runtime transform, no type check. Use them when you have external knowledge the compiler can't infer, but always verify at runtime when data crosses a boundary.</p>
+
+        <div class="mental-model">
+          <h4>💡 Mental Model</h4>
+          <p>"A signed affidavit — you're telling the compiler a value has a certain type. If you're wrong, runtime crashes are your responsibility, not the compiler's. The more you use assertions, the more trust you ask the compiler to extend. Use them like a surgeon uses a scalpel: precisely and sparingly."</p>
+        </div>
+
+        <figure class="diagram">
+          <svg viewBox="0 0 500 130" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+            <rect x="10" y="40" width="150" height="24" rx="12" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1"/>
+            <text x="85" y="55" text-anchor="middle" font-size="9" fill="var(--success)" font-weight="600">Safest</text>
+            <rect x="170" y="40" width="150" height="24" rx="12" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1"/>
+            <text x="245" y="55" text-anchor="middle" font-size="9" fill="var(--warning)" font-weight="600">Use with Care</text>
+            <rect x="330" y="40" width="150" height="24" rx="12" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1"/>
+            <text x="405" y="55" text-anchor="middle" font-size="9" fill="var(--error)" font-weight="600">Risky</text>
+            <line x1="10" y1="25" x2="480" y2="25" stroke="var(--muted)" stroke-width="1"/>
+            <polygon points="480,20 490,25 480,30" fill="var(--muted)"/>
+            <text x="250" y="16" text-anchor="middle" font-size="9" fill="var(--muted)">Safety →</text>
+            <text x="85" y="85" text-anchor="middle" font-size="8" fill="var(--success)">narrowing + satisfies</text>
+            <text x="245" y="85" text-anchor="middle" font-size="8" fill="var(--warning)">single as</text>
+            <text x="405" y="85" text-anchor="middle" font-size="8" fill="var(--error)">as any / double as</text>
+            <text x="250" y="115" text-anchor="middle" font-size="8" fill="var(--muted)">The further right, the more you override the compiler's safety</text>
+          </svg>
+          <figcaption>The assertion spectrum — prefer the safest option that works</figcaption>
+        </figure>
+
+        <div class="code-example">
+          <h4>Assertions in Practice</h4>
+          <pre><code class="language-typescript">const input = document.getElementById("email") as HTMLInputElement;
+input.value = "user@example.com";
+
+const raw: unknown = JSON.parse('{"id": 1, "name": "Alice"}');
+const user = raw as { id: number; name: string };
+
+const roles = ["admin", "editor", "viewer"] as const;
+type Role = (typeof roles)[number];
+
+type Config = { host: string; port: number };
+const config = {
+  host: "localhost",
+  port: 3000,
+} satisfies Config;
+
+function processSafe(data: unknown) {
+  if (typeof data === "string") {
+    const len = data.length;
+  }
+}</code></pre>
+        </div>
+
+        <div class="framework-example vue">
+          <div class="framework-label vue">🟢 Vue 3 — Template Refs with as</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref, onMounted } from 'vue'
+
+const inputRef = ref&lt;HTMLElement | null&gt;(null)
+
+onMounted(() =&gt; {
+  const input = inputRef.value as HTMLInputElement | null
+  if (input) {
+    input.focus()
+    console.log(input.value)
+  }
+})
+
+const theme = {
+  primary: '#2b6cb0',
+  secondary: '#718096',
+} satisfies Record&lt;string, string&gt;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;input ref="inputRef" value="hello" /&gt;
+&lt;/template&gt;</code></pre>
+        </div>
+
+        <div class="framework-example react">
+          <div class="framework-label react">⚛️ React — Event Target Assertion</div>
+          <pre><code class="language-tsx">import { useRef, useEffect } from 'react';
+
+function LoginForm() {
+  const inputRef = useRef&lt;HTMLInputElement&gt;(null);
+
+  useEffect(() =&gt; {
+    inputRef.current?.focus();
+  }, []);
+
+  function handleChange(e: React.ChangeEvent) {
+    const input = e.target as HTMLInputElement;
+    console.log('Value:', input.value);
+  }
+
+  const styles = {
+    color: '#2b6cb0',
+    fontSize: '1.25rem',
+  } satisfies Record&lt;string, string&gt;;
+
+  return (
+    &lt;div&gt;
+      &lt;input ref={inputRef} onChange={handleChange} /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+        </div>
+
+      </article>
+
+      <!-- Concept 3: never -->
+      <article id="concept-never">
+        <h3><code>never</code> — The Bottom Type</h3>
+        <p><code>never</code> represents values that <em>never</em> occur. It's the bottom type — every type is assignable from <code>never</code>, but <code>never</code> is not assignable to anything except itself. Functions that throw, loop infinitely, or exit the process return <code>never</code>. Use it in exhaustive checks to catch missing branches at compile time.</p>
+
+        <div class="mental-model">
+          <h4>💡 Mental Model</h4>
+          <p>"A black hole — nothing can exist inside. Once a value becomes <code>never</code>, it cannot be used. But black holes also consume everything — <code>never</code> is assignable to any type, which is why an exhaustiveness check works: if you assign a union member to <code>never</code> and a new variant appears, the assignment breaks."</p>
+        </div>
+
+        <div class="comparison">
+          <div class="wrong">
+            <h4>❌ Confusing <code>never</code> with <code>void</code></h4>
+            <pre><code class="language-typescript">function logError(msg: string): never {
+  console.error(msg);
+}
+
+type Status = "idle" | "loading" | "success";
+
+function getMessage(s: Status): string {
+  switch (s) {
+    case "idle": return "Waiting...";
+    case "loading": return "Loading...";
+  }
+}</code></pre>
+          </div>
+          <div class="right">
+            <h4>✅ Proper <code>never</code> Usage</h4>
+            <pre><code class="language-typescript">function fail(msg: string): never {
+  throw new Error(msg);
+}
+
+function infiniteLoop(): never {
+  while (true) { }
+}
+
+function assertNever(x: never): never {
+  throw new Error(`Unhandled case: ${x}`);
+}
+
+function getMessage(s: Status): string {
+  switch (s) {
+    case "idle": return "Waiting...";
+    case "loading": return "Loading...";
+    case "success": return "Done!";
+    default: return assertNever(s);
+  }
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="code-example">
+          <h4>Where Does <code>never</code> Come From?</h4>
+          <pre><code class="language-typescript">function fail(msg: string): never {
+  throw new Error(msg);
+}
+
+function infiniteLoop(): never {
+  while (true) { }
+}
+
+// Exhaustiveness — after handling "cat" and "dog", only "bird" remains
+type Animal = "cat" | "dog" | "bird";
+function getSound(a: Animal): string {
+  if (a === "cat") return "meow";
+  if (a === "dog") return "woof";
+  // Here TypeScript knows a is "bird" — this branch handles the rest
+  return "chirp";
+}
+
+// The never check: when every case IS handled, a is never at the end...
+function getSoundStrict(a: Animal): string {
+  if (a === "cat") return "meow";
+  if (a === "dog") return "woof";
+  if (a === "bird") return "chirp";
+  const _exhaustive: never = a;  // ✅ a is never here — compiles fine
+  return _exhaustive;
+}
+// ...but add | { kind: "fish" } and this line stops compiling,
+// forcing you to handle the new case. That's never at work.
+
+type NonNullable&lt;T&gt; = T extends null | undefined ? never : T;</code></pre>
+        </div>
+
+        <div class="framework-example vue">
+          <div class="framework-label vue">🟢 Vue 3 — Exhaustive Store Action</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+function assertNever(x: never): never {
+  throw new Error(`Unexpected value: ${JSON.stringify(x)}`)
+}
+
+type RequestState&lt;T&gt; =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'ok'; data: T }
+  | { status: 'fail'; error: string }
+
+function statusMessage&lt;T&gt;(state: RequestState&lt;T&gt;): string {
+  switch (state.status) {
+    case 'idle': return 'Ready'
+    case 'loading': return 'Loading...'
+    case 'ok': return `Data: ${JSON.stringify(state.data)}`
+    case 'fail': return `Error: ${state.error}`
+    default: return assertNever(state)
+  }
+}
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <div class="framework-example react">
+          <div class="framework-label react">⚛️ React — Reducer with never</div>
+          <pre><code class="language-tsx">import { useReducer } from 'react';
+
+type Action =
+  | { type: 'add'; text: string }
+  | { type: 'toggle'; id: number }
+  | { type: 'remove'; id: number };
+
+interface Todo { id: number; text: string; done: boolean }
+
+function todoReducer(todos: Todo[], action: Action): Todo[] {
+  switch (action.type) {
+    case 'add':
+      return [...todos, { id: Date.now(), text: action.text, done: false }];
+    case 'toggle':
+      return todos.map(t => t.id === action.id ? { ...t, done: !t.done } : t);
+    case 'remove':
+      return todos.filter(t => t.id !== action.id);
+    default: {
+      const _exhaustive: never = action;
+      return _exhaustive;
+    }
+  }
+}
+
+function TodoApp() {
+  const [todos, dispatch] = useReducer(todoReducer, []);
+}</code></pre>
+        </div>
+
+      </article>
+
+      <!-- Concept 4: Defensive Pipeline -->
+      <article id="concept-pipeline">
+        <h3>The Defensive Pipeline — <code>unknown</code> → Narrow → Assert → <code>never</code></h3>
+        <p>These three concepts work together in a repeatable pattern. At every system boundary, start with <code>unknown</code>, narrow with guards, assert only at the trust boundary, and seal exhaustiveness with <code>never</code>. This pipeline catches bugs at compile time where they belong.</p>
+
+        <div class="mental-model">
+          <h4>💡 Mental Model</h4>
+          <p>"A factory assembly line. Raw material (<code>unknown</code>) enters the factory. Each station inspects it (narrowing with guards). Once it passes all inspections, it gets a quality stamp (<code>as</code> or <code>satisfies</code>). Defective parts that don't match any known shape go straight to the scrap bin (<code>never</code>). The factory never ships broken products."</p>
+        </div>
+
+        <figure class="diagram">
+          <svg viewBox="0 0 520 140" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+            <defs>
+              <marker id="pipeArrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+            <rect x="10" y="20" width="100" height="60" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4"/>
+            <text x="60" y="55" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="700">unknown</text>
+            <text x="60" y="72" text-anchor="middle" font-size="7" fill="var(--muted)">Raw input</text>
+            <line x1="110" y1="50" x2="145" y2="50" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#pipeArrow2)"/>
+            <rect x="150" y="10" width="100" height="80" rx="10" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="2"/>
+            <text x="200" y="45" text-anchor="middle" font-size="11" fill="var(--warning)" font-weight="700">Narrow</text>
+            <text x="200" y="65" text-anchor="middle" font-size="8" fill="var(--warning)">typeof / instanceof</text>
+            <text x="200" y="80" text-anchor="middle" font-size="8" fill="var(--warning)">custom guards</text>
+            <line x1="250" y1="50" x2="285" y2="50" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#pipeArrow2)"/>
+            <rect x="290" y="10" width="100" height="80" rx="10" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+            <text x="340" y="45" text-anchor="middle" font-size="11" fill="var(--success)" font-weight="700">Assert</text>
+            <text x="340" y="65" text-anchor="middle" font-size="8" fill="var(--success)">as / satisfies</text>
+            <text x="340" y="80" text-anchor="middle" font-size="8" fill="var(--success)">at boundary</text>
+            <line x1="390" y1="50" x2="425" y2="50" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#pipeArrow2)"/>
+            <rect x="430" y="20" width="80" height="60" rx="10" fill="var(--error-soft)" stroke="var(--error)" stroke-width="2"/>
+            <text x="470" y="52" text-anchor="middle" font-size="11" fill="var(--error)" font-weight="700">never</text>
+            <text x="470" y="72" text-anchor="middle" font-size="7" fill="var(--muted)">Exhaustiveness</text>
+            <text x="260" y="125" text-anchor="middle" font-size="8" fill="var(--muted)">Each stage catches a different class of bugs</text>
+          </svg>
+          <figcaption>The defensive pipeline — start with <code>unknown</code>, narrow, assert at the boundary, seal with <code>never</code></figcaption>
+        </figure>
+
+        <div class="code-example">
+          <h4>Full Pipeline Example</h4>
+          <pre><code class="language-typescript">function safeFetch&lt;T&gt;(url: string): Promise&lt;T&gt; {
+  return fetch(url)
+    .then(r =&gt; r.json() as unknown)
+    .then(raw =&gt; {
+      if (typeof raw !== "object" || raw === null) {
+        throw new Error("Response must be an object");
+      }
+      const obj = raw as Record&lt;string, unknown&gt;;
+      if (!("id" in obj) || typeof obj.id !== "number") {
+        throw new Error("Missing or invalid id");
+      }
+      if (!("name" in obj) || typeof obj.name !== "string") {
+        throw new Error("Missing or invalid name");
+      }
+      const user = { id: obj.id, name: obj.name } as T;
+      return user;
+    });
+}
+
+interface User { id: number; name: string }
+
+type ApiState&lt;T&gt; =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "success"; data: T }
+  | { status: "error"; error: string };
+
+function assertNever(x: never): never {
+  throw new Error(`Unhandled state: ${JSON.stringify(x)}`);
+}
+
+function renderState&lt;T&gt;(state: ApiState&lt;T&gt;): string {
+  switch (state.status) {
+    case "idle": return "Ready";
+    case "loading": return "Loading...";
+    case "success": return `Data: ${JSON.stringify(state.data)}`;
+    case "error": return `Error: ${state.error}`;
+    default: return assertNever(state);
+  }
+}</code></pre>
+        </div>
+
+        <div class="framework-example vue">
+          <div class="framework-label vue">🟢 Vue 3 — Composable with Full Pipeline</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref, readonly } from 'vue'
+
+interface Product { id: number; title: string; price: number }
+
+function useProduct(id: number) {
+  const state = ref&lt;{ status: string; data?: Product; error?: string }&gt;({
+    status: 'idle'
+  })
+
+  async function load() {
+    state.value = { status: 'loading' }
+    try {
+      const res = await fetch(`/api/products/${id}`)
+      const raw: unknown = await res.json()
+      if (typeof raw !== 'object' || raw === null) throw new Error()
+      const obj = raw as Record&lt;string, unknown&gt;
+      if (typeof obj.id !== 'number' || typeof obj.title !== 'string') {
+        throw new Error('Invalid product')
+      }
+      state.value = { status: 'success', data: obj as unknown as Product }
+    } catch {
+      state.value = { status: 'error', error: 'Failed to load' }
+    }
+  }
+
+  load()
+  return { state: readonly(state) }
+}
+
+const { state } = useProduct(1)
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div v-if="state.status === 'loading'"&gt;Loading...&lt;/div&gt;
+  &lt;div v-else-if="state.status === 'error'"&gt;{{ state.error }}&lt;/div&gt;
+  &lt;div v-else-if="state.status === 'success'"&gt;
+    &lt;h2&gt;{{ state.data.title }}&lt;/h2&gt;
+    &lt;p&gt;${{ state.data.price }}&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/template&gt;</code></pre>
+        </div>
+
+        <div class="framework-example react">
+          <div class="framework-label react">⚛️ React — Custom Hook with Full Pipeline</div>
+          <pre><code class="language-tsx">import { useState, useEffect } from 'react';
+
+interface User { id: number; name: string; email: string }
+
+type FetchState&lt;T&gt; =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'success'; data: T }
+  | { status: 'error'; error: string };
+
+function useUser(id: number) {
+  const [state, setState] = useState&lt;FetchState&lt;User&gt;&gt;({ status: 'idle' });
+
+  useEffect(() =&gt; {
+    setState({ status: 'loading' });
+
+    fetch(`/api/users/${id}`)
+      .then(r =&gt; r.json() as unknown)
+      .then((raw: unknown) =&gt; {
+        if (typeof raw !== 'object' || raw === null) {
+          throw new Error('Invalid response');
+        }
+        const obj = raw as Record&lt;string, unknown&gt;;
+        if (
+          typeof obj.id !== 'number' ||
+          typeof obj.name !== 'string' ||
+          typeof obj.email !== 'string'
+        ) {
+          throw new Error('Invalid user shape');
+        }
+        setState({ status: 'success', data: obj as unknown as User });
+      })
+      .catch(() =&gt; setState({ status: 'error', error: 'Failed to load' }));
+  }, [id]);
+
+  return state;
+}
+
+function UserCard({ userId }: { userId: number }) {
+  const state = useUser(userId);
+
+  switch (state.status) {
+    case 'idle':
+    case 'loading':
+      return &lt;p&gt;Loading...&lt;/p&gt;;
+    case 'success':
+      return &lt;h2&gt;{state.data.name}&lt;/h2&gt;;
+    case 'error':
+      return &lt;p&gt;Error: {state.error}&lt;/p&gt;;
+    default: {
+      const _exhaustive: never = state;
+      return _exhaustive;
+    }
+  }
+}</code></pre>
+        </div>
+
+      </article>
+    </section>
+
+    <div class="section-nav">
+      <span><a href="#key-concepts">← Key Concepts</a></span>
+      <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+    </div>
+
+    <!-- ===== SECTION 2: Practical Workflow ===== -->
+    <section id="practical-workflow">
+      <h2>The Practical Workflow</h2>
+      <p class="section-intro">Follow these steps every time you handle data from an external source or write a function over a union. They form a habit that prevents type-safety leaks.</p>
+
+      <article class="workflow-step">
+        <h3>1️⃣ Start with <code>unknown</code>, Not <code>any</code></h3>
+        <p>At every type boundary — <code>fetch</code>, <code>JSON.parse</code>, <code>localStorage</code>, user input, route params — tag the incoming value as <code>unknown</code>. This forces you to narrow before use.</p>
+        <pre><code class="language-typescript">async function fetchJson(url: string): Promise&lt;unknown&gt; {
+  const res = await fetch(url);
+  return res.json() as unknown;
+}
+
+const raw = await fetchJson("/api/config");
+if (typeof raw === "object" && raw !== null) {
+  const config = raw as Record&lt;string, unknown&gt;;
+  if (typeof config.host === "string") {
+    console.log(config.host);
+  }
+}</code></pre>
+
+        <div class="framework-example vue">
+          <div class="framework-label vue">🟢 Vue 3 — Route Params as unknown</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+const rawId: unknown = route.params.id
+
+function parseNumericId(value: unknown): number {
+  if (typeof value === 'string' && /^\d+$/.test(value)) {
+    return Number(value)
+  }
+  throw new Error('Invalid route parameter: expected numeric string')
+}
+
+const userId = parseNumericId(rawId)
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <div class="framework-example react">
+          <div class="framework-label react">⚛️ React — useApi Hook Returning unknown</div>
+          <pre><code class="language-tsx">import { useState, useEffect } from 'react';
+
+function useApi(url: string) {
+  const [data, setData] = useState&lt;unknown&gt;(null);
+
+  useEffect(() =&gt; {
+    fetch(url)
+      .then(r =&gt; r.json() as unknown)
+      .then(setData);
+  }, [url]);
+
+  return data;
+}
+
+function Dashboard() {
+  const raw = useApi('/api/stats');
+
+  if (typeof raw !== 'object' || raw === null) {
+    return &lt;p&gt;No data&lt;/p&gt;;
+  }
+  const stats = raw as Record&lt;string, number&gt;;
+  return &lt;p&gt;Visitors: {stats.visitors ?? 0}&lt;/p&gt;;
+}</code></pre>
+        </div>
+      </article>
+
+      <article class="workflow-step">
+        <h3>2️⃣ Assert Only at Trusted Boundaries</h3>
+        <p>Use <code>as</code> only when you've already validated the shape with type guards and the remaining trust gap is small. Prefer <code>satisfies</code> for validating literals without widening. Never use <code>as</code> to silence errors on data you haven't checked.</p>
+        <pre><code class="language-typescript">interface User { name: string; age: number }
+
+function parseUser(raw: unknown): User {
+  if (typeof raw !== "object" || raw === null) throw new Error("not object");
+  const obj = raw as Record&lt;string, unknown&gt;;
+  if (typeof obj.name !== "string") throw new Error("name required");
+  if (typeof obj.age !== "number") throw new Error("age required");
+  return obj as unknown as User;
+}
+
+const palette = {
+  primary: '#2b6cb0',
+  secondary: '#718096',
+} satisfies Record&lt;string, `#${string}`&gt;;</code></pre>
+
+        <div class="framework-example vue">
+          <div class="framework-label vue">🟢 Vue 3 — Validate Then Assert</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+interface FormData { email: string; age: number }
+
+function parseForm(raw: unknown): FormData {
+  if (typeof raw !== 'object' || raw === null) {
+    throw new Error('Invalid form data')
+  }
+  const obj = raw as Record&lt;string, unknown&gt;
+  if (typeof obj.email !== 'string' || !obj.email.includes('@')) {
+    throw new Error('Invalid email')
+  }
+  if (typeof obj.age !== 'number' || obj.age &lt; 1) {
+    throw new Error('Invalid age')
+  }
+  return obj as unknown as FormData
+}
+
+const input = { email: 'alice@test.com', age: 30 }
+const valid = parseForm(input)
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <div class="framework-example react">
+          <div class="framework-label react">⚛️ React — API Client with Assertion</div>
+          <pre><code class="language-tsx">interface Config { host: string; port: number }
+
+function validateConfig(raw: unknown): Config {
+  if (typeof raw !== 'object' || raw === null) throw new Error('not object');
+  const obj = raw as Record&lt;string, unknown&gt;;
+  if (typeof obj.host !== 'string') throw new Error('host must be string');
+  if (typeof obj.port !== 'number') throw new Error('port must be number');
+  return obj as Config;
+}
+
+function AppConfig() {
+  const [config, setConfig] = useState&lt;Config | null&gt;(null);
+
+  useEffect(() =&gt; {
+    fetch('/api/config')
+      .then(r =&gt; r.json() as unknown)
+      .then(validateConfig)
+      .then(setConfig);
+  }, []);
+
+  if (!config) return null;
+  return &lt;p&gt;{config.host}:{config.port}&lt;/p&gt;;
+}</code></pre>
+        </div>
+      </article>
+
+      <article class="workflow-step">
+        <h3>3️⃣ Seal with <code>never</code> for Exhaustiveness</h3>
+        <p>Every time you write a <code>switch</code> on a discriminated union, add a <code>default</code> case that assigns to <code>never</code>. This ensures that adding a new variant becomes a compile-time error, not a runtime surprise. Keep an <code>assertNever</code> helper in every project.</p>
+        <pre><code class="language-typescript">function assertNever(value: never): never {
+  throw new Error(`Unhandled union case: ${JSON.stringify(value)}`);
+}
+
+type UiState =
+  | { status: "visible"; data: string }
+  | { status: "hidden" }
+  | { status: "loading" };
+
+function render(state: UiState): string {
+  switch (state.status) {
+    case "visible":
+      return `Data: ${state.data}`;
+    case "hidden":
+      return "Content hidden";
+    case "loading":
+      return "Loading...";
+    default:
+      return assertNever(state);
+  }
+}</code></pre>
+
+        <div class="framework-example vue">
+          <div class="framework-label vue">🟢 Vue 3 — Exhaustive State Handler</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+function assertNever(x: never): never {
+  throw new Error(`Unhandled: ${JSON.stringify(x)}`)
+}
+
+type AsyncResult&lt;T&gt; =
+  | { status: 'pending' }
+  | { status: 'ok'; data: T }
+  | { status: 'err'; error: string }
+
+function renderResult&lt;T&gt;(r: AsyncResult&lt;T&gt;): string {
+  switch (r.status) {
+    case 'pending': return '...'
+    case 'ok': return `✅ ${JSON.stringify(r.data)}`
+    case 'err': return `❌ ${r.error}`
+    default: return assertNever(r)
+  }
+}
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <div class="framework-example react">
+          <div class="framework-label react">⚛️ React — Exhaustive Reducer</div>
+          <pre><code class="language-tsx">import { useReducer } from 'react';
+
+type Action =
+  | { type: 'increment'; by: number }
+  | { type: 'decrement'; by: number }
+  | { type: 'reset' };
+
+function reducer(state: number, action: Action): number {
+  switch (action.type) {
+    case 'increment': return state + action.by;
+    case 'decrement': return state - action.by;
+    case 'reset': return 0;
+    default: {
+      const _exhaustive: never = action;
+      return _exhaustive;
+    }
+  }
+}
+
+function Counter() {
+  const [count, dispatch] = useReducer(reducer, 0);
+  return (
+    &lt;div&gt;
+      &lt;p&gt;Count: {count}&lt;/p&gt;
+      &lt;button onClick={() =&gt; dispatch({ type: 'increment', by: 1 })}&gt;+&lt;/button&gt;
+      &lt;button onClick={() =&gt; dispatch({ type: 'decrement', by: 1 })}&gt;-&lt;/button&gt;
+      &lt;button onClick={() =&gt; dispatch({ type: 'reset' })}&gt;Reset&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+        </div>
+      </article>
+    </section>
+
+    <div class="section-nav">
+      <span><a href="#practical-workflow">← Practical Workflow</a></span>
+      <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+    </div>
+
+    <!-- ===== SECTION 3: Common Gotchas ===== -->
+    <section id="common-gotchas">
+      <h2>Common Gotchas</h2>
+      <p class="section-intro">These traps catch everyone — from beginners to seasoned TS developers. Learn them now, not after a production incident.</p>
+
+      <!-- Gotcha 1 -->
+      <article class="gotcha">
+        <h3>⚠️ <code>as</code> Doesn't Change Runtime — It Silences Errors</h3>
+        <p><code>as</code> is a compile-time-only operation. It doesn't convert values, check types, or add validation. If you assert a value to a type it doesn't actually have, TypeScript won't warn you — but your code will crash at runtime.</p>
+
+        <div class="comparison">
+          <div class="wrong">
+            <h4>❌ Asserting Without Runtime Validation</h4>
+            <pre><code class="language-typescript">function getLength(value: unknown): number {
+  return (value as string).length;
+}
+
+getLength("hello");   // ✅ 5
+getLength(null);      // ❌ Cannot read properties of null
+getLength(undefined); // ❌ Cannot read properties of undefined</code></pre>
+          </div>
+          <div class="right">
+            <h4>✅ Narrow First, Then Use</h4>
+            <pre><code class="language-typescript">function getLength(value: unknown): number {
+  if (typeof value === "string") {
+    return value.length;
+  }
+  return 0;
+}
+
+getLength("hello");   // ✅ 5
+getLength(null);      // ✅ 0
+getLength(undefined); // ✅ 0</code></pre>
+          </div>
+        </div>
+
+        <details class="exercise">
+          <summary><span class="ex-number">1</span> <span class="ex-title">Spot the runtime error masked by as</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>This code compiles fine but crashes at runtime. Identify the problematic assertion and fix it:</p>
+            <pre><code class="language-typescript">interface Config { host: string; port: number }
+
+function loadConfig(): Config {
+  const raw = localStorage.getItem("app-config");
+  const parsed = JSON.parse(raw as string);
+  return parsed as Config;
+}
+
+localStorage.removeItem("app-config");
+loadConfig();  // ❌ ???</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> <code>localStorage.getItem</code> returns <code>string | null</code>. The <code>as string</code> assertion hides the null case. <code>JSON.parse(null)</code> doesn't crash, but <code>JSON.parse(undefined)</code> does.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface Config { host: string; port: number }
+
+function loadConfig(): Config | null {
+  const raw = localStorage.getItem("app-config");
+
+  if (raw === null) return null;
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+
+    if (
+      typeof parsed === "object" && parsed !== null &&
+      "host" in parsed && typeof (parsed as Record&lt;string, unknown&gt;).host === "string" &&
+      "port" in parsed && typeof (parsed as Record&lt;string, unknown&gt;).port === "number"
+    ) {
+      return parsed as Config;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+console.log(loadConfig());</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+      </article>
+
+      <!-- Gotcha 2 -->
+      <article class="gotcha">
+        <h3>⚠️ Casting <code>unknown</code> to <code>any</code> Defeats the Purpose</h3>
+        <p>If you tag a value as <code>unknown</code> but then cast it to <code>any</code> to avoid narrowing, you've lost all the safety <code>unknown</code> was supposed to provide. Bypassing it with <code>as any</code> is just <code>any</code> with extra steps.</p>
+
+        <div class="comparison">
+          <div class="wrong">
+            <h4>❌ <code>as any</code> on <code>unknown</code></h4>
+            <pre><code class="language-typescript">function processApiResponse(raw: unknown) {
+  const data = raw as any;
+
+  // No narrowing needed — any allows anything
+  console.log(data.user.profile.name);
+  console.log(data.items[0].price);
+  // All of these can crash at runtime with no compile warning
+}</code></pre>
+          </div>
+          <div class="right">
+            <h4>✅ Narrow Properly</h4>
+            <pre><code class="language-typescript">function processApiResponse(raw: unknown) {
+  if (typeof raw !== "object" || raw === null) return;
+
+  const obj = raw as Record&lt;string, unknown&gt;;
+
+  if (typeof obj.user === "object" && obj.user !== null) {
+    const user = obj.user as Record&lt;string, unknown&gt;;
+    if (typeof user.name === "string") {
+      console.log(user.name);
+    }
+  }
+}</code></pre>
+          </div>
+        </div>
+
+        <details class="exercise">
+          <summary><span class="ex-number">2</span> <span class="ex-title">Refactor as any to proper narrowing</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>This function bypasses <code>unknown</code> safety with <code>as any</code>. Refactor it to use step-by-step narrowing:</p>
+            <pre><code class="language-typescript">interface ApiResponse {
+  ok: boolean;
+  data: { id: number; items: string[] };
+}
+
+function parseResponse(raw: unknown): ApiResponse | null {
+  const r = raw as any;
+  if (r.ok && r.data && Array.isArray(r.data.items)) {
+    return { ok: r.ok, data: { id: r.data.id, items: r.data.items } };
+  }
+  return null;
+}
+
+// TODO: Rewrite without using as any</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Check <code>typeof raw === "object"</code> first, then verify each property with <code>in</code> and <code>typeof</code>. Only use <code>as</code> for the final return assertion.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface ApiResponse {
+  ok: boolean;
+  data: { id: number; items: string[] };
+}
+
+function parseResponse(raw: unknown): ApiResponse | null {
+  if (typeof raw !== "object" || raw === null) return null;
+
+  const obj = raw as Record&lt;string, unknown&gt;;
+
+  if (typeof obj.ok !== "boolean") return null;
+  if (typeof obj.data !== "object" || obj.data === null) return null;
+
+  const data = obj.data as Record&lt;string, unknown&gt;;
+
+  if (typeof data.id !== "number") return null;
+  if (!Array.isArray(data.items)) return null;
+  if (!data.items.every(item =&gt; typeof item === "string")) return null;
+
+  return {
+    ok: obj.ok,
+    data: {
+      id: data.id,
+      items: data.items as string[],
+    },
+  };
+}
+
+console.log(parseResponse({
+  ok: true,
+  data: { id: 1, items: ["a", "b"] },
+}));
+
+console.log(parseResponse(null));
+console.log(parseResponse({ ok: false }));</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+      </article>
+
+      <!-- Gotcha 3 -->
+      <article class="gotcha">
+        <h3>⚠️ <code>never</code> ≠ <code>void</code> ≠ <code>undefined</code></h3>
+        <p><code>never</code> is for functions that never complete normally — they throw, loop forever, or exit the process. <code>void</code> is for functions that return an irrelevant value (typically <code>undefined</code>). They are <em>not</em> interchangeable. A <code>void</code> function can return <code>undefined</code>; a <code>never</code> function cannot return at all.</p>
+
+        <div class="comparison">
+          <div class="wrong">
+            <h4>❌ Mixing never and void</h4>
+            <pre><code class="language-typescript">function logAndThrow(msg: string): void {
+  console.error(msg);
+  throw new Error(msg);
+}
+
+function handleError(msg: string): never {
+  console.error(msg);
+  // Forgot to throw — returns undefined!
+}
+
+function infiniteLoop(): void {
+  while (true) { }
+}</code></pre>
+          </div>
+          <div class="right">
+            <h4>✅ Correct Annotation</h4>
+            <pre><code class="language-typescript">function fail(msg: string): never {
+  throw new Error(msg);
+}
+
+function poll(): never {
+  while (true) { }
+}
+
+function logMessage(msg: string): void {
+  console.log(msg);
+}
+
+// Note: the return type only describes the happy path — a throw is fine
+function parseOrThrow(input: string): number {
+  const n = Number(input);
+  if (isNaN(n)) throw new Error("NaN");
+  return n;
+}</code></pre>
+          </div>
+        </div>
+
+        <details class="exercise">
+          <summary><span class="ex-number">3</span> <span class="ex-title">Fix incorrect return type annotations</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Three functions have incorrect return type annotations. Fix them:</p>
+            <pre><code class="language-typescript">// Function 1: Throws on null/undefined, otherwise returns without a value
+function assertExists(value: unknown): void {
+  if (value === null || value === undefined) {
+    throw new Error(`Expected non-null value, got ${value}`);
+  }
+}
+
+// Function 2: May return or throw
+function parseIntSafe(input: string): number {
+  const n = parseInt(input, 10);
+  if (isNaN(n)) throw new Error(`Invalid integer: ${input}`);
+  return n;
+}
+
+// Function 3: Logs but never crashes — always returns undefined
+function panic(msg: string): never {
+  console.error(msg);
+}
+
+// TODO: Fix all three return type annotations</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Function 1 only throws conditionally, so <code>never</code> is wrong — it's an assertion helper, so use an assertion signature: <code>asserts value is NonNullable&lt;T&gt;</code> (with a generic <code>T</code> so the narrowing actually means something). Function 2 should be <code>number</code> (it might throw but the return type is still <code>number</code>). Function 3 is <code>void</code> (always returns undefined).</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">// ✅ Fixed: assertion signature — the function doesn't always throw.
+// After it returns without throwing, TypeScript knows value is
+// neither null nor undefined (that's what NonNullable&lt;T&gt; means).
+function assertExists&lt;T&gt;(value: T): asserts value is NonNullable&lt;T&gt; {
+  if (value === null || value === undefined) {
+    throw new Error(`Expected non-null value, got ${value}`);
+  }
+}
+
+// ✅ OK as-is: number — the throw doesn't change the return type
+function parseIntSafe(input: string): number {
+  const n = parseInt(input, 10);
+  if (isNaN(n)) throw new Error(`Invalid integer: ${input}`);
+  return n;
+}
+
+// ✅ Fixed: void — always returns undefined
+function panic(msg: string): void {
+  console.error(msg);
+  // Implicitly returns undefined
+}</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+      </article>
+    </section>
+
+    <div class="section-nav">
+      <span><a href="#common-gotchas">← Common Gotchas</a></span>
+      <span><a href="#exercises">Next: Practice Exercises →</a></span>
+    </div>
+
+    <!-- ===== SECTION 4: Practice Exercises ===== -->
+    <section id="exercises">
+      <h2>Practice Exercises</h2>
+      <p class="section-intro">Try each exercise before revealing the answer. Struggling with a problem is how you build real understanding.</p>
+
+      <!-- Exercise 1 -->
+      <details class="exercise">
+        <summary><span class="ex-number">1</span> <span class="ex-title">Wrap JSON.parse to return unknown</span><span class="ex-difficulty beginner">Beginner</span></summary>
+        <div class="exercise-prompt">
+          <p>Write a <code>safeParse</code> function that wraps <code>JSON.parse</code> and returns <code>unknown</code> instead of <code>any</code>:</p>
+          <pre><code class="language-typescript">// TODO: Write function safeParse(text: string): unknown
+// It should catch JSON.parse errors and return null on failure
+
+// Test:
+// console.log(safeParse('{"a":1}'));  // → { a: 1 }
+// console.log(safeParse('not json')); // → null (no crash)</code></pre>
+        </div>
+        <div class="exercise-hint"><strong>Hint:</strong> Use <code>try/catch</code> around <code>JSON.parse(text)</code>. Return the parsed value as <code>unknown</code> on success, <code>null</code> on failure.</div>
+        <div class="exercise-solution" hidden>
+          <pre><code class="language-typescript">function safeParse(text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+console.log(safeParse('{"a":1}'));          // { a: 1 }
+console.log(safeParse('not json'));         // null
+console.log(safeParse('[1, 2, 3]'));        // [1, 2, 3]
+console.log(safeParse('null'));             // null (but could be valid JSON null)
+
+// Usage — consumer must narrow:
+const data: unknown = safeParse('{"name":"Alice"}');
+if (typeof data === "object" && data !== null) {
+  const obj = data as Record&lt;string, unknown&gt;;
+  if (typeof obj.name === "string") {
+    console.log(obj.name.toUpperCase());  // ✅ safe
+  }
+}</code></pre>
+          <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+        </div>
+        <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+      </details>
+
+      <!-- Exercise 2 -->
+      <details class="exercise">
+        <summary><span class="ex-number">2</span> <span class="ex-title">Replace any with unknown + narrowing</span><span class="ex-difficulty beginner">Beginner</span></summary>
+        <div class="exercise-prompt">
+          <p>This function uses <code>any</code> for the fetch response. Replace <code>any</code> with <code>unknown</code> and add proper narrowing:</p>
+          <pre><code class="language-typescript">interface Product { id: number; title: string; price: number }
+
+// ❌ Rewrite this to use unknown instead of any
+async function getProduct(id: number): Promise&lt;Product | null&gt; {
+  const res = await fetch(`/api/products/${id}`);
+  const data: any = await res.json();
+  // No narrowing — just asserts and hopes
+  return data as Product;
+}
+
+// TODO: Change data: any to data: unknown and narrow before returning</code></pre>
+        </div>
+        <div class="exercise-hint"><strong>Hint:</strong> After <code>res.json()</code>, tag the result as <code>unknown</code>. Then check with <code>typeof</code>, <code>in</code>, and <code>Array.isArray</code> (if applicable) before asserting.</div>
+        <div class="exercise-solution" hidden>
+          <pre><code class="language-typescript">interface Product { id: number; title: string; price: number }
+
+async function getProduct(id: number): Promise&lt;Product | null&gt; {
+  const res = await fetch(`/api/products/${id}`);
+  const data: unknown = await res.json();
+
+  if (typeof data !== "object" || data === null) return null;
+
+  const obj = data as Record&lt;string, unknown&gt;;
+
+  if (
+    typeof obj.id === "number" &&
+    typeof obj.title === "string" &&
+    typeof obj.price === "number"
+  ) {
+    return { id: obj.id, title: obj.title, price: obj.price };
+  }
+
+  return null;
+}
+
+// Test
+console.log(await getProduct(1));
+// ✅ Product | null — no unsafe access</code></pre>
+          <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+        </div>
+        <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+      </details>
+
+      <!-- Exercise 3 -->
+      <details class="exercise">
+        <summary><span class="ex-number">3</span> <span class="ex-title">Use as const for literal tuple inference</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+        <div class="exercise-prompt">
+          <p>Define a readonly tuple of API endpoint paths using <code>as const</code>. Then derive a union type from it:</p>
+          <pre><code class="language-typescript">// TODO: Define an ENDPOINTS tuple with as const containing:
+// "/users", "/products", "/orders"
+
+// TODO: Derive a type Endpoint = (typeof ENDPOINTS)[number]
+// Expected: "/users" | "/products" | "/orders"
+
+// TODO: Write a function fetchFrom(endpoint: Endpoint) that
+// fetches from the given endpoint and returns Promise&lt;unknown&gt;
+
+// Test:
+// fetchFrom("/users");    // ✅
+// fetchFrom("/invalid");  // ❌ Compile error — not in the union</code></pre>
+        </div>
+        <div class="exercise-hint"><strong>Hint:</strong> <code>const ENDPOINTS = [...] as const;</code> preserves literal types. Use <code>(typeof ENDPOINTS)[number]</code> to extract the union.</div>
+        <div class="exercise-solution" hidden>
+          <pre><code class="language-typescript">const ENDPOINTS = ["/users", "/products", "/orders"] as const;
+type Endpoint = (typeof ENDPOINTS)[number];
+
+async function fetchFrom(endpoint: Endpoint): Promise&lt;unknown&gt; {
+  const res = await fetch(`/api${endpoint}`);
+  return res.json() as unknown;
+}
+
+// ✅ Valid calls:
+fetchFrom("/users");     // Promise&lt;unknown&gt;
+fetchFrom("/products");  // Promise&lt;unknown&gt;
+fetchFrom("/orders");    // Promise&lt;unknown&gt;
+
+// ❌ Compile error — "/invalid" not in the union:
+// fetchFrom("/invalid");
+
+// TypeScript knows the exact literal — autocomplete works:
+// Press Ctrl+Space after "/" to see suggestions</code></pre>
+          <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+        </div>
+        <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+      </details>
+
+      <!-- Exercise 4 -->
+      <details class="exercise">
+        <summary><span class="ex-number">4</span> <span class="ex-title">Use satisfies to validate a config object</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+        <div class="exercise-prompt">
+          <p>Use <code>satisfies</code> to validate that this config object matches a type without widening its properties:</p>
+          <pre><code class="language-typescript">type Color = `#${string}`;
+
+interface AppTheme {
+  primary: Color;
+  secondary: Color;
+  background: Color;
+}
+
+// TODO: Use satisfies to check this object matches AppTheme
+// BUT keep the literal types (not widened to string)
+const theme = {
+  primary: '#2b6cb0',
+  secondary: '#718096',
+  background: '#ffffff',
+};
+
+// After satisfies, typeof theme.primary should be the literal '#2b6cb0'
+// (not just string)
+
+// TODO: Bonus — add a buttonStyle that also satisfies { color: Color; padding: string }
+// WITHOUT using `as`</code></pre>
+        </div>
+        <div class="exercise-hint"><strong>Hint:</strong> Append <code>satisfies AppTheme</code> after the object literal. For the bonus, use <code>satisfies Record&lt;string, unknown&gt;</code> or an inline type.</div>
+        <div class="exercise-solution" hidden>
+          <pre><code class="language-typescript">type Color = `#${string}`;
+
+interface AppTheme {
+  primary: Color;
+  secondary: Color;
+  background: Color;
+}
+
+const theme = {
+  primary: '#2b6cb0',
+  secondary: '#718096',
+  background: '#ffffff',
+} satisfies AppTheme;
+
+// ✅ theme.primary is still the literal '#2b6cb0', not string
+const primaryColor: '#2b6cb0' = theme.primary;
+console.log(primaryColor);  // #2b6cb0
+
+// ❌ If you mistype a color, TypeScript errors:
+// const bad = { primary: 'not-a-color' } satisfies AppTheme;
+// 💥 Type '"not-a-color"' is not assignable to type '`#${string}`'
+
+// Bonus: button style without as
+const buttonStyle = {
+  color: '#1a202c' as const,
+  padding: '0.5rem 1rem',
+} satisfies { color: string; padding: string };
+
+console.log(buttonStyle.color);   // string
+console.log(buttonStyle.padding); // string</code></pre>
+          <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+        </div>
+        <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+      </details>
+
+      <!-- Exercise 5 -->
+      <details class="exercise">
+        <summary><span class="ex-number">5</span> <span class="ex-title">Add exhaustive never check to a switch</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+        <div class="exercise-prompt">
+          <p>This function handles a <code>Shape</code> discriminated union but is missing an exhaustive check. Add one:</p>
+          <pre><code class="language-typescript">type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "rectangle"; width: number; height: number }
+  | { kind: "triangle"; base: number; height: number };
+
+function getArea(s: Shape): number {
+  switch (s.kind) {
+    case "circle":
+      return Math.PI * s.radius ** 2;
+    case "rectangle":
+      return s.width * s.height;
+    case "triangle":
+      return (s.base * s.height) / 2;
+    // TODO: Add a default case with an exhaustive never check
+    // HINT: const _exhaustive: never = s; return _exhaustive;
+  }
+}
+
+// Test:
+console.log(getArea({ kind: "circle", radius: 5 }));         // 78.54
+console.log(getArea({ kind: "rectangle", width: 3, height: 4 })); // 12
+
+// Bonus: What happens if you add | { kind: "square"; side: number }?</code></pre>
+        </div>
+        <div class="exercise-hint"><strong>Hint:</strong> Add <code>default: { const _exhaustive: never = s; return _exhaustive; }</code>. When a new <code>kind</code> is added, the assignment to <code>never</code> breaks, forcing you to handle it.</div>
+        <div class="exercise-solution" hidden>
+          <pre><code class="language-typescript">type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "rectangle"; width: number; height: number }
+  | { kind: "triangle"; base: number; height: number };
+
+function getArea(s: Shape): number {
+  switch (s.kind) {
+    case "circle":
+      return Math.PI * s.radius ** 2;
+    case "rectangle":
+      return s.width * s.height;
+    case "triangle":
+      return (s.base * s.height) / 2;
+    default: {
+      const _exhaustive: never = s;
+      return _exhaustive;  // 🔒 Compile error if a new variant is added
+    }
+  }
+}
+
+console.log(getArea({ kind: "circle", radius: 5 }));         // 78.5398...
+console.log(getArea({ kind: "rectangle", width: 3, height: 4 })); // 12
+
+// If you uncomment the following type, getArea breaks — perfect!
+// type Shape = ... | { kind: "square"; side: number };
+// 💥 Type '{ kind: "square"; side: number; }' is not assignable to type 'never'</code></pre>
+          <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+        </div>
+        <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+      </details>
+
+      <!-- Exercise 6 -->
+      <details class="exercise">
+        <summary><span class="ex-number">6</span> <span class="ex-title">Build the full defensive pipeline</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+        <div class="exercise-prompt">
+          <p>Write a function <code>parseConfig</code> that takes <code>unknown</code>, validates with step-by-step narrowing, asserts at the boundary, and uses <code>never</code> for exhaustiveness. Then use it in a discriminated union handler:</p>
+          <pre><code class="language-typescript">interface DatabaseConfig {
+  host: string;
+  port: number;
+  credentials: { username: string; password: string };
+}
+
+type ConfigEvent =
+  | { type: "loaded"; config: DatabaseConfig }
+  | { type: "error"; message: string }
+  | { type: "pending" };
+
+// Step 1: Write parseConfig(raw: unknown): DatabaseConfig
+// - Check raw is object
+// - Check host is string
+// - Check port is number
+// - Check credentials is object with username + password as strings
+// - Assert at the boundary
+
+// Step 2: Write handleEvent(e: ConfigEvent): string
+// - Switch on e.type
+// - Each case returns a string description
+// - Default case uses exhaustive never check</code></pre>
+        </div>
+        <div class="exercise-hint"><strong>Hint:</strong> Parse in layers — top-level object first, then each property. Use <code>typeof</code>, <code>in</code>, and nested checks. For the switch, use <code>const _exhaustive: never = e</code> in default.</div>
+        <div class="exercise-solution" hidden>
+          <pre><code class="language-typescript">interface DatabaseConfig {
+  host: string;
+  port: number;
+  credentials: { username: string; password: string };
+}
+
+function assertNever(x: never): never {
+  throw new Error(`Unhandled: ${JSON.stringify(x)}`);
+}
+
+// === Pipeline Stage 1 + 2 + 3 ===
+function parseConfig(raw: unknown): DatabaseConfig {
+  if (typeof raw !== "object" || raw === null) {
+    throw new Error("Expected an object");
+  }
+
+  const obj = raw as Record&lt;string, unknown&gt;;
+
+  if (typeof obj.host !== "string" || obj.host.length === 0) {
+    throw new Error("Invalid or missing host");
+  }
+
+  if (typeof obj.port !== "number" || obj.port &lt; 1 || obj.port &gt; 65535) {
+    throw new Error("Invalid or missing port");
+  }
+
+  if (typeof obj.credentials !== "object" || obj.credentials === null) {
+    throw new Error("Invalid or missing credentials");
+  }
+
+  const creds = obj.credentials as Record&lt;string, unknown&gt;;
+
+  if (typeof creds.username !== "string" || creds.username.length === 0) {
+    throw new Error("Invalid username");
+  }
+
+  if (typeof creds.password !== "string" || creds.password.length === 0) {
+    throw new Error("Invalid password");
+  }
+
+  // Assert at the boundary — all checks passed
+  return {
+    host: obj.host,
+    port: obj.port,
+    credentials: {
+      username: creds.username,
+      password: creds.password,
+    },
+  };
+}
+
+type ConfigEvent =
+  | { type: "loaded"; config: DatabaseConfig }
+  | { type: "error"; message: string }
+  | { type: "pending" };
+
+// === Pipeline Stage 4: never for exhaustiveness ===
+function handleEvent(e: ConfigEvent): string {
+  switch (e.type) {
+    case "loaded":
+      return `Connected to ${e.config.host}:${e.config.port}`;
+    case "error":
+      return `Failed: ${e.message}`;
+    case "pending":
+      return "Connecting...";
+    default:
+      return assertNever(e);  // 🔒
+  }
+}
+
+// Test
+const raw = {
+  host: "db.example.com",
+  port: 5432,
+  credentials: { username: "admin", password: "s3cret" },
+};
+
+const config = parseConfig(raw);
+console.log(handleEvent({ type: "loaded", config }));
+// "Connected to db.example.com:5432"</code></pre>
+          <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+        </div>
+        <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+      </details>
+    </section>
+
+    <div class="section-nav">
+      <span><a href="#exercises">← Practice Exercises</a></span>
+      <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+    </div>
+
+    <!-- ===== KEY TAKEAWAYS ===== -->
+    <section id="takeaways">
+      <h2>Key Takeaways</h2>
+      <div class="card-grid">
+        <div class="card">
+          <h4>🔒 <code>unknown</code> Is the Responsible <code>any</code></h4>
+          <p>Tag all external data as <code>unknown</code>. Narrow before use. Never default to <code>any</code> — <code>unknown</code> forces you to validate at compile time what <code>any</code> punts to runtime.</p>
+        </div>
+        <div class="card">
+          <h4>📝 Assert Sparingly, Verify at Runtime</h4>
+          <p><code>as</code> is a promise to the compiler, not a runtime guarantee. Prefer <code>satisfies</code> or proper narrowing over assertions. When you must assert, validate first.</p>
+        </div>
+        <div class="card">
+          <h4>🕳️ <code>never</code> Catches What You Miss</h4>
+          <p>Every switch on a union needs an exhaustive <code>never</code> check. It turns "I forgot to handle a new variant" into a compile-time error instead of a runtime bug.</p>
+        </div>
+        <div class="card">
+          <h4>🏭 Pipeline: unknown → Narrow → Assert → never</h4>
+          <p>The defensive TypeScript pattern. Start <code>unknown</code>, narrow with guards, assert only at the trust boundary, and seal with <code>never</code>. Use it at every system boundary.</p>
+        </div>
+      </div>
+    </section>
+
+      <!-- ===== STUDY NOTES & SOURCES ===== -->
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Quick-revision notes for this topic — two pages that expand the guide with the finer rules — plus where the material comes from.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-type-assertion-unknown-never.html">01 · Type Assertion, unknown &amp; never</a></h4><p><code>unknown</code> vault, assertion spectrum, <code>as const</code>, <code>satisfies</code>, <code>never</code>, defensive pipeline, framework examples.</p></div>
+          <div class="card"><h4><a href="notes/02-cheatsheet.html">02 · Cheat Sheet</a></h4><p>Everything on one page — assertions table, unknown vs never, pipeline, gotchas.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <p>These notes are summaries in my own words — head to the originals for the full text and further reading.</p>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions" target="_blank" rel="noopener">TypeScript Handbook — Type Assertions</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#unknown" target="_blank" rel="noopener">TypeScript Handbook — unknown</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html#the-never-type" target="_blank" rel="noopener">TypeScript Handbook — The never Type</a></li>
+          <li><a href="https://betterstack.com/community/guides/scaling-nodejs/type-assertions/" target="_blank" rel="noopener">Better Stack — Understanding Type Assertions</a></li>
+        </ul>
+      </section>
+
+      <!-- ===== TOPIC NAVIGATION ===== -->
+    <div class="section-nav">
+      <span><a href="../08-interfaces-and-generics/index.html">← 08 · Interfaces &amp; Generics</a></span>
+      <span><a href="../10-oop-in-typescript/index.html">10 · Object-Oriented Programming →</a></span>
+    </div>
+
+    <footer>
+      <p>Reference: <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#unknown" target="_blank" rel="noopener">TypeScript Handbook — unknown</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions" target="_blank" rel="noopener">Type Assertions</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html#the-never-type" target="_blank" rel="noopener">The never Type</a> · <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener">TypeScript Playground</a> · Built with Pico.css &amp; Prism.js</p>
+    </footer>
+
+    </main>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+
+  <!-- Prism.js Core + Autoloader + Toolbar + Copy Button -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    // Configure Prism autoloader to find language grammars on CDN
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+
+  <!-- Custom JS -->
+  <script>
+    /* ─── Global Error Handler ─── */
+    window.addEventListener('error', function(e) {
+      console.warn('Non-critical error (interactive features may be limited):', e.message);
+    });
+
+    /* ─── Page Load Indicator ─── */
+    window.addEventListener('load', function() {
+      console.log('TypeScript Learning Guide loaded successfully');
+    });
+    (function themeManager() {
+      var toggle = document.getElementById('theme-toggle');
+      var prismLink = document.getElementById('prism-theme');
+      var root = document.documentElement;
+
+      function updatePrism(theme) {
+        prismLink.href = theme === 'dark'
+          ? 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css'
+          : 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';
+      }
+
+      // Init from storage or system preference
+      var current = root.getAttribute('data-theme');
+      toggle.textContent = current === 'dark' ? '☀️' : '🌙';
+      updatePrism(current);
+
+      toggle.addEventListener('click', function() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        updatePrism(next);
+      });
+
+      // React to system theme changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('theme')) {
+          var next = e.matches ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+          updatePrism(next);
+        }
+      });
+    })();
+
+    /* ─── TOC Builder ─── */
+    (function buildTOC() {
+      var tocList = document.getElementById('tocList');
+      var sections = document.querySelectorAll('section[id], article[id]');
+
+      sections.forEach(function(section) {
+        var heading = section.querySelector('h2, h3');
+        if (!heading) return;
+
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + section.id;
+        a.textContent = heading.textContent;
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+
+      // Active section highlighting
+      var tocLinks = tocList.querySelectorAll('a');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(function(link) { link.classList.remove('active'); });
+            var activeLink = document.querySelector('.toc a[href="#' + entry.target.id + '"]');
+            if (activeLink) activeLink.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-80px 0px -50% 0px' });
+
+      sections.forEach(function(section) { observer.observe(section); });
+    })();
+
+    /* ─── mobile TOC toggle ─── */
+    (function() {
+      var btn = document.getElementById('tocToggle');
+      var nav = document.getElementById('tocNav');
+      if (!btn || !nav) return;
+      btn.addEventListener('click', function() {
+        nav.classList.toggle('open');
+      });
+    })();
+
+    /* ─── Accordion: Show/Hide Solutions ─── */
+    function showSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = false;
+      if (showBtn) showBtn.style.display = 'none';
+      if (hint) hint.style.display = 'none';
+    }
+
+    function hideSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = true;
+      if (showBtn) showBtn.style.display = '';
+      if (hint) hint.style.display = '';
+    }
+
+    /* ─── Progress Bar ─── */
+    (function() {
+      var bar = document.getElementById('progressBar');
+      var sections = document.querySelectorAll('section');
+      window.addEventListener('scroll', function() {
+        var scrollTop = window.scrollY;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        bar.style.width = progress + '%';
+        // Show/hide scroll-to-top button
+        var scrollBtn = document.getElementById('scrollTop');
+        if (scrollBtn) {
+          if (scrollTop > 400) {
+            scrollBtn.classList.add('visible');
+          } else {
+            scrollBtn.classList.remove('visible');
+          }
+        }
+      });
+    })();
+  </script>
+  <!-- Scroll to top button -->
+  <button id="scrollTop" class="scroll-top" aria-label="Scroll to top" title="Back to top">↑</button>
+</body>
+</html>

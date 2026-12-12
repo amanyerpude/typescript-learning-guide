@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10 · Object-Oriented Programming — Learning Guide</title>
+  <meta name="description" content="Learn TypeScript OOP: classes and constructors, the this keyword, access modifiers (public, private, protected, #), readonly properties, getters and setters, static members, abstract classes, and composition over inheritance — with interactive examples for Vue 3 and React.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6a7282;
+      --code-bg: #f8f9fa;
+      --border: #e1e4e8;
+      --accent: #2b6cb0;
+      --accent-soft: #ebf4ff;
+      --success: #276749;
+      --success-soft: #f0fff4;
+      --warning: #b7791f;
+      --warning-soft: #fffaf0;
+      --error: #c53030;
+      --error-soft: #fff5f5;
+      --card-bg: #fafafa;
+      --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --code-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: #1a3a5c;
+      --success: #3fb950;
+      --success-soft: #0d2818;
+      --warning: #d29922;
+      --warning-soft: #2d2006;
+      --error: #f85149;
+      --error-soft: #2d1010;
+      --card-bg: #161b22;
+      --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+
+    /* Layout */
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+
+    /* Header */
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+
+    /* Progress bar */
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+
+    /* TOC */
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    .toc .toc-l2 { padding-left: 1rem; font-size: 0.82rem; }
+
+    /* Sections */
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+
+    /* Articles */
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+
+    /* Cards grid */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+    /* Mental model callout */
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+
+    /* Diagram */
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+
+    /* Code blocks */
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code[class*="language-"], :not(pre) > code {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.15em 0.4em; font-size: 0.9em;
+    }
+
+    /* Code annotations (CSS-only tooltips) */
+    .annotated { position: relative; cursor: help; }
+    .annotated::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 0.4rem 0.75rem; border-radius: 4px;
+      font-size: 0.78rem; white-space: nowrap; pointer-events: none; opacity: 0;
+      transition: opacity 0.2s; z-index: 10; font-style: normal;
+    }
+    .annotated:hover::after { opacity: 1; }
+
+    /* Framework examples */
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+
+    /* Comparison (wrong vs right) */
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+
+    /* Exercise accordions */
+    .exercise {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 1rem; overflow: hidden;
+    }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem;
+      list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty {
+      font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px;
+      font-weight: 500; text-transform: uppercase;
+    }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+
+    /* Noscript warning */
+.noscript-warning {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.noscript-warning a { color: var(--accent); font-weight: 600; }
+
+    /* Playground button */
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+
+    /* Next / Prev navigation */
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+
+    /* Print styles */
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .interactive,
+      .btn-show, .btn-hide, .exercise summary::before,
+      footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      .toc { display: block !important; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 50%; width: 44px; height: 44px;
+      font-size: 1.2rem; cursor: pointer; display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 100;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .scroll-top:hover { transform: scale(1.1); opacity: 0.9; }
+    .scroll-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+  </style>
+
+  <!-- Theme init (prevents flash) -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>10 · Object-Oriented Programming</h1>
+      <p class="subtitle">A Beginner-Friendly Guide to Classes, Access Modifiers, and Composition</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <!-- ===== TOC ===== -->
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+
+      <!-- ===== SECTION 1: Key Concepts ===== -->
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+
+        <!-- Concept 1: Classes -->
+        <article id="concept-classes">
+          <h3>Classes, Constructors &amp; <code>this</code></h3>
+          <p>A <strong>class</strong> is a blueprint that defines the properties and methods an object will have. TypeScript extends JavaScript's classes with <strong>typed properties</strong>, and it checks that every property is initialized. Once you create an instance with <code>new</code>, the type system knows exactly which members exist.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A class is a chai recipe card: it lists the ingredients and steps. The <code>new</code> keyword is you actually brewing a cup from that card. Each cup (<em>instance</em>) is separate, but every cup follows the same recipe."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 185" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="newarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="130" y="15" width="240" height="70" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="36" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">class Chai {</text>
+              <text x="250" y="53" text-anchor="middle" font-size="9" fill="var(--muted)">flavor: string; price: number</text>
+              <text x="250" y="69" text-anchor="middle" font-size="9" fill="var(--muted)">constructor(...) { this.flavor = flavor }</text>
+              <text x="250" y="82" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">}</text>
+
+              <line x1="250" y1="88" x2="250" y2="118" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#newarrow)"/>
+              <text x="272" y="108" font-size="10" fill="var(--accent)" font-weight="600">new</text>
+
+              <rect x="120" y="122" width="260" height="48" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="250" y="142" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">masalaChai (instance)</text>
+              <text x="250" y="158" text-anchor="middle" font-size="9" fill="var(--muted)">flavor = "Masala Chai"; price = 20</text>
+            </svg>
+            <figcaption>One class blueprint can create many independent instances with <code>new</code></figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Defining a Class and Creating Instances</h4>
+            <pre><code class="language-typescript">class Chai {
+  flavor: string;
+  price: number;
+
+  constructor(flavor: string, price: number) {
+    // "this" refers to the instance being created
+    this.flavor = flavor;
+    this.price = price;
+  }
+
+  serve(): string {
+    return `${this.flavor} — Rs ${this.price}`;
+  }
+}
+
+const masalaChai = new Chai("Masala Chai", 20);
+console.log(masalaChai.serve()); // "Masala Chai — Rs 20"
+// masalaChai.roast;  // ❌ not a member — autocomplete only shows real properties
+
+// Parameter properties — declare AND assign in one place
+class QuickChai {
+  constructor(public flavor: string, public price: number) {}
+  // TypeScript creates this.flavor / this.price for you
+}
+const quick = new QuickChai("ginger", 15);
+console.log(quick.flavor); // "ginger"</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Class Instance in a Composable</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+class Chai {
+  constructor(public flavor: string, public price: number) {}
+}
+
+// A composable can create and return class instances
+const cup = new Chai("masala", 20);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;p&gt;{{ cup.flavor }} — Rs {{ cup.price }}&lt;/p&gt;
+&lt;/template&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Class Instance in a Component</div>
+            <pre><code class="language-tsx">class Chai {
+  constructor(public flavor: string, public price: number) {}
+}
+
+function ChaiCard({ flavor, price }: { flavor: string; price: number }) {
+  const cup = new Chai(flavor, price); // instances work fine in React too
+  return &lt;span&gt;{cup.flavor} — Rs {cup.price}&lt;/span&gt;;
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2: Access Modifiers -->
+        <article id="concept-access-modifiers">
+          <h3>Access Modifiers — <code>public</code>, <code>private</code>, <code>protected</code> &amp; <code>#</code></h3>
+          <p><strong>Access modifiers</strong> control who can read and write each class member. <code>public</code> is open to everyone (the default), <code>private</code> is locked to the defining class, and <code>protected</code> adds subclasses to the guest list. TypeScript also supports the native JavaScript <code>#</code> field for real runtime privacy.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"<code>public</code> is the front counter — anyone can walk up. <code>private</code> is the locked kitchen — only this class's own code gets in, exposed outward only through a public method. <code>protected</code> is the staff door — the kitchen staff here <em>and</em> at every branch (subclass) can enter."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <rect x="15" y="20" width="150" height="120" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="90" y="45" text-anchor="middle" font-size="12" fill="var(--success)" font-weight="600">public</text>
+              <text x="90" y="70" text-anchor="middle" font-size="9" fill="var(--text)">✓ inside class</text>
+              <text x="90" y="88" text-anchor="middle" font-size="9" fill="var(--text)">✓ subclasses</text>
+              <text x="90" y="106" text-anchor="middle" font-size="9" fill="var(--text)">✓ outside (instances)</text>
+              <text x="90" y="128" text-anchor="middle" font-size="8" fill="var(--muted)">the default</text>
+
+              <rect x="175" y="20" width="150" height="120" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="250" y="45" text-anchor="middle" font-size="12" fill="var(--warning)" font-weight="600">protected</text>
+              <text x="250" y="70" text-anchor="middle" font-size="9" fill="var(--text)">✓ inside class</text>
+              <text x="250" y="88" text-anchor="middle" font-size="9" fill="var(--text)">✓ subclasses</text>
+              <text x="250" y="106" text-anchor="middle" font-size="9" fill="var(--error)">✗ outside</text>
+              <text x="250" y="128" text-anchor="middle" font-size="8" fill="var(--muted)">"staff door"</text>
+
+              <rect x="335" y="20" width="150" height="120" rx="8" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5"/>
+              <text x="410" y="45" text-anchor="middle" font-size="12" fill="var(--error)" font-weight="600">private</text>
+              <text x="410" y="70" text-anchor="middle" font-size="9" fill="var(--text)">✓ inside class</text>
+              <text x="410" y="88" text-anchor="middle" font-size="9" fill="var(--error)">✗ subclasses</text>
+              <text x="410" y="106" text-anchor="middle" font-size="9" fill="var(--error)">✗ outside</text>
+              <text x="410" y="128" text-anchor="middle" font-size="8" fill="var(--muted)">"locked kitchen"</text>
+            </svg>
+            <figcaption>Visibility widens from <code>private</code> → <code>protected</code> → <code>public</code></figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>All Four Visibility Levels</h4>
+            <pre><code class="language-typescript">class ChaiShop {
+  public name: string = "Chai Corner";           // default — accessible anywhere
+  private secretIngredient: string = "cardamom"; // only inside THIS class
+  protected branchCode: number = 42;             // this class + subclasses
+
+  // A public helper exposes the private value in a controlled way
+  reveal(): string {
+    return this.secretIngredient; // ✅ inside the class — allowed
+  }
+}
+
+class Branch extends ChaiShop {
+  getCode(): number {
+    return this.branchCode; // ✅ protected — subclasses can read it
+    // return this.secretIngredient; // ❌ private — blocked here
+  }
+}
+
+const shop = new ChaiShop();
+shop.name;        // ✅ public
+shop.reveal();    // ✅ public method exposes the secret safely
+// shop.secretIngredient; // ❌ Property is private
+// shop.branchCode;       // ❌ Property is protected
+
+// ECMAScript # field — REAL runtime privacy
+class Wallet {
+  #balance: number = 0; // cannot be touched from outside, even at runtime
+  deposit(n: number) {
+    this.#balance += n;
+    return this.#balance;
+  }
+}
+const w = new Wallet();
+w.deposit(100); // ✅ works through the public method</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Private State Inside a Class</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+class Counter {
+  private count = 0;
+  increment() { this.count++; } // public API
+  get value() { return this.count; } // controlled read
+}
+
+const counter = new Counter();
+counter.increment();
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;p&gt;{{ counter.value }}&lt;/p&gt;
+&lt;/template&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Exposing State via a Public Method</div>
+            <pre><code class="language-tsx">class Counter {
+  private count = 0;
+  increment() { this.count++; }
+  get value() { return this.count; }
+}
+
+function CounterView() {
+  const [n, setN] = React.useState(0);
+  const counter = React.useRef(new Counter()).current;
+  return (
+    &lt;button onClick={() =&gt; { counter.increment(); setN(counter.value); }}&gt;
+      {n}
+    &lt;/button&gt;
+  );
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3: Encapsulation -->
+        <article id="concept-encapsulation">
+          <h3><code>readonly</code> Properties, Getters &amp; Setters</h3>
+          <p>These tools control <em>how</em> state is read and written. A <strong><code>readonly</code></strong> property can be set once — at declaration or in the constructor — and never again. A <strong>getter</strong> and <strong>setter</strong> let you expose a private field through a normal-looking property while running validation or logic behind the scenes.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"<code>readonly</code> is a wax seal — set at creation, never reopen. A getter/setter pair is a receptionist: you <em>ask</em> for the value (<code>get</code>) or <em>hand over</em> a new one (<code>set</code>), and the receptionist can check it before it reaches the private back office."</p>
+          </div>
+
+          <div class="code-example">
+            <h4>Set Once, and Control Every Write</h4>
+            <pre><code class="language-typescript">class Cup {
+  readonly capacity: number;
+
+  constructor(capacity: number) {
+    this.capacity = capacity; // ✅ the one allowed assignment
+  }
+}
+
+const myCup = new Cup(250);
+// myCup.capacity = 300; // ❌ Cannot assign to 'capacity' — read-only
+
+class ModernChai {
+  private _sugar: number = 0; // underscore = backing field convention
+
+  get sugar(): number {
+    return this._sugar; // read through the getter
+  }
+
+  set sugar(value: number) {
+    if (value &gt; 5) {
+      throw new Error("Too sweet"); // validate before storing
+    }
+    this._sugar = value;
+  }
+}
+
+const tea = new ModernChai();
+tea.sugar = 3;            // calls the SETTER (no parentheses)
+console.log(tea.sugar);   // calls the GETTER → 3
+// tea.sugar = 10;        // ❌ throws "Too sweet"</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Class Accessor in a Composable</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+class ModernChai {
+  private _sugar = 0;
+  get sugar() { return this._sugar; }
+  set sugar(v: number) {
+    if (v &gt; 5) throw new Error("Too sweet");
+    this._sugar = v;
+  }
+}
+
+const tea = new ModernChai();
+tea.sugar = 3; // setter runs
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;p&gt;Sugar: {{ tea.sugar }}&lt;/p&gt;
+&lt;/template&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Accessor Backed State</div>
+            <pre><code class="language-tsx">class ModernChai {
+  private _sugar = 0;
+  get sugar() { return this._sugar; }
+  set sugar(v: number) {
+    if (v &gt; 5) throw new Error("Too sweet");
+    this._sugar = v;
+  }
+}
+
+function Sugar({ value }: { value: number }) {
+  const tea = new ModernChai();
+  tea.sugar = value;          // setter validates
+  return &lt;span&gt;{tea.sugar} spoons&lt;/span&gt;; // getter reads
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 4: Static -->
+        <article id="concept-static">
+          <h3>Static Members — Data on the Class</h3>
+          <p>A <strong><code>static</code></strong> property or method belongs to the <em>class itself</em>, not to any instance. You reach it with the class name (<code>ChaiCafe.shopName</code>), and there's exactly one shared copy across the whole app. Instances created with <code>new</code> do <em>not</em> carry their own static member.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"Instance members are each customer's own cup. Static members are the shop's signboard — one for the whole building, read directly from the shop (<code>ChaiCafe.shopName</code>), not printed on every cup."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 165" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <rect x="150" y="15" width="200" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="38" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">class ChaiCafe</text>
+              <text x="250" y="56" text-anchor="middle" font-size="9" fill="var(--success)">static shopName = "ChaiCode Cafe"</text>
+
+              <rect x="40" y="100" width="180" height="50" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="130" y="122" text-anchor="middle" font-size="10" fill="var(--text)">instance A</text>
+              <text x="130" y="138" text-anchor="middle" font-size="9" fill="var(--muted)">flavor = "masala"</text>
+
+              <rect x="280" y="100" width="180" height="50" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="370" y="122" text-anchor="middle" font-size="10" fill="var(--text)">instance B</text>
+              <text x="370" y="138" text-anchor="middle" font-size="9" fill="var(--muted)">flavor = "ginger"</text>
+
+              <text x="250" y="160" text-anchor="middle" font-size="9" fill="var(--muted)">static lives on the class; each instance holds only its own fields</text>
+            </svg>
+            <figcaption>Static members sit on the class; instance fields live on each object</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Accessing a Static Member</h4>
+            <pre><code class="language-typescript">class ChaiCafe {
+  static shopName: string = "ChaiCode Cafe";
+  static totalCups: number = 0;
+
+  constructor(public flavor: string) {
+    ChaiCafe.totalCups++; // shared across all instances
+  }
+
+  static slogan(): string {
+    return `Welcome to ${ChaiCafe.shopName}!`;
+  }
+}
+
+console.log(ChaiCafe.shopName); // ✅ accessed on the CLASS
+console.log(ChaiCafe.slogan()); // "Welcome to ChaiCode Cafe!"
+
+const a = new ChaiCafe("masala");
+const b = new ChaiCafe("ginger");
+console.log(ChaiCafe.totalCups); // 2 — one shared counter
+
+// console.log(a.shopName); // ❌ static members are NOT on instances</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Static Config on a Class</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+class ChaiCafe {
+  static shopName = "ChaiCode Cafe";
+}
+
+// Read the shared value directly off the class
+const name = ChaiCafe.shopName;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;h2&gt;{{ name }}&lt;/h2&gt;
+&lt;/template&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Static Constant in a Component</div>
+            <pre><code class="language-tsx">class ChaiCafe {
+  static shopName = "ChaiCode Cafe";
+}
+
+function Header() {
+  return &lt;h1&gt;{ChaiCafe.shopName}&lt;/h1&gt;; // no instance needed
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 5: Abstract -->
+        <article id="concept-abstract">
+          <h3>Abstract Classes &amp; Methods</h3>
+          <p>An <strong>abstract class</strong> is a blueprint that must never be instantiated on its own — it exists only to be extended. It can declare <strong>abstract methods</strong> as signatures with no body, forcing every concrete subclass to provide the implementation. Skip one, and TypeScript raises an error.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"An abstract class is a blank form that says 'every drink must be able to <code>make()</code> itself.' You can't serve the blank form — you can only serve a <em>filled-in</em> version. Each specific chai fills in its own <code>make()</code>."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 175" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="extarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="140" y="15" width="220" height="60" rx="8" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <text x="250" y="36" text-anchor="middle" font-size="11" fill="var(--error)" font-weight="600">abstract class Drink</text>
+              <text x="250" y="54" text-anchor="middle" font-size="9" fill="var(--muted)">abstract make(): void  (no body)</text>
+              <text x="250" y="68" text-anchor="middle" font-size="9" fill="var(--error)">cannot use "new Drink()"</text>
+
+              <line x1="250" y1="78" x2="250" y2="108" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#extarrow)"/>
+              <text x="272" y="98" font-size="10" fill="var(--accent)" font-weight="600">extends</text>
+
+              <rect x="140" y="112" width="220" height="55" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="250" y="132" text-anchor="middle" font-size="11" fill="var(--success)" font-weight="600">class MyChai extends Drink</text>
+              <text x="250" y="150" text-anchor="middle" font-size="9" fill="var(--text)">make() { /* must be implemented */ }</text>
+            </svg>
+            <figcaption>Abstract members are contracts; every concrete subclass must fulfill them</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Defining and Implementing an Abstract Contract</h4>
+            <pre><code class="language-typescript">abstract class Drink {
+  abstract make(): void; // signature only — no body
+
+  describe(): string {   // concrete method shared by all subclasses
+    return "A hot drink";
+  }
+}
+
+// const d = new Drink(); // ❌ Cannot create an instance of an abstract class
+
+class MyChai extends Drink {
+  make(): void { // ✅ required — must implement the abstract method
+    console.log("Brewing chai");
+  }
+}
+
+class Coffee extends Drink {
+  // ❌ Error: Non-abstract class 'Coffee' does not implement
+  //    inherited abstract member 'make' from class 'Drink'.
+}
+
+const chai = new MyChai();
+chai.make();               // "Brewing chai"
+console.log(chai.describe()); // "A hot drink" — inherited concrete method</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Abstract Base for Formatters</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+abstract class Formatter {
+  abstract format(v: number): string;
+}
+
+class RupeeFormatter extends Formatter {
+  format(v: number) { return `Rs ${v}`; } // must implement
+}
+
+const fmt = new RupeeFormatter();
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;p&gt;{{ fmt.format(20) }}&lt;/p&gt;
+&lt;/template&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Abstract Base for Renderers</div>
+            <pre><code class="language-tsx">abstract class Renderer {
+  abstract toString(): string;
+}
+
+class ChaiRenderer extends Renderer {
+  constructor(public name: string) { super(); }
+  toString() { return `Chai: ${this.name}`; } // implement the contract
+}
+
+function View() {
+  const r = new ChaiRenderer("masala");
+  return &lt;span&gt;{r.toString()}&lt;/span&gt;;
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 6: Composition -->
+        <article id="concept-composition">
+          <h3>Composition vs. Inheritance</h3>
+          <p><strong>Inheritance</strong> (<code>extends</code>) models an <em>is-a</em> relationship — a subclass derives from a parent. <strong>Composition</strong> models a <em>has-a</em> relationship — a class holds an instance of another class and delegates work to it. Composition keeps classes decoupled and flexible, which is why many real codebases prefer it.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A <code>ChaiMaker</code> is <em>not</em> a heater — so it shouldn't <code>extend</code> one. Instead it <em>has</em> a heater it can switch on. Inheritance says 'is-a'; composition says 'has-a, and asks it to do the job.'"</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 175" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="hasarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--success)"/>
+                </marker>
+              </defs>
+
+              <rect x="40" y="50" width="180" height="65" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="130" y="75" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">class ChaiMaker</text>
+              <text x="130" y="93" text-anchor="middle" font-size="9" fill="var(--muted)">constructor(heater: Heater)</text>
+              <text x="130" y="107" text-anchor="middle" font-size="9" fill="var(--muted)">make() { heater.heat() }</text>
+
+              <line x1="220" y1="82" x2="285" y2="82" stroke="var(--success)" stroke-width="1.5" marker-end="url(#hasarrow)"/>
+              <text x="252" y="74" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">has-a</text>
+
+              <rect x="290" y="50" width="180" height="65" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="380" y="75" text-anchor="middle" font-size="11" fill="var(--success)" font-weight="600">class Heater</text>
+              <text x="380" y="95" text-anchor="middle" font-size="9" fill="var(--muted)">heat() { ... }</text>
+
+              <text x="250" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">Composition: a dependency is held, not inherited — behavior is delegated</text>
+            </svg>
+            <figcaption>Composition embeds a dependency and delegates to it, instead of extending it</figcaption>
+          </figure>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Inheritance for a Non-Is-A</h4>
+              <pre><code class="language-typescript">class Heater {
+  heat(): void { console.log("Heating..."); }
+}
+
+// A chai maker IS-NOT a heater — this is a forced,
+// awkward relationship that inherits everything.
+class ChaiMaker extends Heater {
+  make(): void {
+    this.heat(); // works, but the "is-a" claim is wrong
+  }
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Composition via a Dependency</h4>
+              <pre><code class="language-typescript">class Heater {
+  heat(): void { console.log("Heating..."); }
+}
+
+class ChaiMaker {
+  constructor(private heater: Heater) {} // has-a
+  make(): void {
+    this.heater.heat(); // delegate to the dependency
+    console.log("Chai ready");
+  }
+}
+
+const machine = new ChaiMaker(new Heater());
+machine.make();</code></pre>
+            </div>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Composition by Injecting a Service</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+class Logger {
+  log(msg: string) { console.log(msg); }
+}
+
+class ChaiService {
+  constructor(private logger: Logger) {} // has-a dependency
+  brew() { this.logger.log("Brewing chai"); }
+}
+
+// Compose and use — swapping Logger later is easy
+const service = new ChaiService(new Logger());
+service.brew();
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Composition in a Hook</div>
+            <pre><code class="language-tsx">class Logger {
+  log(msg: string) { console.log(msg); }
+}
+
+function useChaiService() {
+  // Hold a composed service instance across renders
+  const service = React.useRef(new ChaiService(new Logger())).current;
+  return service;
+}
+
+class ChaiService {
+  constructor(private logger: Logger) {}
+  brew() { this.logger.log("Brewing chai"); }
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <!-- ===== SECTION 2: Practical Workflow ===== -->
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">Follow these steps when modeling objects with classes. They keep your state controlled, your API clear, and your design flexible.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Model the Blueprint — Typed Properties &amp; a Constructor</h3>
+          <p>Start with the data each object holds. Type every property and assign it in the constructor (or with parameter properties) so TypeScript never complains about an uninitialized field.</p>
+          <pre><code class="language-typescript">// ✅ Explicit properties + constructor
+class Chai {
+  flavor: string;
+  price: number;
+  constructor(flavor: string, price: number) {
+    this.flavor = flavor; // assigned — no "no initializer" error
+    this.price = price;
+  }
+}
+
+// ✅ Or the shorthand: parameter properties
+class QuickChai {
+  constructor(public flavor: string, public price: number) {}
+}</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — A Typed Model Class</div>
+            <pre><code class="language-vue">// models/Chai.ts
+export class Chai {
+  constructor(public flavor: string, public price: number) {}
+}</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — A Typed Model Class</div>
+            <pre><code class="language-tsx">// models/Chai.ts
+export class Chai {
+  constructor(public flavor: string, public price: number) {}
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Lock Down State with Modifiers &amp; Accessors</h3>
+          <p>Make internal state <code>private</code>, expose only what the outside world needs through public methods or getters/setters, and mark values that must never change as <code>readonly</code>.</p>
+          <pre><code class="language-typescript">class Account {
+  readonly id: string;              // never changes after creation
+  private _balance: number = 0;     // hidden state
+
+  constructor(id: string) {
+    this.id = id;
+  }
+
+  get balance(): number {           // controlled read
+    return this._balance;
+  }
+
+  deposit(n: number): void {        // controlled write with a rule
+    if (n &lt;= 0) throw new Error("Must be positive");
+    this._balance += n;
+  }
+}
+
+const acc = new Account("A1");
+acc.deposit(100);
+console.log(acc.balance); // 100
+// acc._balance = 9999;    // ❌ private</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Private State, Public Accessor</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { shallowRef } from 'vue';
+
+class Wallet {
+  private _amount = 0;
+  get amount() { return this._amount; }
+  deposit(n: number) { this._amount += n; }
+}
+
+const wallet = shallowRef(new Wallet());
+wallet.value.deposit(50);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;p&gt;{{ wallet.amount }}&lt;/p&gt;
+&lt;/template&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Private State, Public Method</div>
+            <pre><code class="language-tsx">class Wallet {
+  private _amount = 0;
+  get amount() { return this._amount; }
+  deposit(n: number) { this._amount += n; }
+}
+
+function WalletView() {
+  const wallet = React.useRef(new Wallet()).current;
+  const [total, setTotal] = React.useState(0);
+  return (
+    &lt;button onClick={() =&gt; { wallet.deposit(10); setTotal(wallet.amount); }}&gt;
+      {total}
+    &lt;/button&gt;
+  );
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Prefer Composition Over Inheritance</h3>
+          <p>When a class needs another class's behavior, ask whether the relationship is truly <em>is-a</em> (use <code>extends</code>) or merely <em>has-a</em> (use composition). For shared capabilities, hold a dependency and delegate rather than building deep inheritance chains.</p>
+          <pre><code class="language-typescript">// ✅ Composition: hold the collaborator, delegate the work
+class Grinder {
+  grind(): string { return "ground spices"; }
+}
+
+class MasalaChaiMaker {
+  constructor(private grinder: Grinder) {} // has-a
+  prepare(): string {
+    return `Chai with ${this.grinder.grind()}`; // delegate
+  }
+}
+
+const maker = new MasalaChaiMaker(new Grinder());
+console.log(maker.prepare()); // "Chai with ground spices"
+
+// Reserving inheritance for genuine is-a relationships:
+abstract class Beverage { abstract serve(): string; }
+class Chai extends Beverage {          // a chai IS-A beverage ✅
+  serve() { return "chai"; }
+}</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Inject a Dependency, Delegate Work</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+class Api { fetchTea() { return ["masala", "ginger"]; } }
+
+class MenuService {
+  constructor(private api: Api) {}
+  load() { return this.api.fetchTea(); } // delegate
+}
+
+const service = new MenuService(new Api());
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Compose Services, Don't Extend</div>
+            <pre><code class="language-tsx">class Api { fetchTea() { return ["masala", "ginger"]; } }
+
+class MenuService {
+  constructor(private api: Api) {}
+  load() { return this.api.fetchTea(); }
+}
+
+function useMenu() {
+  const service = React.useRef(new MenuService(new Api())).current;
+  return service.load();
+}</code></pre>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <!-- ===== SECTION 3: Common Gotchas ===== -->
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">These are the traps that trip up almost everyone learning OOP in TypeScript. Learn them now and save hours of debugging later.</p>
+
+        <!-- Gotcha 1 -->
+        <article class="gotcha">
+          <h3>⚠️ Uninitialized Properties Error</h3>
+          <p>With strict mode on, every property must be assigned — either inline or in the constructor. Declare a property and <em>forget</em> to initialize it, and TypeScript stops you before your code ever runs.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Declared but Never Assigned</h4>
+              <pre><code class="language-typescript">class Chai {
+  flavor: string;
+  // ❌ Property 'flavor' has no initializer and
+  //    is not definitely assigned in the constructor.
+}
+
+// Also errors if the constructor doesn't set it:
+class Cup {
+  size: number;
+  constructor() {
+    // ❌ 'size' is declared but never assigned
+  }
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Assign Inline or in the Constructor</h4>
+              <pre><code class="language-typescript">// Option 1: initialize inline
+class ChaiA { flavor: string = "masala"; }
+
+// Option 2: assign in the constructor
+class ChaiB {
+  flavor: string;
+  constructor(flavor: string) {
+    this.flavor = flavor; // ✅
+  }
+}
+
+// Option 3: optional or definite assignment
+class ChaiC { flavor?: string; }        // may be undefined
+class ChaiD { flavor!: string; }         // "I'll assign it later"</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">Fix the uninitialized property</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This class fails to compile because <code>flavor</code> is never initialized. Fix it two different ways:</p>
+              <pre><code class="language-typescript">class Chai {
+  flavor: string;
+  // ❌ Property 'flavor' has no initializer
+}
+
+const c = new Chai();</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Either give <code>flavor</code> a default value inline, or accept it in a constructor and assign it to <code>this.flavor</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// Fix 1: default value inline
+class ChaiA { flavor: string = "masala"; }
+
+// Fix 2: assign in the constructor
+class ChaiB {
+  flavor: string;
+  constructor(flavor: string) {
+    this.flavor = flavor; // ✅ assigned here
+  }
+}
+
+const a = new ChaiA();
+const b = new ChaiB("ginger");
+console.log(a.flavor, b.flavor); // "masala" "ginger"</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 2 -->
+        <article class="gotcha">
+          <h3>⚠️ <code>private</code> Is Compile-Time Only — <code>#</code> Is Runtime</h3>
+          <p>TypeScript's <code>private</code> keyword is erased when the code compiles to JavaScript; it only stops <em>TypeScript</em> from accessing the member. At runtime, plain JavaScript can still reach it. The <code>#</code> field is a real, JavaScript-enforced private field that stays private even at runtime.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ <code>private</code> Can Be Reached at Runtime</h4>
+              <pre><code class="language-typescript">class Vault {
+  private secret: string = "chai";
+}
+
+const v = new Vault();
+// v.secret;                      // ❌ blocked by TypeScript...
+console.log((v as any).secret);   // ...but "chai" leaks at runtime!
+
+// TypeScript's private is a compile-time promise only.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ <code>#</code> Stays Private Everywhere</h4>
+              <pre><code class="language-typescript">class Vault {
+  #secret: string = "chai"; // native JS private field
+  reveal() { return this.#secret; } // only this class can read it
+}
+
+const v = new Vault();
+console.log(v.reveal());            // "chai" — via the public method
+// console.log((v as any).#secret); // ❌ syntax error — no way in
+// The # field is enforced by the JS runtime itself.</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Choose the right kind of private</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>This vault's secret can still be read at runtime. Change it so the field is <em>actually</em> private at runtime, and expose it only through a public method:</p>
+              <pre><code class="language-typescript">class Vault {
+  private secret: string = "chai";
+}
+
+const v = new Vault();
+console.log((v as any).secret); // ⚠️ leaks "chai"</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Replace the <code>private</code> keyword with the ECMAScript <code>#</code> field syntax and add a public method to read it.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">class Vault {
+  #secret: string = "chai";
+  reveal(): string {
+    return this.#secret; // controlled access only
+  }
+}
+
+const v = new Vault();
+console.log(v.reveal()); // "chai"
+// console.log((v as any).secret); // undefined — # is truly hidden
+// (v as any).#secret → SyntaxError: private field must be declared in the class</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 3 -->
+        <article class="gotcha">
+          <h3>⚠️ Abstract Classes Can't Be Instantiated</h3>
+          <p>An abstract class exists only to be extended. Trying to <code>new</code> it is an error, and any concrete subclass that forgets to implement an abstract method is flagged too. The contract is all-or-nothing.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Instantiating the Abstract Base</h4>
+              <pre><code class="language-typescript">abstract class Drink {
+  abstract make(): void;
+}
+
+// ❌ Cannot create an instance of an abstract class
+const d = new Drink();
+
+// ❌ Subclass forgot to implement make()
+class Tea extends Drink {
+  // Error: non-abstract class 'Tea' does not
+  // implement inherited abstract member 'make'
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Extend and Implement</h4>
+              <pre><code class="language-typescript">abstract class Drink {
+  abstract make(): void;
+}
+
+class MyChai extends Drink {
+  make(): void {           // ✅ implemented
+    console.log("Brewing chai");
+  }
+}
+
+const chai = new MyChai(); // ✅ instantiate the CONCRETE class
+chai.make();               // "Brewing chai"</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Complete the abstract contract</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Fix both errors: don't instantiate the abstract base, and make the subclass implement the abstract method.</p>
+              <pre><code class="language-typescript">abstract class Drink {
+  abstract make(): void;
+}
+
+const d = new Drink(); // ❌ should not compile
+
+class Tea extends Drink {
+  // TODO: implement make()
+}</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Remove the <code>new Drink()</code> line (instantiate a concrete subclass instead) and add a <code>make()</code> method body inside <code>Tea</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">abstract class Drink {
+  abstract make(): void;
+}
+
+class Tea extends Drink {
+  make(): void {                 // ✅ contract fulfilled
+    console.log("Brewing tea");
+  }
+}
+
+// const d = new Drink();        // ❌ abstract — cannot instantiate
+const t = new Tea();             // ✅ concrete subclass
+t.make();                        // "Brewing tea"</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#exercises">Next: Practice Exercises →</a></span>
+      </div>
+
+      <!-- ===== SECTION 4: Practice Exercises ===== -->
+      <section id="exercises">
+        <h2>Practice Exercises</h2>
+        <p class="section-intro">Try each exercise before revealing the answer. Struggling with a problem is how you build real understanding.</p>
+
+        <!-- Exercise 1 -->
+        <details class="exercise">
+          <summary><span class="ex-number">1</span> <span class="ex-title">Write a class with a constructor</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Create a <code>Chai</code> class with typed <code>flavor</code> and <code>price</code> properties, a constructor, and a <code>serve()</code> method. Then make an instance:</p>
+            <pre><code class="language-typescript">// TODO: define class Chai with flavor, price, and serve()
+// TODO: create masalaChai = new Chai("Masala Chai", 20)</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Declare the properties, assign them in the constructor with <code>this.flavor = flavor</code>, and return a string from <code>serve()</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">class Chai {
+  flavor: string;
+  price: number;
+
+  constructor(flavor: string, price: number) {
+    this.flavor = flavor;
+    this.price = price;
+  }
+
+  serve(): string {
+    return `${this.flavor} — Rs ${this.price}`;
+  }
+}
+
+const masalaChai = new Chai("Masala Chai", 20);
+console.log(masalaChai.serve()); // "Masala Chai — Rs 20"</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 2 -->
+        <details class="exercise">
+          <summary><span class="ex-number">2</span> <span class="ex-title">Add a private field with a public method</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Give this class a <code>private</code> field and a public method that exposes it, then demonstrate the outside access is blocked:</p>
+            <pre><code class="language-typescript">class ChaiShop {
+  // TODO: add private secretIngredient: string
+  // TODO: add a public reveal() method that returns it
+}
+
+const shop = new ChaiShop();
+// shop.secretIngredient; // ❌ should error</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Mark the field <code>private</code> and return it from a <code>public</code> (default) method named <code>reveal()</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">class ChaiShop {
+  private secretIngredient: string = "cardamom";
+
+  reveal(): string {
+    return this.secretIngredient; // allowed inside the class
+  }
+}
+
+const shop = new ChaiShop();
+console.log(shop.reveal());   // "cardamom" — via the public method
+// shop.secretIngredient;     // ❌ Property 'secretIngredient' is private</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 3 -->
+        <details class="exercise">
+          <summary><span class="ex-number">3</span> <span class="ex-title">Use <code>protected</code> across a subclass</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Make <code>shopName</code> protected, then read it inside a subclass method — and note why direct outside access fails:</p>
+            <pre><code class="language-typescript">class Shop {
+  protected shopName: string = "Chai Corner";
+}
+
+class Branch extends Shop {
+  getName(): string {
+    // TODO: return this.shopName
+  }
+}
+
+const branch = new Branch();
+// branch.shopName; // ❌ should error</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> <code>protected</code> lets the subclass read <code>this.shopName</code>, but outside code on an instance cannot.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">class Shop {
+  protected shopName: string = "Chai Corner";
+}
+
+class Branch extends Shop {
+  getName(): string {
+    return this.shopName; // ✅ protected — accessible in the subclass
+  }
+}
+
+const branch = new Branch();
+console.log(branch.getName()); // "Chai Corner"
+// branch.shopName;            // ❌ protected — not accessible outside</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 4 -->
+        <details class="exercise">
+          <summary><span class="ex-number">4</span> <span class="ex-title">Make a property read-only</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Make <code>capacity</code> assignable only at creation, and remove the line that would now error:</p>
+            <pre><code class="language-typescript">class Cup {
+  capacity: number;
+  constructor(capacity: number) {
+    this.capacity = capacity;
+  }
+}
+
+const myCup = new Cup(250);
+myCup.capacity = 300; // ❌ should be blocked</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Add the <code>readonly</code> modifier to the <code>capacity</code> property. Assignment in the constructor is still allowed.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">class Cup {
+  readonly capacity: number;
+  constructor(capacity: number) {
+    this.capacity = capacity; // ✅ the one allowed assignment
+  }
+}
+
+const myCup = new Cup(250);
+// myCup.capacity = 300; // ❌ Cannot assign to 'capacity' — read-only
+console.log(myCup.capacity); // 250</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 5 -->
+        <details class="exercise">
+          <summary><span class="ex-number">5</span> <span class="ex-title">Add a validating setter</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Add a getter and a setter for a private <code>_sugar</code> field that rejects values above 5:</p>
+            <pre><code class="language-typescript">class ModernChai {
+  // TODO: private _sugar: number = 0
+  // TODO: get sugar() and set sugar(value)
+}</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> The getter returns <code>this._sugar</code>; the setter throws <code>new Error("Too sweet")</code> when <code>value &gt; 5</code>, otherwise assigns it.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">class ModernChai {
+  private _sugar: number = 0;
+
+  get sugar(): number {
+    return this._sugar;
+  }
+
+  set sugar(value: number) {
+    if (value &gt; 5) throw new Error("Too sweet");
+    this._sugar = value;
+  }
+}
+
+const tea = new ModernChai();
+tea.sugar = 3;             // setter runs
+console.log(tea.sugar);    // getter → 3
+// tea.sugar = 10;         // ❌ throws "Too sweet"</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 6 -->
+        <details class="exercise">
+          <summary><span class="ex-number">6</span> <span class="ex-title">Add a static counter</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Add a static property that counts how many instances have been created, incrementing it in the constructor:</p>
+            <pre><code class="language-typescript">class ChaiCup {
+  constructor(public flavor: string) {}
+  // TODO: add static count and increment it
+}
+
+// After creating 3 cups, ChaiCup.count should be 3</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Declare <code>static count: number = 0</code> and write <code>ChaiCup.count++</code> in the constructor. Access it as <code>ChaiCup.count</code>, not on an instance.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">class ChaiCup {
+  static count: number = 0;
+
+  constructor(public flavor: string) {
+    ChaiCup.count++; // shared across all instances
+  }
+}
+
+new ChaiCup("masala");
+new ChaiCup("ginger");
+new ChaiCup("lemon");
+
+console.log(ChaiCup.count); // 3 — accessed on the CLASS
+// const c = new ChaiCup("mint");
+// c.count; // ❌ static members are not on instances</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 7 -->
+        <details class="exercise">
+          <summary><span class="ex-number">7</span> <span class="ex-title">Implement an abstract method</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Finish the <code>MyChai</code> subclass so it fulfills the abstract contract, and instantiate a concrete class:</p>
+            <pre><code class="language-typescript">abstract class Drink {
+  abstract make(): void;
+}
+
+class MyChai extends Drink {
+  // TODO: implement make()
+}
+
+// TODO: create an instance and call make()</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Add a <code>make(): void</code> method with a body. Then use <code>new MyChai()</code> — never <code>new Drink()</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">abstract class Drink {
+  abstract make(): void;
+}
+
+class MyChai extends Drink {
+  make(): void {           // ✅ required implementation
+    console.log("Brewing chai");
+  }
+}
+
+// const d = new Drink();  // ❌ abstract — cannot instantiate
+const chai = new MyChai();
+chai.make();               // "Brewing chai"</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 8 -->
+        <details class="exercise">
+          <summary><span class="ex-number">8</span> <span class="ex-title">Refactor inheritance into composition</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>This <code>ChaiMaker</code> wrongly inherits from <code>Heater</code>. Refactor it to <em>compose</em> a <code>Heater</code> instead, so it holds the dependency and delegates:</p>
+            <pre><code class="language-typescript">class Heater {
+  heat(): void { console.log("Heating..."); }
+}
+
+// ❌ A chai maker is not a heater — refactor to composition
+class ChaiMaker extends Heater {
+  make(): void { this.heat(); }
+}</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Accept a <code>Heater</code> in the constructor (<code>constructor(private heater: Heater) {}</code>) and call <code>this.heater.heat()</code> inside <code>make()</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">class Heater {
+  heat(): void { console.log("Heating..."); }
+}
+
+class ChaiMaker {
+  constructor(private heater: Heater) {} // has-a dependency
+  make(): void {
+    this.heater.heat(); // delegate to the collaborator
+    console.log("Chai ready");
+  }
+}
+
+const machine = new ChaiMaker(new Heater());
+machine.make(); // "Heating..." then "Chai ready"</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 9 -->
+        <details class="exercise">
+          <summary><span class="ex-number">9</span> <span class="ex-title">Use parameter properties</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Rewrite this class using parameter properties to remove the manual <code>this.x = x</code> assignments:</p>
+            <pre><code class="language-typescript">class Point {
+  x: number;
+  y: number;
+  constructor(x: number, y: number) {
+    this.x = x;
+    this.y = y;
+  }
+}</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Move the <code>public</code> modifier onto the constructor parameters: <code>constructor(public x: number, public y: number) {}</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">class Point {
+  // TypeScript declares + assigns these from the constructor params
+  constructor(public x: number, public y: number) {}
+}
+
+const p = new Point(3, 4);
+console.log(p.x, p.y); // 3 4
+
+// Mixed works too: public, private, protected, readonly
+class Cup {
+  constructor(public flavor: string, readonly size: number) {}
+}</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 10 -->
+        <details class="exercise">
+          <summary><span class="ex-number">10</span> <span class="ex-title">Debug: private vs # at runtime</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>This vault looks private, yet the value leaks at runtime. Explain why and fix it so the secret is unreadable from outside:</p>
+            <pre><code class="language-typescript">class Vault {
+  private secret: string = "chai";
+}
+
+const v = new Vault();
+console.log((v as any).secret); // ⚠️ "chai" leaks</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> TypeScript's <code>private</code> is erased at compile time, so runtime JS can still reach it. Use the ECMAScript <code>#</code> field for genuine privacy.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">class Vault {
+  #secret: string = "chai"; // native runtime-private field
+  reveal(): string {
+    return this.#secret; // only accessible inside the class
+  }
+}
+
+const v = new Vault();
+console.log(v.reveal());            // "chai"
+console.log((v as any).secret);     // undefined — no such plain property
+// (v as any).#secret → SyntaxError: #secret must be declared in the class</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#exercises">← Practice Exercises</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <!-- ===== KEY TAKEAWAYS ===== -->
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>🧱 Classes Are Typed Blueprints</h4>
+            <p>Type every property and assign it in the constructor (or with parameter properties). <code>this</code> always points to the instance being created or used.</p>
+          </div>
+          <div class="card">
+            <h4>🔐 Modifiers Control Visibility</h4>
+            <p><code>public</code> (default), <code>private</code> (this class only), <code>protected</code> (class + subclasses). Use <code>#</code> fields when you need privacy that survives at runtime.</p>
+          </div>
+          <div class="card">
+            <h4>🎛️ Accessors &amp; <code>readonly</code> Guard State</h4>
+            <p>Getters/setters expose private fields with validation; <code>readonly</code> locks a value after the constructor. <code>static</code> members live on the class, not instances.</p>
+          </div>
+          <div class="card">
+            <h4>🧩 Prefer Composition Over Inheritance</h4>
+            <p>Use <code>extends</code> only for true <em>is-a</em> relationships and <code>abstract</code> contracts; for <em>has-a</em> relationships, hold a dependency and delegate.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDY NOTES & SOURCES ===== -->
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Quick-revision notes for this topic — three short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-classes-and-modifiers.html">01 · Classes &amp; Modifiers</a></h4><p>Classes, constructors, <code>this</code>, access modifiers (<code>public</code>/<code>private</code>/<code>protected</code>/<code>#</code>), <code>readonly</code>, getters/setters, <code>static</code>.</p></div>
+          <div class="card"><h4><a href="notes/02-abstract-and-composition.html">02 · Abstract &amp; Composition</a></h4><p>Abstract classes, abstract methods, composition vs inheritance, framework examples.</p></div>
+          <div class="card"><h4><a href="notes/03-cheatsheet.html">03 · Cheat Sheet</a></h4><p>Everything on one page — modifiers table, members, abstract/composition, gotchas.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <p>These notes are summaries in my own words — head to the originals for the full text and further reading.</p>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/classes.html" target="_blank" rel="noopener">TypeScript Handbook — Classes</a></li>
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements" target="_blank" rel="noopener">MDN — Private Class Elements</a></li>
+          <li><a href="https://medium.com/codetodeploy/inheritance-vs-abstract-class-vs-interface-vs-composition-in-typescript-a-practical-guide-7bab1d5bbf5a" target="_blank" rel="noopener">Medium — Inheritance vs Abstract vs Composition</a></li>
+        </ul>
+      </section>
+
+      <!-- ===== FOOTER ===== -->
+      <!-- ===== TOPIC NAVIGATION ===== -->
+      <div class="section-nav">
+        <span><a href="../09-type-assertion-unknown-and-never/index.html">← 09 · Type Assertion, unknown &amp; never</a></span>
+        <span><a href="../11-type-declarations-and-web-requests/index.html">11 · Type Declarations &amp; Web Requests →</a></span>
+      </div>
+
+      <footer>
+        <p>Reference: <a href="https://www.typescriptlang.org/docs/handbook/2/classes.html" target="_blank" rel="noopener">TypeScript Handbook — Classes</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements" target="_blank" rel="noopener">Private Elements</a> · <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects/Object-oriented_programming" target="_blank" rel="noopener">OOP Concepts</a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+
+  <!-- Prism.js Core + Autoloader + Toolbar + Copy Button -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    // Configure Prism autoloader to find language grammars on CDN
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+
+  <!-- Custom JS -->
+  <script>
+    /* ─── Global Error Handler ─── */
+    window.addEventListener('error', function(e) {
+      console.warn('Non-critical error (interactive features may be limited):', e.message);
+    });
+
+    /* ─── Page Load Indicator ─── */
+    window.addEventListener('load', function() {
+      console.log('TypeScript Learning Guide loaded successfully');
+    });
+    (function themeManager() {
+      var toggle = document.getElementById('theme-toggle');
+      var prismLink = document.getElementById('prism-theme');
+      var root = document.documentElement;
+
+      function updatePrism(theme) {
+        prismLink.href = theme === 'dark'
+          ? 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css'
+          : 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';
+      }
+
+      // Init from storage or system preference
+      var current = root.getAttribute('data-theme');
+      toggle.textContent = current === 'dark' ? '☀️' : '🌙';
+      updatePrism(current);
+
+      toggle.addEventListener('click', function() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        updatePrism(next);
+      });
+
+      // React to system theme changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('theme')) {
+          var next = e.matches ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+          updatePrism(next);
+        }
+      });
+    })();
+
+    /* ─── TOC Builder ─── */
+    (function buildTOC() {
+      var tocList = document.getElementById('tocList');
+      var sections = document.querySelectorAll('section[id], article[id]');
+
+      sections.forEach(function(section) {
+        var heading = section.querySelector('h2, h3');
+        if (!heading) return;
+
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + section.id;
+        a.textContent = heading.textContent;
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+
+      // Active section highlighting
+      var tocLinks = tocList.querySelectorAll('a');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(function(link) { link.classList.remove('active'); });
+            var activeLink = document.querySelector('.toc a[href="#' + entry.target.id + '"]');
+            if (activeLink) activeLink.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-80px 0px -50% 0px' });
+
+      sections.forEach(function(section) { observer.observe(section); });
+    })();
+
+    /* ─── mobile TOC toggle ─── */
+    (function() {
+      var btn = document.getElementById('tocToggle');
+      var nav = document.getElementById('tocNav');
+      if (!btn || !nav) return;
+      btn.addEventListener('click', function() {
+        nav.classList.toggle('open');
+      });
+    })();
+
+    /* ─── Accordion: Show/Hide Solutions ─── */
+    function showSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = false;
+      if (showBtn) showBtn.style.display = 'none';
+      if (hint) hint.style.display = 'none';
+    }
+
+    function hideSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = true;
+      if (showBtn) showBtn.style.display = '';
+      if (hint) hint.style.display = '';
+    }
+
+    /* ─── Progress Bar ─── */
+    (function() {
+      var bar = document.getElementById('progressBar');
+      var sections = document.querySelectorAll('section');
+      window.addEventListener('scroll', function() {
+        var scrollTop = window.scrollY;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        bar.style.width = progress + '%';
+        // Show/hide scroll-to-top button
+        var scrollBtn = document.getElementById('scrollTop');
+        if (scrollBtn) {
+          if (scrollTop > 400) {
+            scrollBtn.classList.add('visible');
+          } else {
+            scrollBtn.classList.remove('visible');
+          }
+        }
+      });
+    })();
+  </script>
+  <!-- Scroll to top button -->
+  <button id="scrollTop" class="scroll-top" aria-label="Scroll to top" title="Back to top">↑</button>
+</body>
+</html>

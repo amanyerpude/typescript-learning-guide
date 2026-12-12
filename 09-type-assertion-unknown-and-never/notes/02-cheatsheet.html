@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Cheat Sheet — Learning Guide</title>
+  <meta name="description" content="Quick reference cheat sheet for TypeScript type assertions, unknown, and never.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem;color:var(--accent)}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    td code,p code{white-space:nowrap}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 09 · Type Assertion, unknown &amp; never</a> · Notes</p>
+      <h1>Cheat Sheet</h1>
+      <p class="subtitle">One page, everything at a glance</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+      <section id="assertions">
+        <h2>Type Assertions</h2>
+        <table>
+          <thead><tr><th>Syntax</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td><code>x as T</code></td><td>tell compiler x is T (compile-time only)</td></tr>
+            <tr><td><code>x as const</code></td><td>narrowest type: literals, readonly tuples/objects</td></tr>
+            <tr><td><code>x satisfies T</code></td><td>validate shape without widening</td></tr>
+            <tr><td><code>x as any as T</code></td><td>double assertion (avoid)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="unknown-never">
+        <h2><code>unknown</code> vs <code>never</code></h2>
+        <table>
+          <thead><tr><th></th><th><code>unknown</code></th><th><code>never</code></th></tr></thead>
+          <tbody>
+            <tr><td>Top/bottom</td><td>top type (accepts all)</td><td>bottom type (no values)</td></tr>
+            <tr><td>Assignable to string</td><td>❌ (narrow first)</td><td>✅ (vacuously)</td></tr>
+            <tr><td>Use for</td><td>external data boundaries</td><td>exhaustiveness, throw/loop</td></tr>
+            <tr><td>Operations</td><td>none without narrowing</td><td>none (no values exist)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="pipeline">
+        <h2>Defensive Pipeline</h2>
+        <pre><code class="language-typescript">// 1. Start unknown
+const raw: unknown = await res.json();
+
+// 2. Narrow with guards
+if (typeof raw !== "object" || raw === null) throw new Error();
+
+// 3. Assert at boundary
+const obj = raw as Record&lt;string, unknown&gt;;
+if (typeof obj.host !== "string") throw new Error();
+
+// 4. Seal with never
+function handle(s: Status): string {
+  switch (s) {
+    case "a": return "A";
+    case "b": return "B";
+    default: return assertNever(s); // exhaustiveness
+  }
+}</code></pre>
+      </section>
+
+      <section id="gotchas">
+        <h2>Gotchas</h2>
+        <ul>
+          <li><code>as</code> is compile-time only — no runtime check, no conversion.</li>
+          <li><code>as any</code> on <code>unknown</code> defeats the purpose — narrow instead.</li>
+          <li><code>never</code> ≠ <code>void</code> ≠ <code>undefined</code> — never means "doesn't return at all".</li>
+          <li>Double assertions (<code>as any as T</code>) are a code smell.</li>
+          <li>Prefer <code>satisfies</code> over <code>as</code> for validation.</li>
+          <li><code>as const</code> only applies to literal expressions, not variables.</li>
+        </ul>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="01-type-assertion-unknown-never.html">← Type Assertion, unknown &amp; never</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

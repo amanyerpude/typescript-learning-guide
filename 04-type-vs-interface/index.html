@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>04 · Types &amp; Interfaces — Learning Guide</title>
+  <meta name="description" content="Learn TypeScript type aliases and interfaces: when to use each, how they differ, and literal, union, and intersection types — with interactive examples for Vue 3 and React.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6a7282;
+      --code-bg: #f8f9fa;
+      --border: #e1e4e8;
+      --accent: #2b6cb0;
+      --accent-soft: #ebf4ff;
+      --success: #276749;
+      --success-soft: #f0fff4;
+      --warning: #b7791f;
+      --warning-soft: #fffaf0;
+      --error: #c53030;
+      --error-soft: #fff5f5;
+      --card-bg: #fafafa;
+      --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --code-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: #1a3a5c;
+      --success: #3fb950;
+      --success-soft: #0d2818;
+      --warning: #d29922;
+      --warning-soft: #2d2006;
+      --error: #f85149;
+      --error-soft: #2d1010;
+      --card-bg: #161b22;
+      --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+
+    /* Layout */
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+
+    /* Header */
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+
+    /* Progress bar */
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+
+    /* TOC */
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    .toc .toc-l2 { padding-left: 1rem; font-size: 0.82rem; }
+
+    /* Sections */
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+
+    /* Articles */
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+
+    /* Cards grid */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+    /* Mental model callout */
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+
+    /* Diagram */
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+
+    /* Code blocks */
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code[class*="language-"], :not(pre) > code {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.15em 0.4em; font-size: 0.9em;
+    }
+
+    /* Code annotations (CSS-only tooltips) */
+    .annotated { position: relative; cursor: help; }
+    .annotated::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 0.4rem 0.75rem; border-radius: 4px;
+      font-size: 0.78rem; white-space: nowrap; pointer-events: none; opacity: 0;
+      transition: opacity 0.2s; z-index: 10; font-style: normal;
+    }
+    .annotated:hover::after { opacity: 1; }
+
+    /* Framework examples */
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+
+    /* Comparison (wrong vs right) */
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+
+    /* Exercise accordions */
+    .exercise {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 1rem; overflow: hidden;
+    }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem;
+      list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty {
+      font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px;
+      font-weight: 500; text-transform: uppercase;
+    }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+
+    /* Noscript warning */
+.noscript-warning {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.noscript-warning a { color: var(--accent); font-weight: 600; }
+
+    /* Playground button */
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+
+    /* Next / Prev navigation */
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+
+    /* Print styles */
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .interactive,
+      .btn-show, .btn-hide, .exercise summary::before,
+      footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      .toc { display: block !important; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 50%; width: 44px; height: 44px;
+      font-size: 1.2rem; cursor: pointer; display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 100;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .scroll-top:hover { transform: scale(1.1); opacity: 0.9; }
+    .scroll-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+  </style>
+
+  <!-- Theme init (prevents flash) -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>04 · Types &amp; Interfaces</h1>
+      <p class="subtitle">A Beginner-Friendly Guide to Type Aliases, Interfaces, and When to Use Each</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <!-- ===== TOC ===== -->
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+
+      <!-- ===== SECTION 1: Key Concepts ===== -->
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+
+        <!-- Concept 1: Type Aliases -->
+        <article id="concept-type-alias">
+          <h3>Type Aliases</h3>
+          <p>A <strong>type alias</strong> gives a name to any type using the <code>type</code> keyword. It solves a simple problem: when a complex object shape repeats across your code, defining it once and reusing it keeps your code readable and DRY. You write the signature once, then reference it everywhere.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A type alias is a label maker for a shape. Instead of writing 'tea type is a string, sugar spoons is a number, strong is a boolean' on every function, you stick one label — <code>ChaiOrder</code> — on that shape and reuse the label wherever the same order appears."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 190" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="aliasarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="150" y="10" width="200" height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="30" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">type ChaiOrder = {</text>
+              <text x="250" y="45" text-anchor="middle" font-size="9" fill="var(--muted)">tea: string; sugar: number; strong: boolean</text>
+              <text x="250" y="58" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">}</text>
+
+              <line x1="200" y1="65" x2="120" y2="110" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#aliasarrow)"/>
+              <line x1="300" y1="65" x2="380" y2="110" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#aliasarrow)"/>
+
+              <rect x="40" y="115" width="160" height="45" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="120" y="135" text-anchor="middle" font-size="10" fill="var(--muted)">function makeChai</text>
+              <text x="120" y="150" text-anchor="middle" font-size="10" fill="var(--text)">(order: ChaiOrder)</text>
+
+              <rect x="300" y="115" width="160" height="45" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="380" y="135" text-anchor="middle" font-size="10" fill="var(--muted)">function serveChai</text>
+              <text x="380" y="150" text-anchor="middle" font-size="10" fill="var(--text)">(order: ChaiOrder)</text>
+
+              <text x="250" y="183" text-anchor="middle" font-size="10" fill="var(--muted)">One definition reused across every function that accepts a chai order</text>
+            </svg>
+            <figcaption>Define the shape once as <code>ChaiOrder</code>, reuse it everywhere</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>From Repetition to a Named Type</h4>
+            <pre><code class="language-typescript">// ❌ Before: the shape is repeated and cluttered
+function makeChai(tea: string, sugar: number, strong: boolean) { /* ... */ }
+function serveChai(tea: string, sugar: number, strong: boolean) { /* ... */ }
+
+// ✅ After: define the signature once, reuse it
+type ChaiOrder = {
+  tea: string;
+  sugar: number;
+  strong: boolean;
+};
+
+function makeChai(order: ChaiOrder) {
+  return `${order.sugar} spoons of ${order.tea} chai`;
+}
+
+function serveChai(order: ChaiOrder) {
+  return makeChai(order);
+}
+
+// Now both functions share one clear contract
+makeChai({ tea: "masala", sugar: 2, strong: true });  // ✅
+makeChai({ tea: "ginger", sugar: 1, strong: false }); // ✅
+makeChai({ tea: "lemon" });                           // ❌ Missing sugar &amp; strong</code></pre>
+          </div>
+
+          <div class="mental-model">
+            <h4>💡 When to create a named type</h4>
+            <p>"If a complex signature is used only once, passing it inline is fine. The moment it repeats across your codebase, extract it into a named <code>type</code> alias."</p>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Composable with a Type Alias</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Define the chai order shape once
+type ChaiOrder = {
+  tea: string;
+  sugar: number;
+  strong: boolean;
+};
+
+const props = defineProps&lt;{ order: ChaiOrder }&gt;();
+
+function describeChai(o: ChaiOrder): string {
+  return `${o.sugar} spoons of ${o.tea} chai`;
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Component Props with a Type Alias</div>
+            <pre><code class="language-tsx">type ChaiOrder = {
+  tea: string;
+  sugar: number;
+  strong: boolean;
+};
+
+// Reuse the alias as the props type
+function ChaiBadge({ order }: { order: ChaiOrder }) {
+  return &lt;span&gt;{order.tea} · {order.sugar} spoons&lt;/span&gt;;
+}
+
+// TypeScript errors if a prop is missing:
+// &lt;ChaiBadge order={{ tea: "masala" }} /&gt;  // ❌ Missing sugar &amp; strong</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2: Interfaces -->
+        <article id="concept-interface">
+          <h3>Interfaces</h3>
+          <p>An <strong>interface</strong> describes the shape of an object, very similar to a type alias — but it uses the <code>interface</code> keyword and <strong>no equals sign</strong>. Interfaces are the de-facto standard for object structures, especially when working with <code>class</code> blueprints via <code>implements</code>.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"An interface is a contract for an object. A class can sign that contract with <code>implements</code>, promising 'I will have exactly these properties.' A type alias of an object shape works too — but an interface is the blueprint language TypeScript expects for classes."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="implarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--success)"/>
+                </marker>
+              </defs>
+
+              <rect x="150" y="10" width="200" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="30" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">interface ChaiOrder {</text>
+              <text x="250" y="45" text-anchor="middle" font-size="9" fill="var(--muted)">tea: string; sugar: number; strong: boolean</text>
+              <text x="250" y="56" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">}</text>
+
+              <line x1="250" y1="60" x2="250" y2="105" stroke="var(--success)" stroke-width="1.5" marker-end="url(#implarrow)"/>
+              <text x="265" y="88" font-size="10" fill="var(--success)" font-weight="600">implements</text>
+
+              <rect x="140" y="110" width="220" height="55" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="250" y="130" text-anchor="middle" font-size="11" fill="var(--success)" font-weight="600">class ChaiKettle implements ChaiOrder</text>
+              <text x="250" y="146" text-anchor="middle" font-size="9" fill="var(--muted)">tea = "masala"; sugar = 2; strong = true</text>
+              <text x="250" y="158" text-anchor="middle" font-size="9" fill="var(--muted)">brew() { /* ... */ }</text>
+            </svg>
+            <figcaption>A class signs the interface contract with <code>implements</code></figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Interface Syntax &amp; Extending</h4>
+            <pre><code class="language-typescript">// Note: no equals sign after "interface"
+interface ChaiOrder {
+  tea: string;
+  sugar: number;
+  strong: boolean;
+}
+
+// Interfaces can extend other interfaces with "extends"
+interface WarmChaiOrder extends ChaiOrder {
+  temperature: number;  // adds a property
+}
+
+// A class implements the interface
+class ChaiKettle implements ChaiOrder {
+  tea: string = "masala";
+  sugar: number = 2;
+  strong: boolean = true;
+}
+
+// TypeScript enforces every required property:
+class BrokenKettle implements ChaiOrder {
+  tea: string = "ginger";
+  // ❌ Missing 'sugar' and 'strong'
+}</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Interface for Props &amp; Emits</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Interfaces are common for Vue component contracts
+interface ChaiOrder {
+  tea: string;
+  sugar: number;
+  strong: boolean;
+}
+
+const props = defineProps&lt;{ order: ChaiOrder }&gt;();
+
+const emit = defineEmits&lt;{
+  (e: 'served', order: ChaiOrder): void
+}&gt;();
+
+emit('served', props.order); // ✅ typed payload
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Interface for Component Contracts</div>
+            <pre><code class="language-tsx">// Interfaces are the standard for React props &amp; state
+interface ChaiOrder {
+  tea: string;
+  sugar: number;
+  strong: boolean;
+}
+
+interface ChaiBadgeProps {
+  order: ChaiOrder;
+  onServed?: (order: ChaiOrder) =&gt; void;
+}
+
+function ChaiBadge({ order, onServed }: ChaiBadgeProps) {
+  return &lt;button onClick={() =&gt; onServed?.(order)}&gt;
+    {order.tea} chai
+  &lt;/button&gt;;
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3: Type vs Interface Differences -->
+        <article id="concept-differences">
+          <h3>Type vs Interface: Key Differences</h3>
+          <p>For plain object shapes, <code>type</code> and <code>interface</code> look almost identical. But they diverge in a few important ways: <strong>syntax</strong>, <strong>declaration merging</strong>, <strong>extending</strong> (<code>extends</code> vs <code>&amp;</code>), and how they behave with <strong>classes</strong> and <strong>unions</strong>.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"Think of <code>interface</code> as a tool specialized for object shapes and classes — it merges and extends cleanly. <code>type</code> is the generalist that can also express unions, tuples, and primitives. When in doubt for object contracts, an interface is a safe default."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <rect x="10" y="15" width="150" height="140" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="85" y="38" text-anchor="middle" font-size="12" fill="var(--accent)" font-weight="600">interface</text>
+              <text x="85" y="62" text-anchor="middle" font-size="9" fill="var(--text)">• object shapes</text>
+              <text x="85" y="80" text-anchor="middle" font-size="9" fill="var(--text)">• declaration merging</text>
+              <text x="85" y="98" text-anchor="middle" font-size="9" fill="var(--text)">• extends keyword</text>
+              <text x="85" y="116" text-anchor="middle" font-size="9" fill="var(--text)">• classes (implements)</text>
+              <text x="85" y="134" text-anchor="middle" font-size="9" fill="var(--muted)">specialist for objects</text>
+
+              <rect x="340" y="15" width="150" height="140" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="415" y="38" text-anchor="middle" font-size="12" fill="var(--success)" font-weight="600">type</text>
+              <text x="415" y="62" text-anchor="middle" font-size="9" fill="var(--text)">• objects + unions</text>
+              <text x="415" y="80" text-anchor="middle" font-size="9" fill="var(--text)">• tuples, primitives</text>
+              <text x="415" y="98" text-anchor="middle" font-size="9" fill="var(--text)">• intersections (&amp;)</text>
+              <text x="415" y="116" text-anchor="middle" font-size="9" fill="var(--text)">• mapped types</text>
+              <text x="415" y="134" text-anchor="middle" font-size="9" fill="var(--muted)">generalist for any type</text>
+
+              <text x="250" y="90" text-anchor="middle" font-size="11" fill="var(--muted)" font-weight="600">overlapping</text>
+              <text x="250" y="106" text-anchor="middle" font-size="11" fill="var(--muted)" font-weight="600">for objects</text>
+            </svg>
+            <figcaption>Both describe object shapes — but each has its own strengths</figcaption>
+          </figure>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>⚠️ Interfaces Don't Merge with <code>type</code></h4>
+              <pre><code class="language-typescript">// Interfaces MERGE (declare twice → combined)
+interface Order { tea: string }
+interface Order { sugar: number }
+// Result: Order = { tea: string; sugar: number }
+
+// Types DO NOT merge — this errors
+type Brew = { tea: string }
+type Brew = { sugar: number } // ❌ Duplicate identifier 'Brew'</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Types Express What Interfaces Can't</h4>
+              <pre><code class="language-typescript">// A type can be a union — an interface cannot
+type TeaType = 'masala' | 'ginger' | 'lemon';
+
+// A type can be a primitive
+type Name = string;
+
+// An interface must describe an object shape
+// interface TeaType = 'masala' | 'ginger'; // ❌ Invalid</code></pre>
+            </div>
+          </div>
+
+          <div class="code-example">
+            <h4>Extending: <code>extends</code> vs <code>&amp;</code> (Intersection)</h4>
+            <pre><code class="language-typescript">// Interface extends an interface
+interface BaseChai { teaLeaves: number }
+interface MasalaChai extends BaseChai { masala: number }
+// MasalaChai = { teaLeaves: number; masala: number }
+
+// Type combines shapes with the intersection operator &amp;
+type BaseChaiT = { teaLeaves: number };
+type ExtraIngredientT = { masala: number };
+type MasalaChaiT = BaseChaiT &amp; ExtraIngredientT;
+// MasalaChaiT = { teaLeaves: number; masala: number }
+
+// Both require ALL properties to be present
+const chai: MasalaChaiT = {
+  teaLeaves: 2,
+  masala: 1,
+  // ❌ Missing nothing → ✅
+};
+const incomplete: MasalaChaiT = {
+  teaLeaves: 2,
+  // ❌ Missing 'masala'
+};</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Interface for Class-Like Composables</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Interfaces suit Vue contracts that behave like class blueprints
+interface ChaiOrder {
+  tea: string;
+  sugar: number;
+}
+
+interface StrongChai extends ChaiOrder {
+  strong: boolean;
+}
+
+const props = defineProps&lt;{ order: StrongChai }&gt;();
+// Both tea/sugar (from base) and strong are required
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Type Union for a Polymorphic Prop</div>
+            <pre><code class="language-tsx">// Use a TYPE (not interface) when you need a union
+type TeaType = 'masala' | 'ginger' | 'lemon';
+
+interface ChaiBadgeProps {
+  tea: TeaType;  // union fits naturally as a type alias
+}
+
+function ChaiBadge({ tea }: ChaiBadgeProps) {
+  // tea is narrowed to one of the three literals
+  return &lt;span&gt;{tea} chai&lt;/span&gt;;
+}
+
+// &lt;ChaiBadge tea="coffee" /&gt; // ❌ "coffee" is not a TeaType</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 4: Object Modifiers &amp; Composed Types -->
+        <article id="concept-modifiers">
+          <h3>Optional, Read-only, Literal, Union &amp; Intersection</h3>
+          <p>A handful of modifiers and type operators control exactly what a shape allows. <strong>Optional</strong> (<code>?</code>) makes a property skippable, <strong>read-only</strong> locks it after creation, and the <strong>literal</strong>, <strong>union</strong> (<code>|</code>), and <strong>intersection</strong> (<code>&amp;</code>) operators define which exact values or combined shapes are valid.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"These are the knobs on your shape. <code>?</code> turns a property into 'may or may not be there.' <code>readonly</code> is a wax seal — set once at creation, never change after. A literal type is a closed list of exact values, a union is 'one of these,' and an intersection is 'all of these at once.'"</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="unionarrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="30" y="20" width="130" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="95" y="40" text-anchor="middle" font-size="10" fill="var(--text)">BaseChai</text>
+              <text x="95" y="56" text-anchor="middle" font-size="8" fill="var(--muted)">teaLeaves: number</text>
+
+              <rect x="340" y="20" width="130" height="50" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="405" y="40" text-anchor="middle" font-size="10" fill="var(--text)">Extra</text>
+              <text x="405" y="56" text-anchor="middle" font-size="8" fill="var(--muted)">masala: number</text>
+
+              <line x1="160" y1="45" x2="205" y2="80" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#unionarrow2)"/>
+              <line x1="340" y1="45" x2="295" y2="80" stroke="var(--success)" stroke-width="1.5" marker-end="url(#unionarrow2)"/>
+
+              <rect x="175" y="85" width="150" height="50" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="250" y="105" text-anchor="middle" font-size="11" fill="var(--warning)" font-weight="600">BaseChai &amp; Extra</text>
+              <text x="250" y="122" text-anchor="middle" font-size="8" fill="var(--text)">needs teaLeaves AND masala</text>
+
+              <text x="250" y="165" text-anchor="middle" font-size="10" fill="var(--muted)">Intersection combines two shapes — the result requires every property from both</text>
+            </svg>
+            <figcaption>Intersection (<code>&amp;</code>) merges two shapes into one that requires all properties</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>All the Modifiers in One Shape</h4>
+            <pre><code class="language-typescript">// Literal types — exact, hardcoded values instead of broad primitives
+type CupSize = 'small' | 'large';
+type TeaType = 'masala' | 'ginger' | 'lemon';
+
+// Union type — a value can be ONE of several types
+type Sugar = number | 'none';
+
+interface ChaiRecipe {
+  // Required property
+  tea: TeaType;
+  // Optional property (?) — can be omitted
+  bio?: string;
+  // Read-only property — set once, never reassigned
+  readonly appName: string;
+}
+
+const order: ChaiRecipe = {
+  tea: 'masala',
+  appName: 'ChaiPoint',
+  // bio is omitted — that's fine, it's optional
+};
+
+order.tea = 'ginger'; // ✅ tea is mutable
+order.appName = 'NewName'; // ❌ Error: Cannot assign to 'appName' because it is a read-only property
+
+// Intersection — combine shapes, require everything
+type BaseChai = { teaLeaves: number };
+type ExtraIngredient = { masala: number };
+type MasalaChai = BaseChai &amp; ExtraIngredient;
+
+const masala: MasalaChai = { teaLeaves: 2, masala: 1 }; // ✅ both present</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Optional &amp; Read-only Props</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+type TeaType = 'masala' | 'ginger' | 'lemon';
+
+interface ChaiRecipe {
+  tea: TeaType;
+  sugar?: number;              // optional — may be omitted
+  readonly source: string;     // set once, never changed
+}
+
+const props = defineProps&lt;{ recipe: ChaiRecipe }&gt;();
+
+// props.recipe.tea = 'lemon'  // ❌ props are readonly in Vue
+// recipe.sugar is number | undefined — narrow before using
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Optional Props &amp; Literal Union</div>
+            <pre><code class="language-tsx">type TeaType = 'masala' | 'ginger' | 'lemon';
+
+interface ChaiBadgeProps {
+  tea: TeaType;                 // literal union — only 3 values allowed
+  sugar?: number;               // optional prop
+  readonly label: string;       // read-only after creation
+}
+
+function ChaiBadge({ tea, sugar = 1, label }: ChaiBadgeProps) {
+  return &lt;span&gt;{label}: {tea} ({sugar} spoons)&lt;/span&gt;;
+}
+
+// &lt;ChaiBadge tea="coffee" label="C" /&gt; // ❌ "coffee" is not a TeaType
+// &lt;ChaiBadge tea="masala" /&gt;           // ❌ missing required 'label'</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <!-- ===== SECTION 2: Practical Workflow ===== -->
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">Follow these steps every time you model data in TypeScript. They keep your shapes DRY, readable, and ready for classes and frameworks.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Extract Repeated Shapes into a Named Type</h3>
+          <p>When the same object signature appears on more than one function or component, define it once and reuse it. If it's used only once, an inline signature is fine.</p>
+          <pre><code class="language-typescript">// ❌ Repeated inline signature
+function makeChai(tea: string, sugar: number, strong: boolean) { /* ... */ }
+function serveChai(tea: string, sugar: number, strong: boolean) { /* ... */ }
+
+// ✅ Named type alias, reused
+type ChaiOrder = { tea: string; sugar: number; strong: boolean };
+
+function makeChai(o: ChaiOrder) { /* ... */ }
+function serveChai(o: ChaiOrder) { /* ... */ }</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Shared Type in a Composable</div>
+            <pre><code class="language-vue">// useChai.ts
+export type ChaiOrder = { tea: string; sugar: number; strong: boolean };
+
+export function useChai() {
+  function makeChai(o: ChaiOrder) { return `${o.sugar} spoons of ${o.tea}`; }
+  return { makeChai };
+}</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Shared Type in a Hook</div>
+            <pre><code class="language-tsx">export type ChaiOrder = { tea: string; sugar: number; strong: boolean };
+
+export function useChai() {
+  const makeChai = (o: ChaiOrder) =&gt; `${o.sugar} spoons of ${o.tea}`;
+  return { makeChai };
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Use <code>interface</code> for Classes &amp; Object Contracts</h3>
+          <p>When a class <code>implements</code> your shape, or you're defining component props, reach for an <code>interface</code>. Interfaces are the de-facto standard for object structures and integrate seamlessly with class blueprints.</p>
+          <pre><code class="language-typescript">// ✅ Interface — the class-friendly choice
+interface ChaiOrder {
+  tea: string;
+  sugar: number;
+  strong: boolean;
+}
+
+class ChaiKettle implements ChaiOrder {
+  tea = "masala";
+  sugar = 2;
+  strong = true;
+  brew() { return `Brewing ${this.tea} chai`; }
+}
+
+// A class CANNOT implement a primitive or literal union:
+// type CupSize = 'small' | 'large';
+// class Cup implements CupSize { } // ❌ class can only implement an object type</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Interface for Props Contract</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+interface ChaiOrder {
+  tea: string;
+  sugar: number;
+  strong: boolean;
+}
+const props = defineProps&lt;{ order: ChaiOrder }&gt;();
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Interface for Props &amp; State</div>
+            <pre><code class="language-tsx">interface ChaiOrder {
+  tea: string;
+  sugar: number;
+  strong: boolean;
+}
+
+function ChaiBadge({ order }: { order: ChaiOrder }) {
+  const [served, setServed] = React.useState&lt;ChaiOrder | null&gt;(null);
+  return &lt;button onClick={() =&gt; setServed(order)}&gt;Serve&lt;/button&gt;;
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Use <code>type</code> for Unions, Literals &amp; Composition</h3>
+          <p>When your value isn't a plain object — a union of literals, a primitive alias, or a combined shape — a <code>type</code> alias is the only tool that works. Use <code>&amp;</code> to compose shapes.</p>
+          <pre><code class="language-typescript">// ✅ Type aliases handle what interfaces can't
+type TeaType = 'masala' | 'ginger' | 'lemon';   // union of literals
+type CupSize = 'small' | 'large';               // literal union
+type Name = string;                             // primitive alias
+
+type BaseChai = { teaLeaves: number };
+type Extra = { masala: number };
+type MasalaChai = BaseChai &amp; Extra;             // intersection</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Literal Union Prop</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Only these exact strings are valid — TypeScript enforces it
+type CupSize = 'small' | 'large';
+
+defineProps&lt;{ size: CupSize }&gt;();
+// &lt;ChaiCup size="medium" /&gt; // ❌ Error!
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Intersection for Combined Props</div>
+            <pre><code class="language-tsx">type BaseProps = { tea: string };
+type WithIce = { ice: boolean };
+
+// The component requires properties from BOTH types
+type ChaiProps = BaseProps &amp; WithIce;
+
+function IcedChai({ tea, ice }: ChaiProps) {
+  return &lt;span&gt;{tea} chai {ice &amp;&amp; 'with ice'}&lt;/span&gt;;
+}
+// &lt;IcedChai tea="masala" /&gt; // ❌ missing 'ice'</code></pre>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <!-- ===== SECTION 3: Common Gotchas ===== -->
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">These are the traps that trip up anyone learning types and interfaces. Learn them now and save hours of debugging later.</p>
+
+        <!-- Gotcha 1 -->
+        <article class="gotcha">
+          <h3>⚠️ Class Can't Implement a Union or Literal Type</h3>
+          <p>A class can implement an object shape — but a <strong>primitive union</strong> or a <strong>literal union</strong> (like <code>type CupSize = 'small' | 'large'</code>) is not an object type, so <code>implements</code> fails. To use it with a class, wrap the literal union as a named property inside an interface.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Implementing a Literal Union</h4>
+              <pre><code class="language-typescript">type CupSize = 'small' | 'large';
+
+class Cup implements CupSize {
+  // ❌ Error: A class can only implement an
+  // object type or intersection of object types
+  // with statically known members.
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Wrap It in an Interface</h4>
+              <pre><code class="language-typescript">// Wrap the literal union as a named property
+interface Cup {
+  size: 'small' | 'large';
+}
+
+class CeramicCup implements Cup {
+  size: 'small' | 'large' = 'large'; // ✅
+}</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">Fix the class that can't implement a type</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>This class tries to implement a literal union and errors. Refactor it so the class can implement the shape:</p>
+              <pre><code class="language-typescript">type CupSize = 'small' | 'large';
+
+// ❌ This errors — fix it so the class compiles
+class Cup implements CupSize {
+  // TODO: restructure so the class implements an OBJECT type
+}</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> An interface must describe an object. Wrap the literal union as a property, e.g. <code>interface Cup { size: 'small' | 'large' }</code>, then implement that.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// Wrap the literal union as a named property inside an interface
+interface Cup {
+  size: 'small' | 'large';
+}
+
+class CeramicCup implements Cup {
+  size: 'small' | 'large' = 'large';
+}
+
+const mug = new CeramicCup();
+console.log(mug.size); // "large"
+// mug.size = 'medium'; // ❌ Error: 'medium' is not a CupSize</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 2 -->
+        <article class="gotcha">
+          <h3>⚠️ Interfaces Merge, Types Don't</h3>
+          <p>Declaring the same <code>interface</code> twice silently <strong>merges</strong> them into one — this is useful for augmenting library types. Declaring the same <code>type</code> twice is an error. If you see a shape growing unexpectedly, check for a duplicate interface.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Duplicate <code>type</code> Errors</h4>
+              <pre><code class="language-typescript">type Order = { tea: string };
+type Order = { sugar: number };
+// ❌ Error: Duplicate identifier 'Order'
+// Types do NOT merge like interfaces do</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Interfaces Merge (Declaration Merging)</h4>
+              <pre><code class="language-typescript">interface Order { tea: string }
+interface Order { sugar: number }
+// ✅ Merges into: { tea: string; sugar: number }
+
+const o: Order = { tea: "masala", sugar: 2 }; // both required now</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Predict the merged interface shape</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Two interfaces share the name <code>ChaiOrder</code>. What is the final shape, and does this compile?</p>
+              <pre><code class="language-typescript">interface ChaiOrder { tea: string }
+interface ChaiOrder { sugar: number }
+
+const order: ChaiOrder = { tea: "masala", sugar: 2 }; // compiles?
+const incomplete: ChaiOrder = { tea: "ginger" };       // compiles?</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Interfaces with the same name merge. Both properties become required in the merged shape.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// Merged shape: ChaiOrder = { tea: string; sugar: number }
+
+const order: ChaiOrder = { tea: "masala", sugar: 2 }; // ✅ compiles — both present
+const incomplete: ChaiOrder = { tea: "ginger" };       // ❌ Error: missing 'sugar'
+
+// Interfaces merge, so sugar is required, not optional.</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 3 -->
+        <article class="gotcha">
+          <h3>⚠️ Forgetting <code>readonly</code> or <code>?</code> Semantics</h3>
+          <p>A <code>readonly</code> property must be <strong>set at creation</strong> but cannot be reassigned afterward. An optional (<code>?</code>) property can be omitted — but TypeScript then types it as <code>T | undefined</code>, so you must narrow before using it.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Reassigning a Read-only / Using Optional Blindly</h4>
+              <pre><code class="language-typescript">interface ChaiOrder {
+  readonly tea: string;
+  sugar?: number;
+}
+
+const o: ChaiOrder = { tea: "masala" };
+o.tea = "ginger";        // ❌ Cannot assign to 'tea' (read-only)
+// console.log(o.sugar.toFixed()); // ❌ sugar may be undefined</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Respect the Modifiers</h4>
+              <pre><code class="language-typescript">const o: ChaiOrder = { tea: "masala" };
+// o.tea = "ginger"; // ❌ still read-only
+
+// Narrow the optional before using it
+if (o.sugar !== undefined) {
+  console.log(o.sugar.toFixed()); // ✅ safe
+}
+
+// Or provide a default
+const sugar = o.sugar ?? 1;
+console.log(sugar.toFixed()); // ✅</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Fix the read-only and optional errors</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This code errors in two places. Fix both the read-only reassignment and the unsafe optional access:</p>
+              <pre><code class="language-typescript">interface ChaiOrder {
+  readonly appName: string;
+  sugar?: number;
+}
+
+const order: ChaiOrder = { appName: "ChaiPoint" };
+
+// ❌ Error 1: reassigning a read-only property
+order.appName = "NewName";
+
+// ❌ Error 2: using an optional property without checking
+console.log(order.sugar.toFixed());</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Read-only properties can't be reassigned — remove that line or set the value at creation. Optional properties are <code>number | undefined</code> — use a nullish default (<code>??</code>) or a check before calling <code>.toFixed()</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">interface ChaiOrder {
+  readonly appName: string;
+  sugar?: number;
+}
+
+// Set read-only value at creation — never reassign after
+const order: ChaiOrder = { appName: "ChaiPoint", sugar: 2 };
+// order.appName = "NewName"; // ❌ still errors — it's read-only
+
+// Provide a default for the optional property
+const sugar = order.sugar ?? 1;
+console.log(sugar.toFixed()); // ✅ safe — "2.00"</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#exercises">Next: Practice Exercises →</a></span>
+      </div>
+
+      <!-- ===== SECTION 4: Practice Exercises ===== -->
+      <section id="exercises">
+        <h2>Practice Exercises</h2>
+        <p class="section-intro">Try each exercise before revealing the answer. Struggling with a problem is how you build real understanding.</p>
+
+        <!-- Exercise 1 -->
+        <details class="exercise">
+          <summary><span class="ex-number">1</span> <span class="ex-title">Turn a repeated signature into a type alias</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>These two functions repeat the same object shape. Extract it into a named <code>type</code> alias and reuse it:</p>
+            <pre><code class="language-typescript">// TODO: Create a type alias for the shared shape
+function makeChai(tea: string, sugar: number, strong: boolean) { /* ... */ }
+function serveChai(tea: string, sugar: number, strong: boolean) { /* ... */ }</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Define <code>type ChaiOrder = { tea: string; sugar: number; strong: boolean }</code> and change each parameter to <code>order: ChaiOrder</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type ChaiOrder = {
+  tea: string;
+  sugar: number;
+  strong: boolean;
+};
+
+function makeChai(order: ChaiOrder) { /* ... */ }
+function serveChai(order: ChaiOrder) { /* ... */ }
+
+makeChai({ tea: "masala", sugar: 2, strong: true }); // ✅
+makeChai({ tea: "masala" }); // ❌ Missing sugar &amp; strong</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 2 -->
+        <details class="exercise">
+          <summary><span class="ex-number">2</span> <span class="ex-title">Write an interface and extend it</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Define an <code>interface ChaiOrder</code>, then a <code>WarmChaiOrder</code> that extends it with a <code>temperature: number</code> property:</p>
+            <pre><code class="language-typescript">// TODO: Define interface ChaiOrder { tea: string; sugar: number }
+// TODO: Define interface WarmChaiOrder extends ChaiOrder { temperature: number }
+
+const warm: WarmChaiOrder = {
+  // fill in so this compiles
+};</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>extends</code> on the second interface. The <code>warm</code> object needs all three properties: <code>tea</code>, <code>sugar</code>, and <code>temperature</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface ChaiOrder {
+  tea: string;
+  sugar: number;
+}
+
+interface WarmChaiOrder extends ChaiOrder {
+  temperature: number;
+}
+
+const warm: WarmChaiOrder = {
+  tea: "ginger",
+  sugar: 1,
+  temperature: 85,
+}; // ✅ all three required properties present</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 3 -->
+        <details class="exercise">
+          <summary><span class="ex-number">3</span> <span class="ex-title">Choose type or interface correctly</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Each scenario needs either a <code>type</code> or an <code>interface</code>. Pick the right one and define it:</p>
+            <pre><code class="language-typescript">// Scenario A: a union of exact tea names
+// TODO: type or interface? Define it.
+
+// Scenario B: a shape a class will implement
+// TODO: type or interface? Define it.</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> A union of literals can only be a <code>type</code>. A shape used with <code>class implements</code> should be an <code>interface</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">// A: union of literals → must be a TYPE
+type TeaType = 'masala' | 'ginger' | 'lemon';
+
+// B: shape for class implements → INTERFACE
+interface ChaiOrder {
+  tea: string;
+  sugar: number;
+}
+
+class ChaiKettle implements ChaiOrder {
+  tea = "masala";
+  sugar = 2;
+}</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 4 -->
+        <details class="exercise">
+          <summary><span class="ex-number">4</span> <span class="ex-title">Combine two shapes with an intersection</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Using the intersection operator <code>&amp;</code>, combine <code>BaseChai</code> and <code>ExtraIngredient</code> into a single <code>MasalaChai</code> type, then fix the invalid object:</p>
+            <pre><code class="language-typescript">type BaseChai = { teaLeaves: number };
+type ExtraIngredient = { masala: number };
+
+// TODO: Define type MasalaChai = BaseChai &amp; ExtraIngredient
+
+const chai: MasalaChai = {
+  teaLeaves: 2,
+  // ❌ Missing a required property — fix it
+};</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> An intersection requires <em>all</em> properties from both shapes. Add the missing <code>masala</code> property.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type BaseChai = { teaLeaves: number };
+type ExtraIngredient = { masala: number };
+
+type MasalaChai = BaseChai &amp; ExtraIngredient;
+// MasalaChai = { teaLeaves: number; masala: number }
+
+const chai: MasalaChai = {
+  teaLeaves: 2,
+  masala: 1, // ✅ now both required properties are present
+};</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 5 -->
+        <details class="exercise">
+          <summary><span class="ex-number">5</span> <span class="ex-title">Add optional and read-only modifiers</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a <code>ChaiRecipe</code> where <code>tea</code> is required, <code>note</code> is optional, and <code>id</code> is read-only. Then fix the object so it compiles:</p>
+            <pre><code class="language-typescript">// TODO: interface ChaiRecipe with:
+//   - tea: string           (required)
+//   - note?: string         (optional)
+//   - readonly id: number   (read-only)
+
+const recipe: ChaiRecipe = {
+  id: 1,
+  tea: "masala",
+  // note omitted — should be fine
+};
+
+recipe.id = 2;       // ❌ should not be allowed
+recipe.note = "extra"; // ✅ should be allowed</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>?</code> after <code>note</code> and the <code>readonly</code> modifier before <code>id</code>. The <code>recipe.id = 2</code> line must be removed since <code>id</code> can't be reassigned.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface ChaiRecipe {
+  tea: string;          // required
+  note?: string;        // optional — may be omitted
+  readonly id: number;  // read-only — set once at creation
+}
+
+const recipe: ChaiRecipe = {
+  id: 1,
+  tea: "masala",
+  // note omitted — fine, it's optional
+};
+
+// recipe.id = 2;     // ❌ Error: cannot assign to read-only 'id'
+recipe.note = "extra"; // ✅ note is mutable and optional
+
+console.log(recipe); // { id: 1, tea: "masala", note: "extra" }</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 6 -->
+        <details class="exercise">
+          <summary><span class="ex-number">6</span> <span class="ex-title">Fix a class implementing a literal union</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>This class errors because it implements a literal union. Restructure it into an interface-wrapped shape the class can implement:</p>
+            <pre><code class="language-typescript">type CupSize = 'small' | 'large';
+
+// ❌ Errors: a class can only implement an object type
+class Cup implements CupSize {
+  // TODO: restructure so the class compiles and still
+  // constrains the size to 'small' | 'large'
+}</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Create <code>interface Cup { size: 'small' | 'large' }</code> and have the class implement that, adding a <code>size</code> property.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type CupSize = 'small' | 'large';
+
+// Wrap the literal union as a property inside an interface
+interface Cup {
+  size: CupSize;
+}
+
+class CeramicCup implements Cup {
+  size: CupSize = 'large';
+}
+
+const mug = new CeramicCup();
+console.log(mug.size);   // "large"
+// mug.size = 'medium';  // ❌ Error: 'medium' is not assignable to CupSize</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 7 -->
+        <details class="exercise">
+          <summary><span class="ex-number">7</span> <span class="ex-title">Convert an inline props type to an interface</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>This React component uses an inline object type for props. Refactor it into a named <code>interface</code>:</p>
+            <pre><code class="language-tsx">// TODO: Extract a ChaiBadgeProps interface
+function ChaiBadge(props: { tea: string; sugar: number }) {
+  return &lt;span&gt;{props.tea} · {props.sugar}&lt;/span&gt;;
+}</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Define <code>interface ChaiBadgeProps { tea: string; sugar: number }</code> and use it as the parameter type.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-tsx">interface ChaiBadgeProps {
+  tea: string;
+  sugar: number;
+}
+
+function ChaiBadge({ tea, sugar }: ChaiBadgeProps) {
+  return &lt;span&gt;{tea} · {sugar} spoons&lt;/span&gt;;
+}
+
+// &lt;ChaiBadge tea="masala" /&gt; // ❌ Missing required 'sugar'</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 8 -->
+        <details class="exercise">
+          <summary><span class="ex-number">8</span> <span class="ex-title">Use a literal union to restrict a value</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>This function accepts any string for the tea type. Constrain it to only the three valid teas using a literal union:</p>
+            <pre><code class="language-typescript">// TODO: Replace 'string' with a literal union of the three teas
+function orderChai(tea: string) {
+  return `Brewing ${tea} chai`;
+}
+
+orderChai("masala"); // ✅
+orderChai("coffee"); // ❌ should now error</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Define <code>type TeaType = 'masala' | 'ginger' | 'lemon'</code> and annotate the parameter as <code>tea: TeaType</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type TeaType = 'masala' | 'ginger' | 'lemon';
+
+function orderChai(tea: TeaType) {
+  return `Brewing ${tea} chai`;
+}
+
+orderChai("masala"); // ✅
+orderChai("ginger"); // ✅
+// orderChai("coffee"); // ❌ Error: "coffee" is not assignable to TeaType</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 9 -->
+        <details class="exercise">
+          <summary><span class="ex-number">9</span> <span class="ex-title">Debug: interface vs type merging</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>One of these two snippets compiles and one errors. Explain why, and fix the broken one so both define the same merged shape:</p>
+            <pre><code class="language-typescript">// Snippet A
+type Order = { tea: string };
+type Order = { sugar: number };
+
+// Snippet B
+interface IOrder { tea: string }
+interface IOrder { sugar: number }</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Interfaces with the same name merge; duplicate <code>type</code> aliases error with "Duplicate identifier." Fix snippet A by merging the two type properties into one declaration.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">// Snippet A ERRORS: duplicate 'type Order' → Duplicate identifier
+
+// ✅ Fix A: merge into a single type declaration
+type Order = { tea: string; sugar: number };
+
+// Snippet B COMPILES: interfaces declaration-merge automatically
+interface IOrder { tea: string }
+interface IOrder { sugar: number }
+// Result: IOrder = { tea: string; sugar: number }
+
+// Both now describe { tea: string; sugar: number }</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 10 -->
+        <details class="exercise">
+          <summary><span class="ex-number">10</span> <span class="ex-title">Model a full chai order with every modifier</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Build a complete <code>ChaiOrder</code> interface using every concept: a required literal union, an optional number, a read-only id, and an intersection with a base shape. Then create a valid object:</p>
+            <pre><code class="language-typescript">type TeaType = 'masala' | 'ginger' | 'lemon';
+type BaseChai = { teaLeaves: number };
+
+// TODO: interface ChaiOrder extends BaseChai with:
+//   - tea: TeaType              (required, literal union)
+//   - sugar?: number            (optional)
+//   - readonly id: number       (read-only)
+
+const order: ChaiOrder = {
+  // TODO: fill in so this compiles
+};</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Extend <code>BaseChai</code> (so <code>teaLeaves</code> is required too). Provide <code>id</code>, <code>tea</code>, and <code>teaLeaves</code> in the object; <code>sugar</code> can be omitted.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type TeaType = 'masala' | 'ginger' | 'lemon';
+type BaseChai = { teaLeaves: number };
+
+interface ChaiOrder extends BaseChai {
+  tea: TeaType;          // required literal union
+  sugar?: number;        // optional
+  readonly id: number;   // read-only
+}
+
+const order: ChaiOrder = {
+  id: 1,
+  tea: "masala",
+  teaLeaves: 2,
+  // sugar omitted — optional, that's fine
+};
+
+console.log(order);      // ✅ { id, tea, teaLeaves }
+// order.id = 2;         // ❌ read-only
+// order.tea = "coffee"; // ❌ not a TeaType</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#exercises">← Practice Exercises</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <!-- ===== KEY TAKEAWAYS ===== -->
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>🏷️ DRY with Named Types</h4>
+            <p>When an object shape repeats, extract it into a named <code>type</code> or <code>interface</code> instead of repeating inline signatures. Define once, reuse everywhere.</p>
+          </div>
+          <div class="card">
+            <h4>🏗️ Interface for Classes</h4>
+            <p>Prefer <code>interface</code> for object contracts and <code>class implements</code>. A class can't implement a primitive or literal union — wrap it in an interface property instead.</p>
+          </div>
+          <div class="card">
+            <h4>🔀 Type for Unions &amp; Composition</h4>
+            <p>Use <code>type</code> for unions, literal types, primitives, and intersections (<code>&amp;</code>) — things an <code>interface</code> can't express. Both describe objects equally well.</p>
+          </div>
+          <div class="card">
+            <h4>🔒 Modifiers Control Shape</h4>
+            <p><code>?</code> makes a property optional (typed <code>T | undefined</code>), <code>readonly</code> locks it after creation, and literal types restrict values to an exact set.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDY NOTES & SOURCES ===== -->
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Quick-revision notes for this topic — five short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-type-aliases.html">01 · Type Aliases</a></h4><p>Giving a name to any type: syntax, unions, primitives, tuples, framework examples.</p></div>
+          <div class="card"><h4><a href="notes/02-interfaces.html">02 · Interfaces</a></h4><p>Object shapes, <code>extends</code>, <code>implements</code>, declaration merging, framework examples.</p></div>
+          <div class="card"><h4><a href="notes/03-type-vs-interface.html">03 · Type vs Interface</a></h4><p>Head-to-head: differences table, <code>extends</code> vs <code>&amp;</code>, performance, error messages, decision rule.</p></div>
+          <div class="card"><h4><a href="notes/04-modifiers-and-composed-types.html">04 · Modifiers &amp; Composed Types</a></h4><p>Optional, readonly, literal, union, intersection, discriminated unions, exhaustiveness.</p></div>
+          <div class="card"><h4><a href="notes/05-cheatsheet.html">05 · Cheat Sheet</a></h4><p>Everything on one page — comparison table, modifiers, composed types, gotchas.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <p>These notes are summaries in my own words — head to the originals for the full text and further reading.</p>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" target="_blank" rel="noopener">TypeScript Handbook — Everyday Types</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/objects.html" target="_blank" rel="noopener">TypeScript Handbook — Object Types</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/unions-and-intersections.html" target="_blank" rel="noopener">TypeScript Handbook — Unions and Intersections</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/declaration-merging.html" target="_blank" rel="noopener">TypeScript Handbook — Declaration Merging</a></li>
+          <li><a href="https://jsmanifest.com/typescript-interface-vs-type-2026" target="_blank" rel="noopener">JS Manifest — TypeScript Interface vs Type (2026)</a></li>
+          <li><a href="https://generalistprogrammer.com/tutorials/typescript-interfaces-vs-types-guide" target="_blank" rel="noopener">Generalist Programmer — Interfaces vs Types Guide</a></li>
+        </ul>
+      </section>
+
+      <!-- ===== FOOTER ===== -->
+      <!-- ===== TOPIC NAVIGATION ===== -->
+      <div class="section-nav">
+        <span><a href="../03-arrays-tuples-and-enums/index.html">← 03 · Arrays, Tuples &amp; Enums</a></span>
+        <span><a href="../05-objects-and-utility-types/index.html">05 · Objects &amp; Utility Types →</a></span>
+      </div>
+
+      <footer>
+        <p>Reference: <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#the-objects-type" target="_blank" rel="noopener">TypeScript Handbook — Object Types</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/objects.html" target="_blank" rel="noopener">Interfaces</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/literal-types.html" target="_blank" rel="noopener">Literal Types</a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+
+  <!-- Prism.js Core + Autoloader + Toolbar + Copy Button -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    // Configure Prism autoloader to find language grammars on CDN
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+
+  <!-- Custom JS -->
+  <script>
+    /* ─── Global Error Handler ─── */
+    window.addEventListener('error', function(e) {
+      console.warn('Non-critical error (interactive features may be limited):', e.message);
+    });
+
+    /* ─── Page Load Indicator ─── */
+    window.addEventListener('load', function() {
+      console.log('TypeScript Learning Guide loaded successfully');
+    });
+    (function themeManager() {
+      var toggle = document.getElementById('theme-toggle');
+      var prismLink = document.getElementById('prism-theme');
+      var root = document.documentElement;
+
+      function updatePrism(theme) {
+        prismLink.href = theme === 'dark'
+          ? 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css'
+          : 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';
+      }
+
+      // Init from storage or system preference
+      var current = root.getAttribute('data-theme');
+      toggle.textContent = current === 'dark' ? '☀️' : '🌙';
+      updatePrism(current);
+
+      toggle.addEventListener('click', function() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        updatePrism(next);
+      });
+
+      // React to system theme changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('theme')) {
+          var next = e.matches ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+          updatePrism(next);
+        }
+      });
+    })();
+
+    /* ─── TOC Builder ─── */
+    (function buildTOC() {
+      var tocList = document.getElementById('tocList');
+      var sections = document.querySelectorAll('section[id], article[id]');
+
+      sections.forEach(function(section) {
+        var heading = section.querySelector('h2, h3');
+        if (!heading) return;
+
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + section.id;
+        a.textContent = heading.textContent;
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+
+      // Active section highlighting
+      var tocLinks = tocList.querySelectorAll('a');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(function(link) { link.classList.remove('active'); });
+            var activeLink = document.querySelector('.toc a[href="#' + entry.target.id + '"]');
+            if (activeLink) activeLink.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-80px 0px -50% 0px' });
+
+      sections.forEach(function(section) { observer.observe(section); });
+    })();
+
+    /* ─── mobile TOC toggle ─── */
+    (function() {
+      var btn = document.getElementById('tocToggle');
+      var nav = document.getElementById('tocNav');
+      if (!btn || !nav) return;
+      btn.addEventListener('click', function() {
+        nav.classList.toggle('open');
+      });
+    })();
+
+    /* ─── Accordion: Show/Hide Solutions ─── */
+    function showSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = false;
+      if (showBtn) showBtn.style.display = 'none';
+      if (hint) hint.style.display = 'none';
+    }
+
+    function hideSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = true;
+      if (showBtn) showBtn.style.display = '';
+      if (hint) hint.style.display = '';
+    }
+
+    /* ─── Progress Bar ─── */
+    (function() {
+      var bar = document.getElementById('progressBar');
+      var sections = document.querySelectorAll('section');
+      window.addEventListener('scroll', function() {
+        var scrollTop = window.scrollY;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        bar.style.width = progress + '%';
+        // Show/hide scroll-to-top button
+        var scrollBtn = document.getElementById('scrollTop');
+        if (scrollBtn) {
+          if (scrollTop > 400) {
+            scrollBtn.classList.add('visible');
+          } else {
+            scrollBtn.classList.remove('visible');
+          }
+        }
+      });
+    })();
+  </script>
+  <!-- Scroll to top button -->
+  <button id="scrollTop" class="scroll-top" aria-label="Scroll to top" title="Back to top">↑</button>
+</body>
+</html>

@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03 · Arrays, Tuples &amp; Enums — Learning Guide</title>
+  <meta name="description" content="Learn TypeScript arrays, tuples, and enums: type[] vs Array&lt;type&gt;, readonly and multi-dimensional arrays, fixed-length tuples with optional and named elements, and numeric, string, and const enums — with interactive examples for Vue 3 and React.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6a7282;
+      --code-bg: #f8f9fa;
+      --border: #e1e4e8;
+      --accent: #2b6cb0;
+      --accent-soft: #ebf4ff;
+      --success: #276749;
+      --success-soft: #f0fff4;
+      --warning: #b7791f;
+      --warning-soft: #fffaf0;
+      --error: #c53030;
+      --error-soft: #fff5f5;
+      --card-bg: #fafafa;
+      --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --code-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: #1a3a5c;
+      --success: #3fb950;
+      --success-soft: #0d2818;
+      --warning: #d29922;
+      --warning-soft: #2d2006;
+      --error: #f85149;
+      --error-soft: #2d1010;
+      --card-bg: #161b22;
+      --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+
+    /* Layout */
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+
+    /* Header */
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+
+    /* Progress bar */
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+
+    /* TOC */
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    .toc .toc-l2 { padding-left: 1rem; font-size: 0.82rem; }
+
+    /* Sections */
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+
+    /* Articles */
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+
+    /* Cards grid */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+    /* Mental model callout */
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+
+    /* Diagram */
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+
+    /* Code blocks */
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code[class*="language-"], :not(pre) > code {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.15em 0.4em; font-size: 0.9em;
+    }
+
+    /* Code annotations (CSS-only tooltips) */
+    .annotated { position: relative; cursor: help; }
+    .annotated::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 0.4rem 0.75rem; border-radius: 4px;
+      font-size: 0.78rem; white-space: nowrap; pointer-events: none; opacity: 0;
+      transition: opacity 0.2s; z-index: 10; font-style: normal;
+    }
+    .annotated:hover::after { opacity: 1; }
+
+    /* Framework examples */
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+
+    /* Comparison (wrong vs right) */
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+
+    /* Exercise accordions */
+    .exercise {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 1rem; overflow: hidden;
+    }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem;
+      list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty {
+      font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px;
+      font-weight: 500; text-transform: uppercase;
+    }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+
+    /* Noscript warning */
+.noscript-warning {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.noscript-warning a { color: var(--accent); font-weight: 600; }
+
+    /* Playground button */
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+
+    /* Next / Prev navigation */
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+
+    /* Print styles */
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .interactive,
+      .btn-show, .btn-hide, .exercise summary::before,
+      footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      .toc { display: block !important; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 50%; width: 44px; height: 44px;
+      font-size: 1.2rem; cursor: pointer; display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 100;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .scroll-top:hover { transform: scale(1.1); opacity: 0.9; }
+    .scroll-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+  </style>
+
+  <!-- Theme init (prevents flash) -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>03 · Arrays, Tuples &amp; Enums</h1>
+      <p class="subtitle">A Beginner-Friendly Guide to Lists, Fixed-Length Tuples, and Named Constants</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <!-- ===== TOC ===== -->
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+
+      <!-- ===== SECTION 1: Key Concepts ===== -->
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+
+        <!-- Concept 1: Arrays -->
+        <article id="concept-arrays">
+          <h3>Arrays — <code>type[]</code> and <code>Array&lt;type&gt;</code></h3>
+          <p>An <strong>array</strong> holds many values of the <em>same</em> type. TypeScript has two ways to say that: the <strong>square-bracket</strong> notation (<code>string[]</code>) and the <strong>generic</strong> notation (<code>Array&lt;string&gt;</code>). Both mean the same thing — a list where every element must match. Declaring the element type once lets TypeScript reject mismatched values before you ever run the code.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"An array is a row of identical chai cups. Every cup must hold the same kind of chai. <code>string[]</code> says 'each cup holds a name.' Drop in a <code>number</code> and the whole row is rejected — TypeScript stops the mismatch at compile time."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <text x="250" y="24" text-anchor="middle" font-size="12" fill="var(--accent)" font-weight="600">let teaFlavors: string[]</text>
+
+              <rect x="40" y="45" width="120" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="100" y="68" text-anchor="middle" font-size="10" fill="var(--text)">index 0</text>
+              <text x="100" y="84" text-anchor="middle" font-size="10" fill="var(--muted)">"masala"</text>
+
+              <rect x="190" y="45" width="120" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="68" text-anchor="middle" font-size="10" fill="var(--text)">index 1</text>
+              <text x="250" y="84" text-anchor="middle" font-size="10" fill="var(--muted)">"adrak"</text>
+
+              <rect x="340" y="45" width="120" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="400" y="68" text-anchor="middle" font-size="10" fill="var(--text)">index 2</text>
+              <text x="400" y="84" text-anchor="middle" font-size="10" fill="var(--muted)">"lemon"</text>
+
+              <rect x="190" y="120" width="120" height="40" rx="6" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="250" y="145" text-anchor="middle" font-size="10" fill="var(--error)">2 (number) ❌</text>
+
+              <text x="250" y="180" text-anchor="middle" font-size="10" fill="var(--muted)">Every element must be a string — a number is rejected by the compiler</text>
+            </svg>
+            <figcaption><code>string[]</code> accepts only strings — TypeScript blocks any other type</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Two Syntaxes, One Meaning</h4>
+            <pre><code class="language-typescript">// ✅ Square-bracket notation — the most common
+let teaFlavors: string[] = ["masala", "adrak", "lemon"];
+
+// ✅ Generic notation — exactly the same thing
+let ratings: Array&lt;number&gt; = [4.5, 5.0, 3.8];
+
+// ✅ Type enforcement: mismatched types are rejected
+teaFlavors.push("ginger"); // ✅ "ginger" is a string
+// teaFlavors.push(2);      // ❌ Argument of type 'number' is not assignable to 'string'
+// teaFlavors = [1, 2, 3];  // ❌ number[] is not assignable to string[]
+
+// Inferred — TypeScript reads the element type from the values
+let prices = [10, 20, 30]; // inferred as number[]
+// prices.push("free");    // ❌ now blocked too
+
+// Empty arrays need an explicit element type
+let empty: string[] = [];  // ✅ typed as string[]
+// let loose = [];         // ⚠️ inferred as any[] — avoid</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Typed Array in a Composable</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref } from 'vue';
+
+// ref&lt;string[]&gt; → an array of tea names
+const flavors = ref&lt;string[]&gt;(["masala", "adrak"]);
+
+function addFlavor(name: string) {
+  flavors.value.push(name); // ✅ only strings allowed
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Typed Array in State</div>
+            <pre><code class="language-tsx">// useState&lt;string[]&gt; → the state is a list of strings
+const [flavors, setFlavors] = React.useState&lt;string[]&gt;(["masala"]);
+
+function addFlavor(name: string) {
+  setFlavors((prev) =&gt; [...prev, name]); // ✅ spread + add a string
+}
+
+// setFlavors([1, 2, 3]); // ❌ number[] is not string[]</code></pre>
+          </div>
+        </article>
+
+        <!-- Concept 2: Array Variants -->
+        <article id="concept-array-variants">
+          <h3>Arrays of Objects, <code>readonly</code> &amp; Multi-Dimensional Arrays</h3>
+          <p>Arrays rarely hold just primitives. You can store <strong>objects</strong> by combining an array with a custom type, lock an array against mutation with <strong><code>readonly</code></strong>, and nest brackets to build <strong>multi-dimensional</strong> (2D or higher) arrays.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"An array of objects is a menu board — each row is a full item, not a single value. <code>readonly</code> is shrink-wrap over the whole array: you can read it, but the mutation methods disappear. And <code>number[][]</code> is a grid — rows of rows, like a table of prices."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 190" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <text x="250" y="20" text-anchor="middle" font-size="12" fill="var(--accent)" font-weight="600">type Tea = { name: string; price: number }</text>
+              <text x="250" y="40" text-anchor="middle" font-size="12" fill="var(--success)" font-weight="600">let menu: Tea[]</text>
+
+              <rect x="30" y="55" width="200" height="55" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="130" y="78" text-anchor="middle" font-size="10" fill="var(--text)">{ name: "masala",</text>
+              <text x="130" y="94" text-anchor="middle" font-size="10" fill="var(--text)">  price: 15 }</text>
+
+              <rect x="270" y="55" width="200" height="55" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="370" y="78" text-anchor="middle" font-size="10" fill="var(--text)">{ name: "adrak",</text>
+              <text x="370" y="94" text-anchor="middle" font-size="10" fill="var(--text)">  price: 20 }</text>
+
+              <rect x="150" y="130" width="200" height="45" rx="8" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="250" y="150" text-anchor="middle" font-size="10" fill="var(--error)">{ name: "masala" }</text>
+              <text x="250" y="165" text-anchor="middle" font-size="9" fill="var(--error)">missing price ❌</text>
+            </svg>
+            <figcaption>Each element must match the full <code>Tea</code> shape — a missing field is rejected</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Objects, <code>readonly</code>, and Grids</h4>
+            <pre><code class="language-typescript">// Array of objects — define the shape, then make a list of it
+type Tea = {
+  name: string;
+  price: number;
+};
+
+let menu: Tea[] = [
+  { name: "masala", price: 15 },
+  { name: "adrak", price: 20 },
+];
+// menu.push({ name: "lemon" });       // ❌ missing price
+// menu.push({ name: "lemon", price: 10 }); // ✅ full shape
+
+// readonly array — no push/pop/splice/reassignment
+let cities: readonly string[] = ["Delhi", "Jaipur"];
+// cities.push("Pune");   // ❌ Property 'push' does not exist on 'readonly string[]'
+// cities[0] = "Agra";    // ❌ Index signature in type 'readonly string[]' only permits reading
+
+// Multi-dimensional arrays — chain the brackets
+let grid: number[][] = [
+  [1, 2, 3],
+  [4, 5, 6],
+];
+let priceTable: number[][] = [
+  [10, 20],
+  [30, 40],
+];
+// grid.push([7, 8, 9]);   // ✅ pushing a number[] is fine
+// grid.push(10);          // ❌ 10 is not a number[]</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Array of Object Props</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+interface Tea {
+  name: string;
+  price: number;
+}
+
+// A list of Tea objects passed in as a prop
+const props = defineProps&lt;{ menu: Tea[] }&gt;();
+
+// props.menu is readonly in Vue — you don't mutate props
+// props.menu.push({ name: "x", price: 1 }); // ❌ props are read-only
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Array of Objects in State</div>
+            <pre><code class="language-tsx">interface Tea {
+  name: string;
+  price: number;
+}
+
+const [menu, setMenu] = React.useState&lt;Tea[]&gt;([
+  { name: "masala", price: 15 },
+]);
+
+function addTea(tea: Tea) {
+  setMenu((prev) =&gt; [...prev, tea]); // ✅ full Tea shape required
+}
+
+// addTea({ name: "lemon" }); // ❌ missing 'price'</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3: Tuples -->
+        <article id="concept-tuples">
+          <h3>Tuples — Fixed Length, Fixed Order</h3>
+          <p>A <strong>tuple</strong> is an array with a <em>known</em> number of elements, where <em>each position</em> has its own type. Where a normal array says "any number of <code>string</code>s," a tuple says "exactly one <code>string</code>, then one <code>number</code>, in that order." The order is strict — swapping the values is a type error.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A tuple is a labelled order slip with fixed slots. Slot 1 is the tea (a word), slot 2 is the price (a number). You can't put the price in slot 1 — each slot has exactly one type, and the number of slots is fixed."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 190" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <text x="130" y="22" text-anchor="middle" font-size="11" fill="var(--muted)" font-weight="600">string[]  (any length)</text>
+              <rect x="20" y="35" width="90" height="40" rx="6" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="65" y="60" text-anchor="middle" font-size="10" fill="var(--text)">"masala"</text>
+              <rect x="120" y="35" width="90" height="40" rx="6" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="165" y="60" text-anchor="middle" font-size="10" fill="var(--text)">"adrak"</text>
+              <rect x="220" y="35" width="60" height="40" rx="6" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="250" y="60" text-anchor="middle" font-size="10" fill="var(--muted)">…</text>
+
+              <text x="130" y="115" text-anchor="middle" font-size="11" fill="var(--success)" font-weight="600">[string, number]  (fixed)</text>
+              <rect x="20" y="128" width="110" height="40" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="75" y="146" text-anchor="middle" font-size="9" fill="var(--muted)">slot 1</text>
+              <text x="75" y="160" text-anchor="middle" font-size="10" fill="var(--text)">"masala"</text>
+              <rect x="140" y="128" width="110" height="40" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="195" y="146" text-anchor="middle" font-size="9" fill="var(--muted)">slot 2</text>
+              <text x="195" y="160" text-anchor="middle" font-size="10" fill="var(--text)">20</text>
+
+              <text x="250" y="188" text-anchor="middle" font-size="10" fill="var(--muted)">Tuples fix both the length and the type of each position</text>
+            </svg>
+            <figcaption>An array allows any length; a tuple locks the length and the type at each slot</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Declaring and Enforcing a Tuple</h4>
+            <pre><code class="language-typescript">// [string, number] — a name, then a price, in that exact order
+let teaTuple: [string, number] = ["masala", 20];
+
+// ✅ Correct order and types
+teaTuple = ["adrak", 25];
+
+// ❌ Wrong order — order is strict
+// teaTuple = [20, "masala"]; // Type 'number' is not assignable to type 'string'
+
+// ❌ Wrong length
+// teaTuple = ["masala"];        // Source has 1 element(s) but target requires 2
+// teaTuple = ["masala", 20, 1]; // Source has 3 element(s) but target requires 2
+
+// Access by index carries the position's type
+let name = teaTuple[0];  // string
+let price = teaTuple[1]; // number
+
+// Under the hood, tuples are just JavaScript arrays
+console.log(Array.isArray(teaTuple)); // true</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Tuple as a Coordinate</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// A [latitude, longitude] pair — exactly two numbers
+const location = ref&lt;[number, number]&gt;([28.66, 32.22]);
+
+function setLocation(coords: [number, number]) {
+  location.value = coords; // ✅ two numbers only
+}
+// setLocation([28.66]);      // ❌ needs exactly 2 elements
+// setLocation(["a", "b"]);   // ❌ both must be numbers
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Tuple Return from a Hook</div>
+            <pre><code class="language-tsx">// A custom hook returns a tuple: [value, setter]
+function useChaiCount(): [number, (n: number) =&gt; void] {
+  const [count, setCount] = React.useState(0);
+  return [count, setCount];
+}
+
+const [count, setCount] = useChaiCount(); // destructured in order
+// count is number, setCount is (n: number) =&gt; void</code></pre>
+          </div>
+        </article>
+
+        <!-- Concept 4: Tuple modifiers -->
+        <article id="concept-tuple-modifiers">
+          <h3>Optional, <code>readonly</code> &amp; Named Tuples</h3>
+          <p>Tuples get three extra features. An <strong>optional element</strong> (<code>?</code>) may be omitted from the end. A <strong>readonly tuple</strong> can't be changed after creation. And <strong>named elements</strong> label each slot purely for readability and editor autocompletion — the runtime result is still a plain array.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"Optional elements make a slot 'may or may not be there' (always at the end). <code>readonly</code> locks the order slip. And naming each slot is like writing labels on a form — <code>name:</code>, <code>price:</code> — so anyone reading it knows what each position means."</p>
+          </div>
+
+          <div class="code-example">
+            <h4>Optional, Readonly &amp; Named in One Place</h4>
+            <pre><code class="language-typescript">// Optional element (?) — must come last
+let userInfo: [string, number, boolean?] = ["Hitesh", 100];
+userInfo = ["Hitesh", 100, true]; // ✅ optional provided
+
+// Readonly tuple — immutable after creation
+let location: readonly [number, number] = [28.66, 32.22];
+// location[0] = 30;    // ❌ Cannot assign to '0' — read-only
+// location.push(1);    // ❌ Property 'push' does not exist on 'readonly [number, number]'
+
+// Named tuple elements — labels for readability + autocomplete
+let chaiItems: [name: string, price: number] = ["masala", 25];
+// Hovering chaiItems[0] shows "name: string" in the editor
+
+// Combining them: optional + named
+let order: [id: number, note?: string] = [1];
+order = [1, "less sugar"]; // ✅</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Named Tuple for a Table Row</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Named elements document what each position holds
+type Row = [name: string, price: number, inStock?: boolean];
+
+const rows = ref&lt;Row[]&gt;([
+  ["masala", 15, true],
+  ["adrak", 20], // ✅ optional third slot omitted
+]);
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Readonly Tuple Prop</div>
+            <pre><code class="language-tsx">interface MapProps {
+  // readonly tuple — the component must not mutate the coordinate
+  center: readonly [number, number];
+}
+
+function ChaiMap({ center }: MapProps) {
+  const [lat, lng] = center; // destructure by position
+  return &lt;span&gt;{lat}, {lng}&lt;/span&gt;;
+}
+// center[0] would be blocked inside the component if you tried to assign</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 5: Enums -->
+        <article id="concept-enums">
+          <h3>Enums — Numeric, String &amp; <code>const</code></h3>
+          <p>An <strong>enum</strong> names a set of related constants. Instead of scattering magic strings or numbers, you define one named group and restrict choices to it. TypeScript offers <strong>numeric</strong> enums (auto-numbered), <strong>string</strong> enums (explicit, readable — the recommended default), and <strong><code>const</code> enums</strong> (inlined at compile time for zero runtime cost).</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"An enum is a menu of allowed cup sizes. You don't pass <code>2</code> or <code>"LARGE"</code> as a loose value — you pass <code>CupSize.LARGE</code>. The compiler knows the full menu, so anything off-menu is rejected. String enums are the safer menu because their values read clearly in logs."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 175" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <text x="130" y="22" text-anchor="middle" font-size="11" fill="var(--warning)" font-weight="600">enum CupSize (numeric)</text>
+              <rect x="20" y="35" width="220" height="120" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="130" y="58" text-anchor="middle" font-size="10" fill="var(--text)">SMALL = 0</text>
+              <text x="130" y="80" text-anchor="middle" font-size="10" fill="var(--text)">MEDIUM = 1</text>
+              <text x="130" y="102" text-anchor="middle" font-size="10" fill="var(--text)">LARGE = 2</text>
+              <text x="130" y="132" text-anchor="middle" font-size="9" fill="var(--muted)">auto-increments from 0</text>
+
+              <text x="365" y="22" text-anchor="middle" font-size="11" fill="var(--success)" font-weight="600">enum ChaiType (string)</text>
+              <rect x="255" y="35" width="225" height="120" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="367" y="58" text-anchor="middle" font-size="10" fill="var(--text)">MASALA = "MASALA"</text>
+              <text x="367" y="80" text-anchor="middle" font-size="10" fill="var(--text)">GINGER = "GINGER"</text>
+              <text x="367" y="102" text-anchor="middle" font-size="10" fill="var(--text)">LEMON = "LEMON"</text>
+              <text x="367" y="132" text-anchor="middle" font-size="9" fill="var(--success)">explicit + readable ✓</text>
+            </svg>
+            <figcaption>Numeric enums auto-number; string enums require an explicit, readable value</figcaption>
+          </figure>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>⚠️ Numeric Enum Reordered</h4>
+              <pre><code class="language-typescript">enum Status {
+  PENDING,  // 0
+  SERVED,   // 1
+  CANCELLED // 2
+}
+
+// Someone inserts a member...
+enum Status2 {
+  PENDING,   // 0
+  BREWING,   // 1  ← everything below shifts
+  SERVED,    // 2  (was 1!)
+  CANCELLED  // 3  (was 2!)
+}
+// Stored "1" now means the wrong thing.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ String Enum Stays Stable</h4>
+              <pre><code class="language-typescript">enum ChaiType {
+  MASALA = "MASALA",
+  GINGER = "GINGER",
+  LEMON = "LEMON",
+}
+
+function makeChai(type: ChaiType) {
+  console.log(`Making ${type}`);
+}
+
+makeChai(ChaiType.MASALA); // ✅ logs "Making MASALA"
+// makeChai("MASALA");     // ❌ raw string is NOT a ChaiType</code></pre>
+            </div>
+          </div>
+
+          <div class="code-example">
+            <h4>Numeric, Explicit, Heterogeneous &amp; <code>const</code></h4>
+            <pre><code class="language-typescript">// Numeric enum — auto-increments from 0
+enum CupSize {
+  SMALL,   // 0
+  MEDIUM,  // 1
+  LARGE,   // 2
+}
+let choice = CupSize.LARGE; // 2
+
+// Explicit starting number
+enum Status {
+  PENDING = 100,
+  SERVED,     // 101 — auto-increments
+  CANCELLED,  // 102
+}
+
+// String enum — recommended: each member is explicit and log-friendly
+enum ChaiType {
+  MASALA = "MASALA",
+  GINGER = "GINGER",
+}
+
+// Heterogeneous — mixing string + number (discouraged)
+enum RandomEnum {
+  ID = 1,
+  NAME = "chai",
+}
+// ⚠️ Avoid: mixed types make the enum hard to reason about.
+// Prefer one consistent value type per enum.
+
+// const enum — values are inlined at compile time (no runtime object)
+const enum Sugars {
+  LOW = 1,
+  MEDIUM = 2,
+  HIGH = 3,
+}
+let mySugar = Sugars.MEDIUM; // compiled to: let mySugar = 2;</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — String Enum for Prop Values</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+enum CupSize {
+  SMALL = "SMALL",
+  MEDIUM = "MEDIUM",
+  LARGE = "LARGE",
+}
+
+defineProps&lt;{ size: CupSize }&gt;();
+// &lt;ChaiCup size="SMALL" /&gt;         // ❌ raw string, not CupSize.SMALL
+// &lt;ChaiCup :size="CupSize.SMALL" /&gt; // ✅
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Enum for Component Variants</div>
+            <pre><code class="language-tsx">enum CupSize {
+  SMALL = "SMALL",
+  MEDIUM = "MEDIUM",
+  LARGE = "LARGE",
+}
+
+function ChaiCup({ size }: { size: CupSize }) {
+  return &lt;span&gt;{size} cup&lt;/span&gt;;
+}
+
+&lt;ChaiCup size={CupSize.LARGE} /&gt;; // ✅
+// &lt;ChaiCup size="large" /&gt;;       // ❌ "large" is not a CupSize member</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <!-- ===== SECTION 2: Practical Workflow ===== -->
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">Follow these steps when choosing between arrays, tuples, and enums. Each tool has a clear job — pick the one that matches the shape of your data.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Reach for <code>T[]</code> for Homogeneous Lists</h3>
+          <p>If you have "any number of the same kind of thing," use an array. Add a custom type when the elements are objects. Use <code>readonly</code> when the list must not change after it's built.</p>
+          <pre><code class="language-typescript">// ✅ A list of the same kind of value
+let flavors: string[] = ["masala", "adrak"];
+let ratings: Array&lt;number&gt; = [4.5, 5.0];
+
+// ✅ A list of objects — combine an array with a custom type
+type Tea = { name: string; price: number };
+let menu: Tea[] = [{ name: "masala", price: 15 }];
+
+// ✅ Lock a list so it can't be mutated
+let cities: readonly string[] = ["Delhi", "Jaipur"];
+// cities.push("Pune"); // ❌ blocked</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Typed List in a Composable</div>
+            <pre><code class="language-vue">// useMenu.ts
+export type Tea = { name: string; price: number };
+
+export function useMenu(initial: Tea[]) {
+  const menu = ref&lt;Tea[]&gt;(initial);
+  const add = (tea: Tea) =&gt; menu.value.push(tea);
+  return { menu, add };
+}</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Typed List from a Hook</div>
+            <pre><code class="language-tsx">export type Tea = { name: string; price: number };
+
+export function useMenu(initial: Tea[]) {
+  const [menu, setMenu] = React.useState&lt;Tea[]&gt;(initial);
+  const add = (tea: Tea) =&gt; setMenu((prev) =&gt; [...prev, tea]);
+  return { menu, add };
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Use Tuples for Fixed, Positional Data</h3>
+          <p>When you have a small, fixed set of values where <em>position matters</em> — a coordinate, a name/value pair, a hook's <code>[value, setter]</code> return — a tuple is the precise tool. Name the slots to make intent obvious.</p>
+          <pre><code class="language-typescript">// ✅ Fixed length, fixed order — with named slots
+let location: [lat: number, lng: number] = [28.66, 32.22];
+
+// ✅ Return a pair from a function
+function minMax(nums: number[]): [number, number] {
+  return [Math.min(...nums), Math.max(...nums)];
+}
+const [min, max] = minMax([3, 1, 4, 1, 5]); // ✅ 1, 5
+
+// Rule of thumb: past 3–4 elements, an object is clearer than a tuple
+// [string, number, boolean, string, number] → prefer a named object</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Tuple for Coordinates</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// [lat, lng] — position is meaningful, order is fixed
+const center = ref&lt;[number, number]&gt;([28.66, 32.22]);
+defineProps&lt;{ center: [number, number] }&gt;();
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Tuple Return from a Hook</div>
+            <pre><code class="language-tsx">// The [value, setter] pair is a classic tuple use case
+function useToggle(initial = false): [boolean, () =&gt; void] {
+  const [on, setOn] = React.useState(initial);
+  return [on, () =&gt; setOn((v) =&gt; !v)];
+}
+const [isOpen, toggle] = useToggle(); // destructured by position</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Use String Enums for Named Constant Sets</h3>
+          <p>When a value must be one of a fixed, named set — sizes, statuses, modes — define a string enum. Avoid numeric enums when the value is persisted or logged, because auto-numbering shifts when members change.</p>
+          <pre><code class="language-typescript">// ✅ String enum — explicit, stable, readable in logs
+enum ChaiType {
+  MASALA = "MASALA",
+  GINGER = "GINGER",
+  LEMON = "LEMON",
+}
+
+function orderChai(type: ChaiType) {
+  return `Brewing ${type} chai`; // logs read clearly: "Brewing MASALA chai"
+}
+
+// ⚠️ Numeric enums are fine for internal, non-persisted flags only
+enum Flags { NONE, STRONG, EXTRA_STRONG } // values may shift if reordered
+
+// Alternative worth knowing: a union of literals also models a fixed set
+type ChaiTypeU = "MASALA" | "GINGER" | "LEMON"; // often lighter than an enum</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Enum for Status Prop</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+enum Status {
+  PENDING = "PENDING",
+  SERVED = "SERVED",
+}
+
+defineProps&lt;{ status: Status }&gt;();
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Enum for Status</div>
+            <pre><code class="language-tsx">enum Status {
+  PENDING = "PENDING",
+  SERVED = "SERVED",
+}
+
+function ChaiStatus({ status }: { status: Status }) {
+  return &lt;span&gt;{status}&lt;/span&gt;;
+}
+// &lt;ChaiStatus status={Status.SERVED} /&gt; // ✅</code></pre>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <!-- ===== SECTION 3: Common Gotchas ===== -->
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">These are the traps that trip up almost everyone learning arrays, tuples, and enums. Learn them now and save hours of debugging later.</p>
+
+        <!-- Gotcha 1 -->
+        <article class="gotcha">
+          <h3>⚠️ <code>const</code> Prevents Reassignment — Not Mutation</h3>
+          <p><code>const</code> on an array only stops you from pointing the variable at a <em>new</em> array. You can still <code>push</code>, <code>pop</code>, and <code>splice</code> all you like. To actually freeze the contents, use a <strong>readonly array</strong> (or <code>as const</code>).</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ <code>const</code> Does Not Freeze Contents</h4>
+              <pre><code class="language-typescript">const flavors = ["masala", "adrak"];
+
+flavors.push("lemon"); // ✅ allowed! const ≠ immutable
+flavors[0] = "ginger"; // ✅ allowed!
+console.log(flavors);  // ["ginger", "adrak", "lemon"]
+
+// flavors = ["new"];  // ❌ only THIS is blocked (reassignment)</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ <code>readonly</code> Freezes the Contents</h4>
+              <pre><code class="language-typescript">const flavors: readonly string[] = ["masala", "adrak"];
+
+// flavors.push("lemon"); // ❌ Property 'push' does not exist
+// flavors[0] = "ginger"; // ❌ only permits reading
+console.log(flavors[0]);  // ✅ reading is fine
+
+// as const also produces a readonly tuple of literals
+const sizes = ["small", "large"] as const;</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">Make the array truly immutable</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This code compiles but shouldn't — the array is being mutated. Fix it so the contents can't change, keeping the <code>const</code>:</p>
+              <pre><code class="language-typescript">const flavors = ["masala", "adrak"];
+
+flavors.push("lemon"); // ❌ this should be blocked
+flavors[0] = "ginger"; // ❌ this should be blocked too</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>const</code> alone doesn't stop mutation. Annotate the variable as <code>readonly string[]</code> (or use <code>as const</code>) so the mutating methods disappear.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">const flavors: readonly string[] = ["masala", "adrak"];
+
+// flavors.push("lemon"); // ❌ Property 'push' does not exist on 'readonly string[]'
+// flavors[0] = "ginger"; // ❌ only permits reading
+console.log(flavors[0]);  // ✅ "masala" — reading still works
+
+// Alternative: a readonly tuple of literals
+const fixed = ["masala", "adrak"] as const;
+// fixed.push("lemon"); // ❌ blocked</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 2 -->
+        <article class="gotcha">
+          <h3>⚠️ The Tuple <code>.push()</code> Escape Hatch</h3>
+          <p>Tuples compile down to plain JavaScript arrays. So even though the <em>type</em> says "exactly two elements," a mutable tuple still exposes array methods like <code>.push()</code>. Pushing extra elements breaks the fixed-length guarantee and causes subtle bugs. A <strong>readonly tuple</strong> removes the mutating methods entirely.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Mutable Tuple Accepts Extras</h4>
+              <pre><code class="language-typescript">let pair: [string, number] = ["masala", 20];
+
+pair.push(30);  // ⚠️ allowed at runtime — length is now 3!
+console.log(pair); // ["masala", 20, 30]
+
+// The type says "2 elements", but push bypassed it.
+// Code relying on pair.length === 2 now breaks.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ <code>readonly</code> Tuple Blocks It</h4>
+              <pre><code class="language-typescript">let pair: readonly [string, number] = ["masala", 20];
+
+// pair.push(30); // ❌ Property 'push' does not exist on 'readonly [string, number]'
+// pair[0] = "x"; // ❌ Cannot assign — read-only
+
+// Safe: read by position, length stays fixed
+console.log(pair[0], pair.length); // "masala" 2</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Stop a tuple from growing</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>This tuple is declared with a fixed length, yet <code>.push()</code> still works. Make the tuple truly fixed so the extra push is blocked:</p>
+              <pre><code class="language-typescript">let pair: [string, number] = ["masala", 20];
+
+pair.push(30); // ❌ this should error</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Because tuples are arrays under the hood, a mutable tuple still allows <code>.push()</code>. Add the <code>readonly</code> modifier to the tuple type.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">let pair: readonly [string, number] = ["masala", 20];
+
+// pair.push(30); // ❌ Property 'push' does not exist on 'readonly [string, number]'
+console.log(pair[0]);      // ✅ "masala"
+console.log(pair.length);  // ✅ 2 — still just two slots</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 3 -->
+        <article class="gotcha">
+          <h3>⚠️ Numeric Enum Auto-Increment Surprises</h3>
+          <p>Numeric enums number themselves automatically. That's convenient — until you reorder or insert a member, and every value below it silently shifts. If those numbers are stored in a database or compared in a log, the meaning changes. When stability matters, use <strong>string enums</strong>.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Values Shift on Insert</h4>
+              <pre><code class="language-typescript">enum Status {
+  PENDING,  // 0
+  SERVED,   // 1
+  CANCELLED // 2
+}
+
+// Later someone inserts a member:
+enum StatusV2 {
+  PENDING,   // 0
+  BREWING,   // 1  ← inserted
+  SERVED,    // 2  (was 1!)
+  CANCELLED  // 3  (was 2!)
+}
+// A stored record with value 1 now means BREWING, not SERVED.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ String Values Don't Move</h4>
+              <pre><code class="language-typescript">enum Status {
+  PENDING = "PENDING",
+  SERVED = "SERVED",
+  CANCELLED = "CANCELLED",
+}
+
+// Insert a new member anywhere — nothing else changes
+enum StatusV2 {
+  PENDING = "PENDING",
+  BREWING = "BREWING",
+  SERVED = "SERVED",
+  CANCELLED = "CANCELLED",
+}
+// Every value is written out — nothing shifts.
+
+// Prefer an explicit numeric start if you must use numbers
+enum Code { OK = 200, NOT_FOUND = 404 }</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Fix a status enum that shifted</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>A record saved with <code>1</code> used to mean <code>SERVED</code>, but after inserting a member the meaning changed. Rework the enum so the values are stable when members are added or reordered:</p>
+              <pre><code class="language-typescript">enum Status {
+  PENDING,
+  SERVED,   // was 1
+  CANCELLED // was 2
+}
+// TODO: make the values stable and readable</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Convert it to a string enum where each member is explicitly initialized with its own name.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">enum Status {
+  PENDING = "PENDING",
+  SERVED = "SERVED",
+  CANCELLED = "CANCELLED",
+}
+
+// Now adding a member never shifts the others:
+enum StatusV2 {
+  PENDING = "PENDING",
+  BREWING = "BREWING", // safe to insert
+  SERVED = "SERVED",
+  CANCELLED = "CANCELLED",
+}
+
+console.log(Status.SERVED); // "SERVED" — stable and readable</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#exercises">Next: Practice Exercises →</a></span>
+      </div>
+
+      <!-- ===== SECTION 4: Practice Exercises ===== -->
+      <section id="exercises">
+        <h2>Practice Exercises</h2>
+        <p class="section-intro">Try each exercise before revealing the answer. Struggling with a problem is how you build real understanding.</p>
+
+        <!-- Exercise 1 -->
+        <details class="exercise">
+          <summary><span class="ex-number">1</span> <span class="ex-title">Declare a typed array</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Declare an array of tea names that only accepts strings, then prove the compiler rejects a number:</p>
+            <pre><code class="language-typescript">// TODO: declare teaFlavors as a string array
+// TODO: add "ginger" (should work) and 2 (should error)</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>let teaFlavors: string[] = [...]</code>. Pushing a number will fail because the element type is <code>string</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">let teaFlavors: string[] = ["masala", "adrak", "lemon"];
+
+teaFlavors.push("ginger"); // ✅ string is accepted
+// teaFlavors.push(2);     // ❌ Argument of type 'number' is not assignable to 'string'
+
+console.log(teaFlavors); // ["masala", "adrak", "lemon", "ginger"]</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 2 -->
+        <details class="exercise">
+          <summary><span class="ex-number">2</span> <span class="ex-title">Use the generic <code>Array&lt;T&gt;</code> syntax</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Rewrite this declaration using the generic <code>Array&lt;T&gt;</code> form, and add a fourth rating:</p>
+            <pre><code class="language-typescript">let ratings: number[] = [4.5, 5.0, 3.8];
+// TODO: rewrite as Array&lt;number&gt; and push 4.0</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> <code>Array&lt;number&gt;</code> is the generic equivalent of <code>number[]</code>. Push a fourth number with <code>.push()</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">let ratings: Array&lt;number&gt; = [4.5, 5.0, 3.8];
+
+ratings.push(4.0); // ✅
+// ratings.push("great"); // ❌ "great" is not a number
+
+console.log(ratings); // [4.5, 5, 3.8, 4]</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 3 -->
+        <details class="exercise">
+          <summary><span class="ex-number">3</span> <span class="ex-title">Build an array of objects</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a <code>Tea</code> type and a <code>Tea[]</code> menu, then fix the invalid entry:</p>
+            <pre><code class="language-typescript">// TODO: type Tea = { name: string; price: number }
+// TODO: let menu: Tea[] = [ ... ]
+
+menu.push({ name: "lemon" }); // ❌ fix so this compiles</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Every element must include both <code>name</code> and <code>price</code>. Add the missing <code>price</code> to the pushed object.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type Tea = {
+  name: string;
+  price: number;
+};
+
+let menu: Tea[] = [
+  { name: "masala", price: 15 },
+  { name: "adrak", price: 20 },
+];
+
+menu.push({ name: "lemon", price: 10 }); // ✅ now has both fields
+// menu.push({ name: "mint" });           // ❌ still missing 'price'
+
+console.log(menu.map((t) =&gt; t.name)); // ["masala", "adrak", "lemon"]</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 4 -->
+        <details class="exercise">
+          <summary><span class="ex-number">4</span> <span class="ex-title">Make a readonly array</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Change this array so its contents can't be mutated, and remove the line that would now error:</p>
+            <pre><code class="language-typescript">let cities: string[] = ["Delhi", "Jaipur"];
+
+cities.push("Pune"); // ❌ should no longer be allowed</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Annotate the variable as <code>readonly string[]</code>. Then <code>.push()</code> won't exist on the type.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">let cities: readonly string[] = ["Delhi", "Jaipur"];
+
+// cities.push("Pune"); // ❌ Property 'push' does not exist on 'readonly string[]'
+// cities[0] = "Agra";  // ❌ only permits reading
+
+console.log(cities[0]); // ✅ "Delhi" — reading is fine</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 5 -->
+        <details class="exercise">
+          <summary><span class="ex-number">5</span> <span class="ex-title">Build a 2D array</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Create a multi-dimensional array of numbers (a 2×3 grid), then add a new row safely:</p>
+            <pre><code class="language-typescript">// TODO: declare grid as number[][]
+// TODO: push a new row of three numbers</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Chain the brackets: <code>number[][]</code>. Each element is itself a <code>number[]</code>, so you push an array of numbers.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">let grid: number[][] = [
+  [1, 2, 3],
+  [4, 5, 6],
+];
+
+grid.push([7, 8, 9]); // ✅ pushing a number[] is valid
+// grid.push(10);     // ❌ 10 is not a number[]
+
+console.log(grid[2]);   // [7, 8, 9]
+console.log(grid[0][1]); // 2</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 6 -->
+        <details class="exercise">
+          <summary><span class="ex-number">6</span> <span class="ex-title">Write a strict tuple</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Declare a tuple of <code>[string, number]</code> for a name and price, then fix the swapped assignment:</p>
+            <pre><code class="language-typescript">// TODO: declare teaTuple as [string, number]
+
+teaTuple = [20, "masala"]; // ❌ wrong order — fix it</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> A tuple's order is fixed. Put the <code>string</code> first and the <code>number</code> second.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">let teaTuple: [string, number] = ["masala", 20];
+
+teaTuple = ["adrak", 25]; // ✅ string first, number second
+// teaTuple = [20, "masala"]; // ❌ Type 'number' is not assignable to type 'string'
+// teaTuple = ["masala"];     // ❌ needs exactly 2 elements
+
+console.log(teaTuple[0], teaTuple[1]); // "adrak" 25</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 7 -->
+        <details class="exercise">
+          <summary><span class="ex-number">7</span> <span class="ex-title">Optional and readonly tuple elements</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a tuple where the first element is required, the second is optional, and the whole tuple is readonly. Then fix the erroring line:</p>
+            <pre><code class="language-typescript">// TODO: userInfo: [string, number?]  (readonly)
+
+userInfo = ["Hitesh", 100];
+userInfo = ["Hitesh"];   // should be allowed (optional omitted)
+userInfo[1] = 200;       // ❌ should be blocked (readonly)</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Mark the second element optional with <code>?</code> and prefix the tuple type with <code>readonly</code>. Remove the assignment to <code>userInfo[1]</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">let userInfo: readonly [string, number?] = ["Hitesh", 100];
+
+userInfo = ["Hitesh"];          // ✅ optional element omitted
+userInfo = ["Hitesh", 100, ];   // ✅ optional provided
+// userInfo[1] = 200;           // ❌ Cannot assign — read-only
+
+console.log(userInfo[0]); // "Hitesh"</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 8 -->
+        <details class="exercise">
+          <summary><span class="ex-number">8</span> <span class="ex-title">Add names to a tuple</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Annotate this tuple with named elements — <code>name</code> for the string and <code>price</code> for the number — so the slots are self-documenting:</p>
+            <pre><code class="language-typescript">// TODO: give the elements names
+let chaiItems: [string, number] = ["masala", 25];</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Write the labels before each type: <code>[name: string, price: number]</code>. The runtime value stays exactly the same.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">let chaiItems: [name: string, price: number] = ["masala", 25];
+
+// The labels are documentation — the value is still a plain array
+console.log(chaiItems[0]); // "masala"  (shown as name: string in editors)
+console.log(chaiItems[1]); // 25        (shown as price: number)
+
+// Combining named + optional:
+let order: [id: number, note?: string] = [1];</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 9 -->
+        <details class="exercise">
+          <summary><span class="ex-number">9</span> <span class="ex-title">Use a string enum as a parameter type</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a string enum <code>ChaiType</code> and constrain this function so only enum members are accepted:</p>
+            <pre><code class="language-typescript">// TODO: enum ChaiType { MASALA, GINGER, LEMON } as string enum
+
+function makeChai(type: string) { // TODO: replace 'string' with ChaiType
+  console.log(`Making ${type}`);
+}
+
+makeChai("MASALA"); // ❌ should error — must be ChaiType.MASALA</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Give each member an explicit string value (<code>MASALA = "MASALA"</code>) and change the parameter type to <code>ChaiType</code>. Call it with <code>ChaiType.MASALA</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">enum ChaiType {
+  MASALA = "MASALA",
+  GINGER = "GINGER",
+  LEMON = "LEMON",
+}
+
+function makeChai(type: ChaiType) {
+  console.log(`Making ${type}`);
+}
+
+makeChai(ChaiType.MASALA); // ✅ "Making MASALA"
+// makeChai("MASALA");     // ❌ Argument of type '"MASALA"' is not assignable to 'ChaiType'</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 10 -->
+        <details class="exercise">
+          <summary><span class="ex-number">10</span> <span class="ex-title">Debug: tuple push and const mutation</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Both snippets below compile yet betray the "fixed" and "immutable" labels. Explain each problem and fix both so the constraints actually hold:</p>
+            <pre><code class="language-typescript">// Snippet A — claims fixed length, but grows
+let pair: [string, number] = ["masala", 20];
+pair.push(30); // ⚠️ allowed
+
+// Snippet B — claims const, but mutates
+const flavors = ["masala", "adrak"];
+flavors.push("lemon"); // ⚠️ allowed</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Tuples are arrays, so a mutable tuple still has <code>.push()</code> — add <code>readonly</code>. <code>const</code> only blocks reassignment, not mutation — annotate with <code>readonly string[]</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">// Fix A: readonly tuple removes the mutating methods
+let pair: readonly [string, number] = ["masala", 20];
+// pair.push(30); // ❌ Property 'push' does not exist on 'readonly [string, number]'
+
+// Fix B: readonly array blocks in-place mutation
+const flavors: readonly string[] = ["masala", "adrak"];
+// flavors.push("lemon"); // ❌ Property 'push' does not exist on 'readonly string[]'
+
+// Both constraints now hold:
+console.log(pair.length);    // 2 — fixed
+console.log(flavors[0]);     // "masala" — readable, not mutable</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#exercises">← Practice Exercises</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <!-- ===== KEY TAKEAWAYS ===== -->
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>📋 Arrays Hold Many of One Type</h4>
+            <p>Use <code>T[]</code> or <code>Array&lt;T&gt;</code> for lists where every element matches. Combine with a custom type for arrays of objects, and <code>readonly</code> to lock the contents.</p>
+          </div>
+          <div class="card">
+            <h4>📌 Tuples Fix Length &amp; Order</h4>
+            <p>Use a tuple when position matters — a coordinate or a <code>[value, setter]</code> pair. Add <code>?</code> for optional elements, <code>readonly</code> to block <code>.push()</code>, and names for readability.</p>
+          </div>
+          <div class="card">
+            <h4>🔤 String Enums Are the Default</h4>
+            <p>Name your constants with a string enum so values stay stable and readable. Avoid numeric enums for anything persisted, and know that a union of literals works too.</p>
+          </div>
+          <div class="card">
+            <h4>🔒 <code>const</code> ≠ Immutable</h4>
+            <p><code>const</code> stops reassignment but not mutation. For truly fixed contents, use <code>readonly</code> arrays or <code>as const</code> — and remember mutable tuples still allow <code>.push()</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDY NOTES & SOURCES ===== -->
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Quick-revision notes for this topic — four short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-arrays.html">01 · Arrays</a></h4><p>Typed arrays, <code>T[]</code> vs <code>Array&lt;T&gt;</code>, arrays of objects, <code>readonly</code>, multi-dimensional arrays.</p></div>
+          <div class="card"><h4><a href="notes/02-tuples.html">02 · Tuples</a></h4><p>Fixed length &amp; order, optional/readonly/named elements, rest elements, when to prefer objects.</p></div>
+          <div class="card"><h4><a href="notes/03-enums.html">03 · Enums</a></h4><p>Numeric, string, heterogeneous, <code>const</code>, ambient enums, objects vs enums, the controversy.</p></div>
+          <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Everything on one page — array/tuple/enum syntax tables, gotchas, rules of thumb.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <p>These notes are summaries in my own words — head to the originals for the full text and further reading.</p>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#arrays" target="_blank" rel="noopener">TypeScript Handbook — Everyday Types (Arrays)</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/objects.html#tuple-types" target="_blank" rel="noopener">TypeScript Handbook — Tuple Types</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/enums.html" target="_blank" rel="noopener">TypeScript Handbook — Enums</a></li>
+          <li><a href="https://jsmanifest.com/typescript-enums-const-objects-2026" target="_blank" rel="noopener">JS Manifest — TypeScript Enums vs const Objects (2026)</a></li>
+          <li><a href="https://blog.logrocket.com/exploring-use-cases-typescript-tuples/" target="_blank" rel="noopener">LogRocket — Exploring Use Cases for TypeScript Tuples</a></li>
+          <li><a href="https://www.xjavascript.com/blog/typescript-array/" target="_blank" rel="noopener">xJavaScript — Mastering TypeScript Arrays</a></li>
+        </ul>
+      </section>
+
+      <!-- ===== FOOTER ===== -->
+      <!-- ===== TOPIC NAVIGATION ===== -->
+      <div class="section-nav">
+        <span><a href="../02-functions-and-type-annotations/index.html">← 02 · Functions &amp; Type Annotations</a></span>
+        <span><a href="../04-type-vs-interface/index.html">04 · Types &amp; Interfaces →</a></span>
+      </div>
+
+      <footer>
+        <p>Reference: <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#arrays" target="_blank" rel="noopener">TypeScript Handbook — Arrays</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/objects.html#tuple-types" target="_blank" rel="noopener">Tuple Types</a> · <a href="https://www.typescriptlang.org/docs/handbook/enums.html" target="_blank" rel="noopener">Enums</a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+
+  <!-- Prism.js Core + Autoloader + Toolbar + Copy Button -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    // Configure Prism autoloader to find language grammars on CDN
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+
+  <!-- Custom JS -->
+  <script>
+    /* ─── Global Error Handler ─── */
+    window.addEventListener('error', function(e) {
+      console.warn('Non-critical error (interactive features may be limited):', e.message);
+    });
+
+    /* ─── Page Load Indicator ─── */
+    window.addEventListener('load', function() {
+      console.log('TypeScript Learning Guide loaded successfully');
+    });
+    (function themeManager() {
+      var toggle = document.getElementById('theme-toggle');
+      var prismLink = document.getElementById('prism-theme');
+      var root = document.documentElement;
+
+      function updatePrism(theme) {
+        prismLink.href = theme === 'dark'
+          ? 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css'
+          : 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';
+      }
+
+      // Init from storage or system preference
+      var current = root.getAttribute('data-theme');
+      toggle.textContent = current === 'dark' ? '☀️' : '🌙';
+      updatePrism(current);
+
+      toggle.addEventListener('click', function() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        updatePrism(next);
+      });
+
+      // React to system theme changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('theme')) {
+          var next = e.matches ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+          updatePrism(next);
+        }
+      });
+    })();
+
+    /* ─── TOC Builder ─── */
+    (function buildTOC() {
+      var tocList = document.getElementById('tocList');
+      var sections = document.querySelectorAll('section[id], article[id]');
+
+      sections.forEach(function(section) {
+        var heading = section.querySelector('h2, h3');
+        if (!heading) return;
+
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + section.id;
+        a.textContent = heading.textContent;
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+
+      // Active section highlighting
+      var tocLinks = tocList.querySelectorAll('a');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(function(link) { link.classList.remove('active'); });
+            var activeLink = document.querySelector('.toc a[href="#' + entry.target.id + '"]');
+            if (activeLink) activeLink.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-80px 0px -50% 0px' });
+
+      sections.forEach(function(section) { observer.observe(section); });
+    })();
+
+    /* ─── mobile TOC toggle ─── */
+    (function() {
+      var btn = document.getElementById('tocToggle');
+      var nav = document.getElementById('tocNav');
+      if (!btn || !nav) return;
+      btn.addEventListener('click', function() {
+        nav.classList.toggle('open');
+      });
+    })();
+
+    /* ─── Accordion: Show/Hide Solutions ─── */
+    function showSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = false;
+      if (showBtn) showBtn.style.display = 'none';
+      if (hint) hint.style.display = 'none';
+    }
+
+    function hideSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = true;
+      if (showBtn) showBtn.style.display = '';
+      if (hint) hint.style.display = '';
+    }
+
+    /* ─── Progress Bar ─── */
+    (function() {
+      var bar = document.getElementById('progressBar');
+      var sections = document.querySelectorAll('section');
+      window.addEventListener('scroll', function() {
+        var scrollTop = window.scrollY;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        bar.style.width = progress + '%';
+        // Show/hide scroll-to-top button
+        var scrollBtn = document.getElementById('scrollTop');
+        if (scrollBtn) {
+          if (scrollTop > 400) {
+            scrollBtn.classList.add('visible');
+          } else {
+            scrollBtn.classList.remove('visible');
+          }
+        }
+      });
+    })();
+  </script>
+  <!-- Scroll to top button -->
+  <button id="scrollTop" class="scroll-top" aria-label="Scroll to top" title="Back to top">↑</button>
+</body>
+</html>

@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05 · Objects &amp; Utility Types — Learning Guide</title>
+  <meta name="description" content="Learn TypeScript objects: literals, inference, explicit annotations, structural typing, modular design, and the Partial, Required, Pick, and Omit utility types with Vue 3 and React examples.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6a7282;
+      --code-bg: #f8f9fa;
+      --border: #e1e4e8;
+      --accent: #2b6cb0;
+      --accent-soft: #ebf4ff;
+      --success: #276749;
+      --success-soft: #f0fff4;
+      --warning: #b7791f;
+      --warning-soft: #fffaf0;
+      --error: #c53030;
+      --error-soft: #fff5f5;
+      --card-bg: #fafafa;
+      --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --code-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: #1a3a5c;
+      --success: #3fb950;
+      --success-soft: #0d2818;
+      --warning: #d29922;
+      --warning-soft: #2d2006;
+      --error: #f85149;
+      --error-soft: #2d1010;
+      --card-bg: #161b22;
+      --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+
+    /* Layout */
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+
+    /* Header */
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+
+    /* Progress bar */
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+
+    /* TOC */
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    .toc .toc-l2 { padding-left: 1rem; font-size: 0.82rem; }
+
+    /* Sections */
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+
+    /* Articles */
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+
+    /* Cards grid */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+    /* Mental model callout */
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+
+    /* Diagram */
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+
+    /* Code blocks */
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code[class*="language-"], :not(pre) > code {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.15em 0.4em; font-size: 0.9em;
+    }
+
+    /* Code annotations (CSS-only tooltips) */
+    .annotated { position: relative; cursor: help; }
+    .annotated::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 0.4rem 0.75rem; border-radius: 4px;
+      font-size: 0.78rem; white-space: nowrap; pointer-events: none; opacity: 0;
+      transition: opacity 0.2s; z-index: 10; font-style: normal;
+    }
+    .annotated:hover::after { opacity: 1; }
+
+    /* Framework examples */
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+
+    /* Comparison (wrong vs right) */
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+
+    /* Exercise accordions */
+    .exercise {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 1rem; overflow: hidden;
+    }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem;
+      list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty {
+      font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px;
+      font-weight: 500; text-transform: uppercase;
+    }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+
+    /* Noscript warning */
+.noscript-warning {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.noscript-warning a { color: var(--accent); font-weight: 600; }
+
+    /* Playground button */
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+
+    /* Next / Prev navigation */
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+
+    /* Print styles */
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .interactive,
+      .btn-show, .btn-hide, .exercise summary::before,
+      footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      .toc { display: block !important; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 50%; width: 44px; height: 44px;
+      font-size: 1.2rem; cursor: pointer; display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 100;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .scroll-top:hover { transform: scale(1.1); opacity: 0.9; }
+    .scroll-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+  </style>
+
+  <!-- Theme init (prevents flash) -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>05 · Objects &amp; Utility Types</h1>
+      <p class="subtitle">A Beginner-Friendly Guide to Object Shapes, Structural Typing, and <code>Partial</code>, <code>Required</code>, <code>Pick</code>, <code>Omit</code></p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <!-- ===== TOC ===== -->
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+
+      <!-- ===== SECTION 1: Key Concepts ===== -->
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+
+        <!-- Concept 1: Object Literals & Inference -->
+        <article id="concept-inference">
+          <h3>Object Literals &amp; Type Inference</h3>
+          <p>When you write a plain object literal in TypeScript, it automatically <strong>infers</strong> the type of each property behind the scenes. You don't have to annotate anything — TypeScript reads the values and builds the shape for you.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"TypeScript looks at your object literal like a detective reading clues. Seeing <code>'Masala Chai'</code> it concludes 'string', seeing <code>20</code> it concludes 'number'. It quietly writes the type contract for you — you just wrote the data."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="objarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="30" y="30" width="180" height="100" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="120" y="55" text-anchor="middle" font-size="11" fill="var(--muted)">const chai = {</text>
+              <text x="120" y="72" text-anchor="middle" font-size="10" fill="var(--text)">name: "Masala Chai",</text>
+              <text x="120" y="88" text-anchor="middle" font-size="10" fill="var(--text)">price: 20,</text>
+              <text x="120" y="104" text-anchor="middle" font-size="10" fill="var(--text)">isHot: true</text>
+              <text x="120" y="120" text-anchor="middle" font-size="11" fill="var(--muted)">}</text>
+
+              <line x1="210" y1="80" x2="275" y2="80" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#objarrow)"/>
+              <text x="243" y="70" text-anchor="middle" font-size="9" fill="var(--accent)" font-weight="600">infers</text>
+
+              <rect x="280" y="30" width="190" height="100" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="375" y="52" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">chai:</text>
+              <text x="375" y="70" text-anchor="middle" font-size="9" fill="var(--text)">{ name: string;</text>
+              <text x="375" y="86" text-anchor="middle" font-size="9" fill="var(--text)">price: number;</text>
+              <text x="375" y="102" text-anchor="middle" font-size="9" fill="var(--text)">isHot: boolean }</text>
+              <text x="375" y="120" text-anchor="middle" font-size="8" fill="var(--muted)">properties separated by ;</text>
+
+              <text x="250" y="160" text-anchor="middle" font-size="10" fill="var(--muted)">TypeScript infers the shape from the values you assign</text>
+            </svg>
+            <figcaption>Inference builds the type signature automatically — note properties use <code>;</code></figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Inference in Action</h4>
+            <pre><code class="language-typescript">// TypeScript infers the full shape — no annotation needed
+const chai = {
+  name: "Masala Chai",
+  price: 20,
+  isHot: true,
+};
+// chai: { name: string; price: number; isHot: boolean }
+
+// In a type representation, properties are separated by SEMICOLONS (;)
+type ChaiShape = {
+  name: string;
+  price: number;
+  isHot: boolean;
+};
+
+// The inferred object satisfies the explicit type
+const myChai: ChaiShape = chai; // ✅ shapes match</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Inferred Reactive State</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { reactive } from 'vue'
+
+// TypeScript infers the object shape from the initial value
+const chai = reactive({
+  name: "Masala Chai",
+  price: 20,
+  isHot: true,
+})
+
+// chai.price is number — autocomplete and type checks work
+chai.price = 25      // ✅
+// chai.price = "25"  // ❌ Error: string not assignable to number
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Inferred State Object</div>
+            <pre><code class="language-tsx">import { useState } from 'react'
+
+// TypeScript infers the state type from the initial object
+const [chai, setChai] = useState({
+  name: "Masala Chai",
+  price: 20,
+  isHot: true,
+})
+
+setChai({ ...chai, price: 25 })   // ✅
+// setChai({ ...chai, price: "25" }) // ❌ Error: price must be number</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2: Explicit Annotations -->
+        <article id="concept-annotations">
+          <h3>Explicit Object Annotations</h3>
+          <p>You can declare an object's structure <strong>before</strong> assigning a value. This gives your editor auto-suggestions and red squiggly errors when properties are missing or a value has the wrong type. For reusable shapes, wrap the annotation in a <code>type</code> alias.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"An explicit annotation is a fill-in-the-blank form. You hand TypeScript the empty outline — <code>name: string, price: number</code> — and it refuses anything that doesn't fill every blank correctly. Arrays work the same way: <code>string[]</code> means only strings inside."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="annotarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="20" y="20" width="200" height="70" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="120" y="42" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">let tea: { name: string;</text>
+              <text x="120" y="58" text-anchor="middle" font-size="10" fill="var(--text)">price: number;</text>
+              <text x="120" y="74" text-anchor="middle" font-size="10" fill="var(--text)">isHot: boolean }</text>
+
+              <line x1="220" y1="55" x2="275" y2="55" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#annotarrow)"/>
+              <text x="248" y="45" text-anchor="middle" font-size="9" fill="var(--accent)">checks</text>
+
+              <rect x="280" y="20" width="200" height="70" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="380" y="42" text-anchor="middle" font-size="10" fill="var(--text)">tea = { name: "Ginger",</text>
+              <text x="380" y="58" text-anchor="middle" font-size="10" fill="var(--text)">price: 25,</text>
+              <text x="380" y="74" text-anchor="middle" font-size="10" fill="var(--text)">isHot: true }</text>
+
+              <rect x="60" y="115" width="160" height="35" rx="6" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5"/>
+              <text x="140" y="137" text-anchor="middle" font-size="9" fill="var(--error)">❌ isHot: 5 → wrong type</text>
+
+              <rect x="290" y="115" width="160" height="35" rx="6" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5"/>
+              <text x="370" y="137" text-anchor="middle" font-size="9" fill="var(--error)">❌ missing price → error</text>
+
+              <text x="250" y="166" text-anchor="middle" font-size="10" fill="var(--muted)">Wrong types or missing properties trigger editor errors immediately</text>
+            </svg>
+            <figcaption>Explicit annotation enforces the contract at assignment time</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Explicit Annotation &amp; Array Enforcement</h4>
+            <pre><code class="language-typescript">// Declare the shape first, assign later
+let tea: {
+  name: string;
+  price: number;
+  isHot: boolean;
+};
+
+tea = {
+  name: "Ginger Tea",
+  price: 25,
+  isHot: true,
+};
+
+// ❌ Errors the editor catches:
+// tea = { name: "Ginger Tea", price: 25 };        // missing isHot
+// tea.isHot = 5;                                   // number, not boolean
+
+// Reusable shape via a type alias — arrays enforce their element type
+type Tea = {
+  name: string;
+  price: number;
+  ingredients: string[];
+};
+
+const adrakChai: Tea = {
+  name: "Adrak Chai",
+  price: 25,
+  ingredients: ["Ginger", "Tea Leaves"], // ✅ all strings
+};
+
+// adrakChai.ingredients = [1, 2]; // ❌ number is not a string</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Explicit Props Shape</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Explicitly typed props — Vue validates the contract
+type Tea = {
+  name: string;
+  price: number;
+  ingredients: string[];
+};
+
+const props = defineProps&lt;{ tea: Tea }&gt;();
+
+// &lt;TeaCard :tea="{ name: 'Adrak', price: 25 }" /&gt;
+// ❌ Missing 'ingredients' — TypeScript errors
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Explicit Props Interface</div>
+            <pre><code class="language-tsx">type Tea = {
+  name: string;
+  price: number;
+  ingredients: string[];
+};
+
+function TeaCard({ tea }: { tea: Tea }) {
+  return (
+    &lt;div&gt;
+      &lt;h3&gt;{tea.name}&lt;/h3&gt;
+      &lt;p&gt;{tea.ingredients.join(", ")}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+// &lt;TeaCard tea={{ name: "Adrak", price: 25 }} /&gt; // ❌ Missing ingredients</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3: Structural Typing -->
+        <article id="concept-structural">
+          <h3>Structural Typing &amp; Duck Typing</h3>
+          <p>TypeScript uses <strong>structural typing</strong> — often called <strong>duck typing</strong>: <em>"if it looks like a duck and walks like a duck, it might be a duck."</em> Unlike nominal languages, TypeScript decides if one object fits another purely by <strong>shape</strong>, not by name. An object with <em>extra</em> properties is fine, as long as it has every <em>required</em> property.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"TypeScript never asks 'what is this object called?' — only 'does it have what I need?' A cup with a size plus bonus material still satisfies a type that only requires size. But when you type a fresh object literal directly, it must match exactly — no surprise extras."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="duckarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--success)"/>
+                </marker>
+              </defs>
+
+              <rect x="30" y="20" width="150" height="65" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="105" y="42" text-anchor="middle" font-size="10" fill="var(--text)">bigCup = {</text>
+              <text x="105" y="58" text-anchor="middle" font-size="9" fill="var(--muted)">size: "500ml",</text>
+              <text x="105" y="72" text-anchor="middle" font-size="9" fill="var(--muted)">material: "steel" }</text>
+
+              <line x1="180" y1="52" x2="245" y2="52" stroke="var(--success)" stroke-width="1.5" marker-end="url(#duckarrow)"/>
+              <text x="213" y="42" text-anchor="middle" font-size="9" fill="var(--success)">fits</text>
+
+              <rect x="250" y="20" width="150" height="65" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="325" y="45" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">Cup = {</text>
+              <text x="325" y="62" text-anchor="middle" font-size="10" fill="var(--text)">size: string }</text>
+              <text x="325" y="78" text-anchor="middle" font-size="8" fill="var(--muted)">only needs size</text>
+
+              <rect x="150" y="120" width="200" height="40" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="250" y="144" text-anchor="middle" font-size="9" fill="var(--text)">Extra 'material' is OK for an existing variable</text>
+
+              <text x="250" y="176" text-anchor="middle" font-size="10" fill="var(--muted)">Only the required minimum must be present — extras are tolerated</text>
+            </svg>
+            <figcaption>Duck typing: an object with extra properties still satisfies a simpler shape</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Extra Properties Are Allowed — Missing Ones Aren't</h4>
+            <pre><code class="language-typescript">type Cup = { size: string };
+
+const smallCup: Cup = { size: "200ml" }; // ✅ exact match
+
+// An existing variable with EXTRA properties is fine
+const bigCup = { size: "500ml", material: "steel" };
+const myCup: Cup = bigCup; // ✅ has the required 'size'
+
+type Brew = { brewTime: number };
+const coffee = { brewTime: 5, beans: "Arabica" };
+const chaiBrew: Brew = coffee; // ✅ satisfies brewTime: number
+
+// ❌ But a DIRECT object literal can't add unknown extras...
+// const badCup: Cup = { size: "300ml", color: "red" };
+// Error: Object literal may only specify known properties
+
+// ❌ ...and a missing required property always errors
+type User = { username: string; password: string };
+// const u: User = { username: "chaiCode" }; // Missing 'password'</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Structural Props Matching</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+type Cup = { size: string };
+
+// The parent state object has extra fields, but satisfies Cup structurally
+const state = reactive({ size: "500ml", material: "steel", id: 1 });
+
+function brew(cup: Cup) {
+  return `Brewing in a ${cup.size} cup`;
+}
+
+// ✅ 'state' has size + extras → structurally compatible
+brew(state);
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Structural Props Matching</div>
+            <pre><code class="language-tsx">type Brew = { brewTime: number };
+
+// This object has extra 'beans', but satisfies Brew structurally
+const coffee = { brewTime: 5, beans: "Arabica" };
+
+function BrewTimer({ brew }: { brew: Brew }) {
+  return &lt;span&gt;{brew.brewTime} mins&lt;/span&gt;;
+}
+
+// ✅ Extra 'beans' is tolerated — only brewTime is required
+&lt;BrewTimer brew={coffee} /&gt;</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 4: Utility Types -->
+        <article id="concept-utility">
+          <h3>Utility Types: <code>Partial</code>, <code>Required</code>, <code>Pick</code>, <code>Omit</code></h3>
+          <p>TypeScript ships with built-in <strong>utility types</strong> that transform an existing object type. <code>Partial&lt;T&gt;</code> makes every property optional, <code>Required&lt;T&gt;</code> makes every property mandatory, <code>Pick&lt;T, K&gt;</code> selects a subset of keys, and <code>Omit&lt;T, K&gt;</code> removes keys — perfect for building API parameters and public views from one base type.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"Utility types are lenses over one base shape. <code>Partial</code> is the 'maybe' lens — everything becomes optional. <code>Required</code> is the 'must have all' lens. <code>Pick</code> is a highlighter — circle only the keys you want. <code>Omit</code> is redaction — black out the keys you don't."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="utilarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="175" y="10" width="150" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="34" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">type Chai (base)</text>
+
+              <line x1="200" y1="50" x2="90" y2="85" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#utilarrow)"/>
+              <line x1="235" y1="50" x2="215" y2="85" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#utilarrow)"/>
+              <line x1="265" y1="50" x2="285" y2="85" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#utilarrow)"/>
+              <line x1="300" y1="50" x2="410" y2="85" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#utilarrow)"/>
+
+              <rect x="10" y="90" width="115" height="45" rx="6" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.2"/>
+              <text x="67" y="108" text-anchor="middle" font-size="9" fill="var(--warning)" font-weight="600">Partial&lt;Chai&gt;</text>
+              <text x="67" y="124" text-anchor="middle" font-size="8" fill="var(--text)">all optional</text>
+
+              <rect x="140" y="90" width="115" height="45" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.2"/>
+              <text x="197" y="108" text-anchor="middle" font-size="9" fill="var(--success)" font-weight="600">Required&lt;Chai&gt;</text>
+              <text x="197" y="124" text-anchor="middle" font-size="8" fill="var(--text)">all required</text>
+
+              <rect x="270" y="90" width="100" height="45" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
+              <text x="320" y="108" text-anchor="middle" font-size="9" fill="var(--accent)" font-weight="600">Pick&lt;Chai,K&gt;</text>
+              <text x="320" y="124" text-anchor="middle" font-size="8" fill="var(--text)">select keys</text>
+
+              <rect x="385" y="90" width="105" height="45" rx="6" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.2"/>
+              <text x="437" y="108" text-anchor="middle" font-size="9" fill="var(--error)" font-weight="600">Omit&lt;Chai,K&gt;</text>
+              <text x="437" y="124" text-anchor="middle" font-size="8" fill="var(--text)">remove keys</text>
+
+              <text x="250" y="175" text-anchor="middle" font-size="10" fill="var(--muted)">Four lenses over one base type — transform without redeclaring the shape</text>
+              <text x="250" y="192" text-anchor="middle" font-size="10" fill="var(--muted)"></text>
+            </svg>
+            <figcaption>Utility types derive new types from a single base shape</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>The Four Object Utility Types</h4>
+            <pre><code class="language-typescript">type Chai = {
+  name: string;
+  price: number;
+  isHot: boolean;
+};
+
+// A) Partial&lt;T&gt; — every property optional
+function updateTea(updates: Partial&lt;Chai&gt;) {
+  console.log("Updating:", updates);
+}
+updateTea({ price: 25 });   // ✅ partial update
+updateTea({});              // ⚠️ valid too — empty object allowed
+
+// B) Required&lt;T&gt; — every property mandatory
+type ChaiOrder = { name?: string; quantity?: number };
+function placeOrder(order: Required&lt;ChaiOrder&gt;) { /* ... */ }
+placeOrder({ name: "Masala Chai", quantity: 2 }); // ✅ both required
+// placeOrder({ name: "Masala Chai" }); // ❌ Missing 'quantity'
+
+// C) Pick&lt;T, K&gt; — select specific keys
+type BasicChaiInfo = Pick&lt;Chai, "name" | "price"&gt;;
+const info: BasicChaiInfo = { name: "Lemon Tea", price: 30 }; // ✅
+
+// D) Omit&lt;T, K&gt; — remove specific keys
+type ChaiNew = Chai &amp; { secretIngredient: string };
+type PublicChai = Omit&lt;ChaiNew, "secretIngredient"&gt;;
+const publicTea: PublicChai = { name: "Special", price: 20, isHot: true }; // ✅</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — <code>Partial</code> for Edit Forms</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+type Chai = { name: string; price: number; isHot: boolean };
+
+// Partial lets a form submit only the changed fields
+function updateChai(updates: Partial&lt;Chai&gt;) {
+  Object.assign(chai, updates)
+}
+
+const chai = reactive&lt;Chai&gt;({ name: "Masala", price: 20, isHot: true })
+
+updateChai({ price: 25 })        // ✅ only price changes
+// updateChai({ price: "25" })   // ❌ wrong type
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — <code>Pick</code> &amp; <code>Omit</code> for Props</div>
+            <pre><code class="language-tsx">type Chai = {
+  name: string;
+  price: number;
+  isHot: boolean;
+  secretIngredient: string;
+};
+
+// Only show a subset in a compact badge
+type ChaiBadgeProps = Pick&lt;Chai, "name" | "price"&gt;;
+function ChaiBadge({ name, price }: ChaiBadgeProps) {
+  return &lt;span&gt;{name}: ₹{price}&lt;/span&gt;;
+}
+
+// Hide the secret when creating a public view
+type PublicChai = Omit&lt;Chai, "secretIngredient"&gt;;
+// PublicChai has name, price, isHot — but NOT secretIngredient</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 5: keyof, typeof & indexed access -->
+        <article id="concept-keyof-typeof">
+          <h3>Looking Up Keys: <code>keyof</code>, <code>typeof</code> &amp; Indexed Access <code>T[K]</code></h3>
+          <p>You already split objects into blocks. The next question is: <em>"what are the keys of this type, and what type sits under each key?"</em> Three operators answer it. <code>keyof T</code> gives you the <strong>union of keys</strong>, <code>typeof value</code> turns a <em>value</em> into its type, and <code>T[K]</code> (indexed access) reads the type <strong>at one key</strong>.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"Think of an object type as a menu. <code>keyof</code> prints the list of dish names. <code>T[K]</code> is ordering one dish and getting exactly that dish's ingredients. <code>typeof</code> is photocopying the menu from the actual restaurant you're standing in — you don't rewrite it, you copy it from the real <em>value</em>."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="keyarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="20" y="25" width="160" height="90" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="100" y="47" text-anchor="middle" font-size="10" fill="var(--muted)">type Chai = {</text>
+              <text x="100" y="63" text-anchor="middle" font-size="10" fill="var(--text)">name: string;</text>
+              <text x="100" y="79" text-anchor="middle" font-size="10" fill="var(--text)">price: number;</text>
+              <text x="100" y="95" text-anchor="middle" font-size="10" fill="var(--text)">isHot: boolean }</text>
+
+              <line x1="180" y1="55" x2="245" y2="45" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#keyarrow)"/>
+              <line x1="180" y1="85" x2="245" y2="105" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#keyarrow)"/>
+
+              <rect x="250" y="20" width="230" height="45" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
+              <text x="365" y="38" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">keyof Chai</text>
+              <text x="365" y="54" text-anchor="middle" font-size="9" fill="var(--text)">"name" | "price" | "isHot"</text>
+
+              <rect x="250" y="85" width="230" height="45" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.2"/>
+              <text x="365" y="103" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">Chai["price"]</text>
+              <text x="365" y="119" text-anchor="middle" font-size="9" fill="var(--text)">number</text>
+
+              <text x="250" y="158" text-anchor="middle" font-size="10" fill="var(--muted)">keyof gives the key union; T[K] gives the value type at a key</text>
+            </svg>
+            <figcaption>One type, two views: the keys (<code>keyof</code>) and the value under a key (<code>T[K]</code>)</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>The Three Operators Together</h4>
+            <pre><code class="language-typescript">type Chai = {
+  name: string;
+  price: number;
+  isHot: boolean;
+};
+
+// keyof T → union of keys
+type ChaiKey = keyof Chai;          // "name" | "price" | "isHot"
+
+// T[K] → the type at that key (indexed access)
+type PriceType = Chai["price"];     // number
+type NameOrPrice = Chai["name" | "price"]; // string | number
+
+// T[keyof T] → union of ALL values
+type ChaiValues = Chai[keyof Chai]; // string | number | boolean
+
+const chai = { name: "Masala", price: 20, isHot: true };
+// typeof in TYPE position copies the type of a value
+type ChaiFromValue = typeof chai;   // { name: string; price: number; isHot: boolean }
+
+// The killer combo: a type-safe getter
+function get&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] {
+  return obj[key];
+}
+get(chai, "price");  // ✅ number
+// get(chai, "size"); // ❌ "size" is not a key of Chai</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Typed Column Accessor</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+type Chai = { name: string; price: number; isHot: boolean };
+
+// K is constrained to the keys of Chai, so the return type
+// follows the column you pass in
+function column&lt;K extends keyof Chai&gt;(rows: Chai[], key: K): Chai[K][] {
+  return rows.map((row) =&gt; row[key]);
+}
+
+const rows: Chai[] = [
+  { name: "Masala", price: 20, isHot: true },
+  { name: "Ginger", price: 25, isHot: true },
+];
+
+const prices = column(rows, "price"); // number[]
+const names = column(rows, "name");   // string[]
+// column(rows, "temp");              // ❌ not a key
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Generic Table Cell</div>
+            <pre><code class="language-tsx">type Chai = { name: string; price: number; isHot: boolean };
+
+// One cell component, fully typed per column
+function Cell&lt;T, K extends keyof T&gt;({ row, field }: { row: T; field: K }) {
+  return &lt;td&gt;{String(row[field])}&lt;/td&gt;;
+}
+
+// &lt;Cell row={chai} field="price" /&gt;   // ✅ renders number
+// &lt;Cell row={chai} field="size" /&gt;    // ❌ not a key of Chai</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 6: beyond the big four utilities -->
+        <article id="concept-more-utilities">
+          <h3>Beyond the Big Four: <code>Readonly</code>, <code>NonNullable</code>, <code>Exclude</code>, <code>Extract</code>, <code>ReturnType</code>, <code>Parameters</code>, <code>Awaited</code></h3>
+          <p>The four lenses you just learned transform <em>object shapes</em>. The standard library has more, and they fall into two families: <strong>shape modifiers</strong> (<code>Readonly</code>, <code>NonNullable</code>), <strong>union filters</strong> (<code>Exclude</code>, <code>Extract</code>), and <strong>function/promise introspection</strong> (<code>ReturnType</code>, <code>Parameters</code>, <code>Awaited</code>). They're interview favourites because they show you can derive types instead of retyping them.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"<code>Exclude</code> is a sieve that drops what you name; <code>Extract</code> is a sieve that keeps only what you name. <code>ReturnType</code> is asking a function 'what will you hand back?' without running it. <code>Awaited</code> peels the <code>Promise</code> wrapper like an onion until the real value shows."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="util2arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="15" y="15" width="210" height="50" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.2"/>
+              <text x="120" y="36" text-anchor="middle" font-size="10" fill="var(--warning)" font-weight="600">Exclude&lt;Status, "loading"&gt;</text>
+              <text x="120" y="53" text-anchor="middle" font-size="9" fill="var(--text)">"success" | "error" | "idle"</text>
+
+              <rect x="15" y="80" width="210" height="50" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.2"/>
+              <text x="120" y="101" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">Extract&lt;Status, "error" | "idle"&gt;</text>
+              <text x="120" y="118" text-anchor="middle" font-size="9" fill="var(--text)">"error" | "idle"</text>
+
+              <rect x="275" y="15" width="210" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
+              <text x="380" y="36" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">ReturnType&lt;typeof brewChai&gt;</text>
+              <text x="380" y="53" text-anchor="middle" font-size="9" fill="var(--text)">Chai</text>
+
+              <rect x="275" y="80" width="210" height="50" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.2"/>
+              <text x="380" y="101" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">Awaited&lt;Promise&lt;Chai&gt;&gt;</text>
+              <text x="380" y="118" text-anchor="middle" font-size="9" fill="var(--text)">Chai</text>
+
+              <text x="250" y="160" text-anchor="middle" font-size="10" fill="var(--muted)">Union filters on the left · introspection (function / promise) on the right</text>
+            </svg>
+            <figcaption>The extended toolkit: filter unions, or read a function's or promise's result type</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>The Extended Toolkit in Action</h4>
+            <pre><code class="language-typescript">type Status = "loading" | "success" | "error" | "idle";
+
+// A) Exclude&lt;T, U&gt; — remove members of U from T
+type DoneStatus = Exclude&lt;Status, "loading" | "idle"&gt;; // "success" | "error"
+
+// B) Extract&lt;T, U&gt; — keep only members present in U
+type ProblemStatus = Extract&lt;Status, "error" | "idle"&gt;; // "error" | "idle"
+
+// C) NonNullable&lt;T&gt; — strip null and undefined
+type MaybeChai = Chai | null | undefined;
+type AlwaysChai = NonNullable&lt;MaybeChai&gt;; // Chai
+
+// D) Readonly&lt;T&gt; — no reassignment after creation
+const defaultChai: Readonly&lt;Chai&gt; = { name: "Plain", price: 10, isHot: true };
+// defaultChai.price = 15; // ❌ cannot assign to read-only property
+
+// E) ReturnType&lt;F&gt; and Parameters&lt;F&gt; — introspect a function
+function brewChai(name: string, strong: boolean): Chai {
+  return { name, price: strong ? 25 : 20, isHot: true };
+}
+type BrewResult = ReturnType&lt;typeof brewChai&gt;;   // Chai
+type BrewArgs = Parameters&lt;typeof brewChai&gt;;     // [string, boolean]
+
+// F) Awaited&lt;T&gt; — unwrap promises (recursively)
+type Fetched = Awaited&lt;Promise&lt;Chai&gt;&gt;;            // Chai
+type Nested = Awaited&lt;Promise&lt;Promise&lt;number&gt;&gt;&gt;;  // number</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Derive Store Types</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// one source of truth: the async loader
+async function loadChai(): Promise&lt;{ name: string; price: number }&gt; {
+  return { name: "Masala", price: 20 }
+}
+
+// derive the state type instead of retyping it
+type ChaiState = Awaited&lt;ReturnType&lt;typeof loadChai&gt;&gt;;
+// { name: string; price: number }
+
+const chai = ref&lt;ChaiState | null&gt;(null)
+chai.value = await loadChai()
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Filter Event Unions</div>
+            <pre><code class="language-tsx">type UiEvent = "click" | "focus" | "blur" | "submit";
+
+// Only pointer-ish events need a handler here
+type PointerEvent = Exclude&lt;UiEvent, "submit"&gt;; // "click" | "focus" | "blur"
+
+// Derive a handler prop type from the union
+type Handlers = { [E in PointerEvent]?: () =&gt; void };
+
+function Toolbar({ handlers }: { handlers: Handlers }) {
+  return &lt;button onClick={handlers.click}&gt;Chai&lt;/button&gt;;
+}
+// handlers={{ submit: () =&gt; {} }} // ❌ 'submit' was excluded</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <!-- ===== SECTION 2: Practical Workflow ===== -->
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">Follow these steps when modeling real data. They turn scattered object shapes into clean, reusable, production-grade types.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Split Complex Types into Modular Blocks</h3>
+          <p>Instead of one giant monolithic object type, break your data into small, reusable pieces and compose them. This is one of the most valuable daily patterns in production codebases.</p>
+          <pre><code class="language-typescript">// ❌ Monolithic — hard to reuse or read
+type Order = {
+  id: string;
+  itemName: string;
+  itemQuantity: number;
+  street: string;
+  pin: number;
+};
+
+// ✅ Modular — small blocks composed into one
+type Item = { name: string; quantity: number };
+type Address = { street: string; pin: number };
+
+type Order = {
+  id: string;
+  items: Item[];
+  address: Address;
+};</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Composable Types</div>
+            <pre><code class="language-vue">// useOrder.ts — modular, reusable type blocks
+export type Item = { name: string; quantity: number };
+export type Address = { street: string; pin: number };
+export type Order = {
+  id: string;
+  items: Item[];
+  address: Address;
+};
+
+export function useOrder() {
+  function total(o: Order) {
+    return o.items.reduce((sum, i) =&gt; sum + i.quantity, 0);
+  }
+  return { total };
+}</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Composed Model Types</div>
+            <pre><code class="language-tsx">type Item = { name: string; quantity: number };
+type Address = { street: string; pin: number };
+
+interface Order {
+  id: string;
+  items: Item[];
+  address: Address;
+}
+
+function OrderSummary({ order }: { order: Order }) {
+  return &lt;p&gt;{order.items.length} items → {order.address.street}&lt;/p&gt;;
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Use <code>Partial</code> for Updates, <code>Required</code> for Submission</h3>
+          <p>Model different operations as different views of the same base type. An edit form only needs changed fields (<code>Partial</code>), while a final submission needs everything (<code>Required</code>).</p>
+          <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean };
+
+// ✅ Update endpoint — accept only what changed
+function updateChai(id: string, updates: Partial&lt;Chai&gt;) { /* ... */ }
+updateChai("1", { price: 25 }); // ✅
+
+// ✅ Create endpoint — require everything
+function createChai(data: Required&lt;Chai&gt;) { /* ... */ }
+createChai({ name: "Masala", price: 20, isHot: true }); // ✅</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Partial Composable</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+type Chai = { name: string; price: number; isHot: boolean };
+
+function useChaiUpdater(initial: Chai) {
+  const chai = reactive({ ...initial })
+  // Partial accepts any subset of fields
+  function update(updates: Partial&lt;Chai&gt;) {
+    Object.assign(chai, updates)
+  }
+  return { chai, update }
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Partial Update Hook</div>
+            <pre><code class="language-tsx">type Chai = { name: string; price: number; isHot: boolean };
+
+function useChaiUpdater(initial: Chai) {
+  const [chai, setChai] = useState&lt;Chai&gt;(initial)
+
+  // Partial lets callers update any subset of fields
+  const update = (updates: Partial&lt;Chai&gt;) =&gt;
+    setChai((prev) =&gt; ({ ...prev, ...updates }))
+
+  return { chai, update }
+}
+// update({ price: 25 }) // ✅ only price changes</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Shape API Views with <code>Pick</code> &amp; <code>Omit</code></h3>
+          <p>When exposing data — a compact summary or a public view — derive it from the full type instead of rewriting it. <code>Pick</code> keeps only what you show; <code>Omit</code> strips what you hide (like secrets).</p>
+          <pre><code class="language-typescript">type Chai = {
+  name: string;
+  price: number;
+  isHot: boolean;
+  secretIngredient: string;
+};
+
+// ✅ Compact summary — only the fields the UI shows
+type ChaiSummary = Pick&lt;Chai, "name" | "price"&gt;;
+
+// ✅ Public view — hide the secret before sending to the client
+type PublicChai = Omit&lt;Chai, "secretIngredient"&gt;;
+
+function toPublic(c: Chai): PublicChai {
+  const { secretIngredient, ...pub } = c; // strip the secret
+  return pub;
+}</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Omit Secrets Before Returning</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+type Chai = { name: string; price: number; secretIngredient: string };
+type PublicChai = Omit&lt;Chai, "secretIngredient"&gt;;
+
+function toPublic(c: Chai): PublicChai {
+  const { secretIngredient, ...pub } = c
+  return pub // secret never reaches the template
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Pick for Compact Props</div>
+            <pre><code class="language-tsx">type Chai = {
+  name: string;
+  price: number;
+  isHot: boolean;
+  secretIngredient: string;
+};
+
+// The badge only needs two fields — pick them
+type ChaiBadgeProps = Pick&lt;Chai, "name" | "price"&gt;;
+
+function ChaiBadge({ name, price }: ChaiBadgeProps) {
+  return &lt;span&gt;{name} · ₹{price}&lt;/span&gt;;
+}</code></pre>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <!-- ===== SECTION 3: Common Gotchas ===== -->
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">These are the traps that surprise people working with objects in TypeScript. Learn them now and save hours of debugging later.</p>
+
+        <!-- Gotcha 1 -->
+        <article class="gotcha">
+          <h3>⚠️ <code>Partial</code> Allows an Empty Object</h3>
+          <p>Because <code>Partial&lt;T&gt;</code> makes <em>every</em> property optional, passing an empty object <code>{}</code> is perfectly valid. This is handy for flexible updates — but dangerous if you assume at least one field was provided.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Assuming Fields Are Present</h4>
+              <pre><code class="language-typescript">type Chai = { name: string; price: number };
+
+function updateTea(updates: Partial&lt;Chai&gt;) {
+  // ❌ price may be undefined — TS warns
+  // console.log(updates.price.toFixed());
+}
+
+updateTea({}); // ⚠️ compiles — no fields at all</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Guard Before Using</h4>
+              <pre><code class="language-typescript">function updateTea(updates: Partial&lt;Chai&gt;) {
+  if (updates.price !== undefined) {
+    console.log(updates.price.toFixed()); // ✅ safe
+  }
+  // Or require at least one key if needed
+}
+updateTea({ price: 25 }); // ✅</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">Fix the unsafe <code>Partial</code> access</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This function treats <code>Partial</code> fields as if they're always present. Fix the unsafe access:</p>
+              <pre><code class="language-typescript">type Chai = { name: string; price: number };
+
+function logUpdate(updates: Partial&lt;Chai&gt;) {
+  // ❌ price can be undefined — this may crash
+  console.log(updates.price.toFixed());
+}
+
+logUpdate({}); // runtime crash</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> With <code>Partial</code>, every field is optional (<code>T | undefined</code>). Use a nullish default (<code>??</code>) or a check before calling <code>.toFixed()</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">type Chai = { name: string; price: number };
+
+function logUpdate(updates: Partial&lt;Chai&gt;) {
+  // ✅ Provide a default so price is always a number here
+  const price = updates.price ?? 0;
+  console.log(price.toFixed());
+}
+
+logUpdate({});          // "0.00" — safe
+logUpdate({ price: 25 }); // "25.00" — safe</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 2 -->
+        <article class="gotcha">
+          <h3>⚠️ Extra Properties Rejected on Direct Literals</h3>
+          <p>Structural typing tolerates extra properties when you assign an <em>existing variable</em> — but a <strong>fresh object literal</strong> written directly on the spot is checked strictly. TypeScript rejects unknown extras there to catch typos and mistakes.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Direct Literal with Extras</h4>
+              <pre><code class="language-typescript">type Cup = { size: string };
+
+// ❌ Object literal may only specify known properties
+const cup: Cup = {
+  size: "300ml",
+  color: "red", // excess property error
+};</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Existing Variable Is Fine</h4>
+              <pre><code class="language-typescript">type Cup = { size: string };
+
+const bigCup = { size: "500ml", material: "steel" };
+const myCup: Cup = bigCup; // ✅ extras allowed here
+
+// Or declare the literal first, then assign
+const raw = { size: "300ml", color: "red" };
+const cup2: Cup = raw; // ✅ no excess check on a variable</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Fix the excess property error</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This direct object literal errors with "excess property." Fix it two different ways:</p>
+              <pre><code class="language-typescript">type Brew = { brewTime: number };
+
+// ❌ Excess property 'beans' on a direct literal
+const brew: Brew = {
+  brewTime: 5,
+  beans: "Arabica",
+};</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Either remove <code>beans</code> from the literal, or declare it as a variable first and then assign (variable assignment skips the excess check).</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">type Brew = { brewTime: number };
+
+// Fix 1: remove the extra property
+const brew: Brew = { brewTime: 5 };
+
+// Fix 2: declare first, then assign (extras allowed on a variable)
+const coffee = { brewTime: 5, beans: "Arabica" };
+const brew2: Brew = coffee; // ✅ structurally compatible</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 3 -->
+        <article class="gotcha">
+          <h3>⚠️ <code>Required</code> Ignores Your <code>?</code> Marks</h3>
+          <p><code>Required&lt;T&gt;</code> forces <em>every</em> property to be mandatory — even ones you deliberately marked optional with <code>?</code>. Make sure you actually intend all fields to be required before applying it.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Forgetting <code>Required</code> Overrides <code>?</code></h4>
+              <pre><code class="language-typescript">type ChaiOrder = { name?: string; quantity?: number };
+
+function placeOrder(o: Required&lt;ChaiOrder&gt;) { /* ... */ }
+
+// ❌ Even though both were optional, both are now REQUIRED
+// placeOrder({ name: "Masala" }); // Missing 'quantity'</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Understand What's Required</h4>
+              <pre><code class="language-typescript">type ChaiOrder = { name?: string; quantity?: number };
+
+// Required makes both mandatory — provide both:
+placeOrder({ name: "Masala Chai", quantity: 2 }); // ✅
+
+// If you wanted them optional, don't use Required —
+// just pass ChaiOrder directly.</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Predict <code>Required</code> behavior</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Given this type, what does <code>Required&lt;ChaiOrder&gt;</code> look like, and which call compiles?</p>
+              <pre><code class="language-typescript">type ChaiOrder = { name?: string; quantity?: number; note: string };
+
+type FullOrder = Required&lt;ChaiOrder&gt;
+
+// Which compiles?
+const a: FullOrder = { name: "Masala" };
+const b: FullOrder = { name: "Masala", quantity: 2, note: "extra hot" };</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>Required</code> strips every <code>?</code> — so all three properties become mandatory.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">type ChaiOrder = { name?: string; quantity?: number; note: string };
+
+// FullOrder = { name: string; quantity: number; note: string }
+// (both optionals are now required)
+type FullOrder = Required&lt;ChaiOrder&gt;
+
+const a: FullOrder = { name: "Masala" };
+// ❌ Missing 'quantity' and 'note'
+
+const b: FullOrder = { name: "Masala", quantity: 2, note: "extra hot" };
+// ✅ All three present</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#exercises">Next: Practice Exercises →</a></span>
+      </div>
+
+      <!-- ===== SECTION 4: Practice Exercises ===== -->
+      <section id="exercises">
+        <h2>Practice Exercises</h2>
+        <p class="section-intro">Try each exercise before revealing the answer. Struggling with a problem is how you build real understanding.</p>
+
+        <!-- Exercise 1 -->
+        <details class="exercise">
+          <summary><span class="ex-number">1</span> <span class="ex-title">Annotate an object explicitly</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Declare an object type explicitly, then assign a matching value:</p>
+            <pre><code class="language-typescript">// TODO: Declare 'tea' with the shape below BEFORE assigning
+//   name: string
+//   price: number
+//   isHot: boolean
+
+// TODO: Now assign this value to tea:
+//   { name: "Ginger Tea", price: 25, isHot: true }</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>let tea: { name: string; price: number; isHot: boolean }</code>, then assign the object. Remember properties in a type are separated by <code>;</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">let tea: {
+  name: string;
+  price: number;
+  isHot: boolean;
+};
+
+tea = {
+  name: "Ginger Tea",
+  price: 25,
+  isHot: true,
+}; // ✅ all three properties present with correct types
+
+// tea = { name: "Ginger Tea" }; // ❌ Missing price &amp; isHot</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 2 -->
+        <details class="exercise">
+          <summary><span class="ex-number">2</span> <span class="ex-title">Enforce an array element type</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a <code>Tea</code> type whose <code>ingredients</code> must be an array of strings, then fix the invalid assignment:</p>
+            <pre><code class="language-typescript">// TODO: type Tea with name: string, price: number, ingredients: string[]
+
+const adrakChai: Tea = {
+  name: "Adrak Chai",
+  price: 25,
+  ingredients: ["Ginger", "Tea Leaves"],
+};
+
+// ❌ Fix this — a number is not a string
+adrakChai.ingredients = [1, 2];</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> <code>string[]</code> means every element must be a string. Replace <code>[1, 2]</code> with string values, or remove the invalid assignment.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type Tea = {
+  name: string;
+  price: number;
+  ingredients: string[];
+};
+
+const adrakChai: Tea = {
+  name: "Adrak Chai",
+  price: 25,
+  ingredients: ["Ginger", "Tea Leaves"],
+}; // ✅
+
+// adrakChai.ingredients = [1, 2]; // ❌ number is not a string
+
+adrakChai.ingredients = ["Ginger", "Lemon"]; // ✅ all strings</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 3 -->
+        <details class="exercise">
+          <summary><span class="ex-number">3</span> <span class="ex-title">Predict structural assignment</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Which of these assignments compile? Explain using structural typing:</p>
+            <pre><code class="language-typescript">type Cup = { size: string };
+
+const a: Cup = { size: "200ml" };
+const bigCup = { size: "500ml", material: "steel" };
+const b: Cup = bigCup;
+const c: Cup = { size: "300ml", color: "red" };</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> An existing variable with extras is fine; a <em>direct literal</em> with unknown extras triggers an excess property error.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type Cup = { size: string };
+
+const a: Cup = { size: "200ml" };        // ✅ exact match
+const bigCup = { size: "500ml", material: "steel" };
+const b: Cup = bigCup;                    // ✅ existing var, extras OK
+const c: Cup = { size: "300ml", color: "red" };
+// ❌ 'color' is an excess property on a DIRECT object literal</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 4 -->
+        <details class="exercise">
+          <summary><span class="ex-number">4</span> <span class="ex-title">Build a modular Order type</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Split this monolithic type into small reusable blocks, then compose them:</p>
+            <pre><code class="language-typescript">// ❌ Refactor this into modular types
+type Order = {
+  id: string;
+  itemName: string;
+  itemQuantity: number;
+  street: string;
+  pin: number;
+};</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Create an <code>Item</code> type (name, quantity) and an <code>Address</code> type (street, pin), then compose them into <code>Order</code> — with <code>items</code> as an <code>Item[]</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">// ✅ Small reusable blocks
+type Item = { name: string; quantity: number };
+type Address = { street: string; pin: number };
+
+// ✅ Composed into one readable shape
+type Order = {
+  id: string;
+  items: Item[];
+  address: Address;
+};
+
+const order: Order = {
+  id: "1",
+  items: [{ name: "Masala Chai", quantity: 2 }],
+  address: { street: "MG Road", pin: 400001 },
+};</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 5 -->
+        <details class="exercise">
+          <summary><span class="ex-number">5</span> <span class="ex-title">Write a <code>Partial</code> update function</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Write an <code>updateTea</code> function that accepts a <code>Partial</code> of the chai type so callers can update any subset of fields:</p>
+            <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean };
+
+// TODO: function updateTea(updates: Partial&lt;Chai&gt;)
+
+// Should allow:
+// updateTea({ price: 25 })
+// updateTea({ name: "Lemon", isHot: false })</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Annotate the parameter as <code>Partial&lt;Chai&gt;</code>. Inside, you can spread the updates into a state object or log them.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean };
+
+let chai: Chai = { name: "Masala", price: 20, isHot: true };
+
+function updateTea(updates: Partial&lt;Chai&gt;) {
+  chai = { ...chai, ...updates }; // merge partial into the full object
+}
+
+updateTea({ price: 25 });                      // ✅
+updateTea({ name: "Lemon", isHot: false });    // ✅
+// updateTea({ price: "25" });                 // ❌ wrong type
+console.log(chai); // { name: "Lemon", price: 25, isHot: false }</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 6 -->
+        <details class="exercise">
+          <summary><span class="ex-number">6</span> <span class="ex-title">Write a <code>Required</code> submit function</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Write a <code>placeOrder</code> function using <code>Required</code> so every field must be provided, even originally-optional ones:</p>
+            <pre><code class="language-typescript">type ChaiOrder = { name?: string; quantity?: number };
+
+// TODO: function placeOrder(order: Required&lt;ChaiOrder&gt;)
+
+// This should ERROR (missing quantity):
+// placeOrder({ name: "Masala Chai" })</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Annotate the parameter as <code>Required&lt;ChaiOrder&gt;</code> — that strips the <code>?</code>, making both fields mandatory.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type ChaiOrder = { name?: string; quantity?: number };
+
+function placeOrder(order: Required&lt;ChaiOrder&gt;) {
+  console.log(`Order: ${order.quantity} × ${order.name}`);
+}
+
+placeOrder({ name: "Masala Chai", quantity: 2 }); // ✅
+// placeOrder({ name: "Masala Chai" }); // ❌ Missing 'quantity'
+// placeOrder({});                      // ❌ Missing both</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 7 -->
+        <details class="exercise">
+          <summary><span class="ex-number">7</span> <span class="ex-title">Select fields with <code>Pick</code></span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Create a compact type using <code>Pick</code> that keeps only <code>name</code> and <code>price</code> from the chai type, then fix the invalid object:</p>
+            <pre><code class="language-typescript">type Chai = {
+  name: string;
+  price: number;
+  isHot: boolean;
+  ingredients: string[];
+};
+
+// TODO: type BasicChaiInfo = Pick&lt;Chai, "name" | "price"&gt;
+
+const info: BasicChaiInfo = {
+  name: "Lemon Tea",
+  price: 30,
+  // ❌ Fix: this object has an extra field
+  isHot: true,
+};</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> <code>Pick&lt;Chai, "name" | "price"&gt;</code> results in only <code>{ name: string; price: number }</code>. Remove <code>isHot</code> from the object.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type Chai = {
+  name: string;
+  price: number;
+  isHot: boolean;
+  ingredients: string[];
+};
+
+type BasicChaiInfo = Pick&lt;Chai, "name" | "price"&gt;;
+// = { name: string; price: number }
+
+const info: BasicChaiInfo = {
+  name: "Lemon Tea",
+  price: 30,
+}; // ✅ only the picked fields
+// isHot: true would be an excess property error</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 8 -->
+        <details class="exercise">
+          <summary><span class="ex-number">8</span> <span class="ex-title">Hide secrets with <code>Omit</code></span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Use <code>Omit</code> to create a public type without the <code>secretIngredient</code>, then write a function that strips it before returning:</p>
+            <pre><code class="language-typescript">type ChaiNew = {
+  name: string;
+  price: number;
+  isHot: boolean;
+  secretIngredient: string;
+};
+
+// TODO: type PublicChai = Omit&lt;ChaiNew, "secretIngredient"&gt;
+
+// TODO: function toPublic(c: ChaiNew): PublicChai
+//   — return the object WITHOUT the secret</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use destructuring with rest: <code>const { secretIngredient, ...pub } = c</code> collects the rest (everything except the secret) into <code>pub</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type ChaiNew = {
+  name: string;
+  price: number;
+  isHot: boolean;
+  secretIngredient: string;
+};
+
+type PublicChai = Omit&lt;ChaiNew, "secretIngredient"&gt;;
+// = { name: string; price: number; isHot: boolean }
+
+function toPublic(c: ChaiNew): PublicChai {
+  const { secretIngredient, ...pub } = c; // strip the secret
+  return pub;
+}
+
+const full: ChaiNew = {
+  name: "Special Chai", price: 20, isHot: true, secretIngredient: "cardamom",
+};
+console.log(toPublic(full)); // { name, price, isHot } — no secret</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 9 -->
+        <details class="exercise">
+          <summary><span class="ex-number">9</span> <span class="ex-title">Fix the excess property error</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>This direct object literal errors with an excess property. Fix it by keeping only what the type allows:</p>
+            <pre><code class="language-typescript">type Brew = { brewTime: number };
+
+// ❌ Excess property error
+const brew: Brew = {
+  brewTime: 5,
+  beans: "Arabica",
+};</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> A direct literal can't contain properties the type doesn't know about. Remove <code>beans</code>, or move the object into a variable first.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type Brew = { brewTime: number };
+
+// ✅ Option 1: remove the excess property
+const brew: Brew = { brewTime: 5 };
+
+// ✅ Option 2: assign via a variable (skips the excess check)
+const coffee = { brewTime: 5, beans: "Arabica" };
+const brew2: Brew = coffee; // ✅ structurally compatible</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 10 -->
+        <details class="exercise">
+          <summary><span class="ex-number">10</span> <span class="ex-title">Combine utilities for a real API flow</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Given one base type, derive three views using <code>Partial</code>, <code>Pick</code>, and <code>Omit</code>, and write the matching functions:</p>
+            <pre><code class="language-typescript">type Chai = {
+  id: string;
+  name: string;
+  price: number;
+  isHot: boolean;
+  secretIngredient: string;
+};
+
+// TODO: UpdateView = Partial of just name &amp; price (hint: Pick then Partial)
+// TODO: Summary   = Pick name &amp; price
+// TODO: Public    = Omit secretIngredient
+// TODO: functions using each view</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> You can nest utilities: <code>Partial&lt;Pick&lt;Chai, "name" | "price"&gt;&gt;</code>. Build each view from the base type rather than redeclaring fields.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type Chai = {
+  id: string;
+  name: string;
+  price: number;
+  isHot: boolean;
+  secretIngredient: string;
+};
+
+// Partial of a picked subset — only name/price, both optional
+type UpdateView = Partial&lt;Pick&lt;Chai, "name" | "price"&gt;&gt;;
+// = { name?: string; price?: number }
+
+// Compact summary
+type Summary = Pick&lt;Chai, "name" | "price"&gt;;
+// = { name: string; price: number }
+
+// Public view — secret stripped
+type Public = Omit&lt;Chai, "secretIngredient"&gt;;
+
+function updateChai(id: string, updates: UpdateView) { /* ... */ }
+function toSummary(c: Chai): Summary { return { name: c.name, price: c.price }; }
+function toPublic(c: Chai): Public {
+  const { secretIngredient, ...pub } = c;
+  return pub;
+}
+
+updateChai("1", { price: 25 });      // ✅ partial update
+console.log(toSummary({ id: "1", name: "Masala", price: 20, isHot: true, secretIngredient: "x" }));
+// { name: "Masala", price: 20 }</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#exercises">← Practice Exercises</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <!-- ===== KEY TAKEAWAYS ===== -->
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>🔍 Inference Reads Your Data</h4>
+            <p>TypeScript infers an object literal's shape automatically from its values. In type representations, properties are separated by semicolons (<code>;</code>).</p>
+          </div>
+          <div class="card">
+            <h4>🦆 Shape Beats Name</h4>
+            <p>Structural typing checks shape, not labels. An object with extra properties still fits a simpler type — but a fresh literal is checked strictly for unknown extras.</p>
+          </div>
+          <div class="card">
+            <h4>🧩 Modular Beats Monolithic</h4>
+            <p>Split complex data into small reusable blocks (<code>Item</code>, <code>Address</code>) and compose them. This is the most valuable daily pattern in production code.</p>
+          </div>
+          <div class="card">
+            <h4>🪄 Utility Types Transform</h4>
+            <p><code>Partial</code>, <code>Required</code>, <code>Pick</code>, and <code>Omit</code> derive new views from one base type — for updates, submissions, summaries, and public data.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDY NOTES & SOURCES ===== -->
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Quick-revision notes for this topic — four short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-object-literals-and-inference.html">01 · Object Literals &amp; Inference</a></h4><p>What inference builds from a literal, excess property checks, explicit annotations, optional/readonly, framework examples.</p></div>
+          <div class="card"><h4><a href="notes/02-structural-typing.html">02 · Structural Typing</a></h4><p>Shape-based compatibility, duck typing, excess properties, nominal vs structural, framework examples.</p></div>
+          <div class="card"><h4><a href="notes/03-utility-types.html">03 · Utility Types</a></h4><p><code>Partial</code>, <code>Required</code>, <code>Pick</code>, <code>Omit</code>, <code>Record</code>, <code>Exclude</code>, <code>Extract</code>, <code>NonNullable</code>, and more.</p></div>
+          <div class="card"><h4><a href="notes/04-keyof-typeof-and-advanced-utilities.html">04 · keyof, typeof &amp; Advanced Utilities</a></h4><p>Key lookups, indexed access, and the extended toolkit: Exclude, Extract, ReturnType, Awaited.</p></div>
+          <div class="card"><h4><a href="notes/05-cheatsheet.html">05 · Cheat Sheet</a></h4><p>Everything on one page — modifiers, utility types table, gotchas, rules of thumb.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <p>These notes are summaries in my own words — head to the originals for the full text and further reading.</p>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#the-objects-type" target="_blank" rel="noopener">TypeScript Handbook — Everyday Types (Objects)</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/objects.html" target="_blank" rel="noopener">TypeScript Handbook — Object Types</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/utility-types.html" target="_blank" rel="noopener">TypeScript Handbook — Utility Types</a></li>
+          <li><a href="https://generalistprogrammer.com/tutorials/typescript-utility-types-complete-guide" target="_blank" rel="noopener">Generalist Programmer — Utility Types Complete Guide</a></li>
+          <li><a href="https://www.javacodegeeks.com/2026/08/structural-typing-vs-nominal-typing-typescript-and-java-compared.html" target="_blank" rel="noopener">Java Code Geeks — Structural vs Nominal Typing</a></li>
+        </ul>
+      </section>
+
+      <!-- ===== FOOTER ===== -->
+      <!-- ===== TOPIC NAVIGATION ===== -->
+      <div class="section-nav">
+        <span><a href="../04-type-vs-interface/index.html">← 04 · Types &amp; Interfaces</a></span>
+        <span><a href="../06-understanding-unions-and-any/index.html">06 · Understanding Unions &amp; Any →</a></span>
+      </div>
+
+      <footer>
+        <p>Reference: <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#the-objects-type" target="_blank" rel="noopener">TypeScript Handbook — Object Types</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/objects.html" target="_blank" rel="noopener">Structural Typing</a> · <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html" target="_blank" rel="noopener">Utility Types</a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+
+  <!-- Prism.js Core + Autoloader + Toolbar + Copy Button -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    // Configure Prism autoloader to find language grammars on CDN
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+
+  <!-- Custom JS -->
+  <script>
+    /* ─── Global Error Handler ─── */
+    window.addEventListener('error', function(e) {
+      console.warn('Non-critical error (interactive features may be limited):', e.message);
+    });
+
+    /* ─── Page Load Indicator ─── */
+    window.addEventListener('load', function() {
+      console.log('TypeScript Learning Guide loaded successfully');
+    });
+    (function themeManager() {
+      var toggle = document.getElementById('theme-toggle');
+      var prismLink = document.getElementById('prism-theme');
+      var root = document.documentElement;
+
+      function updatePrism(theme) {
+        prismLink.href = theme === 'dark'
+          ? 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css'
+          : 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';
+      }
+
+      // Init from storage or system preference
+      var current = root.getAttribute('data-theme');
+      toggle.textContent = current === 'dark' ? '☀️' : '🌙';
+      updatePrism(current);
+
+      toggle.addEventListener('click', function() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        updatePrism(next);
+      });
+
+      // React to system theme changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('theme')) {
+          var next = e.matches ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+          updatePrism(next);
+        }
+      });
+    })();
+
+    /* ─── TOC Builder ─── */
+    (function buildTOC() {
+      var tocList = document.getElementById('tocList');
+      var sections = document.querySelectorAll('section[id], article[id]');
+
+      sections.forEach(function(section) {
+        var heading = section.querySelector('h2, h3');
+        if (!heading) return;
+
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + section.id;
+        a.textContent = heading.textContent;
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+
+      // Active section highlighting
+      var tocLinks = tocList.querySelectorAll('a');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(function(link) { link.classList.remove('active'); });
+            var activeLink = document.querySelector('.toc a[href="#' + entry.target.id + '"]');
+            if (activeLink) activeLink.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-80px 0px -50% 0px' });
+
+      sections.forEach(function(section) { observer.observe(section); });
+    })();
+
+    /* ─── mobile TOC toggle ─── */
+    (function() {
+      var btn = document.getElementById('tocToggle');
+      var nav = document.getElementById('tocNav');
+      if (!btn || !nav) return;
+      btn.addEventListener('click', function() {
+        nav.classList.toggle('open');
+      });
+    })();
+
+    /* ─── Accordion: Show/Hide Solutions ─── */
+    function showSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = false;
+      if (showBtn) showBtn.style.display = 'none';
+      if (hint) hint.style.display = 'none';
+    }
+
+    function hideSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = true;
+      if (showBtn) showBtn.style.display = '';
+      if (hint) hint.style.display = '';
+    }
+
+    /* ─── Progress Bar ─── */
+    (function() {
+      var bar = document.getElementById('progressBar');
+      var sections = document.querySelectorAll('section');
+      window.addEventListener('scroll', function() {
+        var scrollTop = window.scrollY;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        bar.style.width = progress + '%';
+        // Show/hide scroll-to-top button
+        var scrollBtn = document.getElementById('scrollTop');
+        if (scrollBtn) {
+          if (scrollTop > 400) {
+            scrollBtn.classList.add('visible');
+          } else {
+            scrollBtn.classList.remove('visible');
+          }
+        }
+      });
+    })();
+  </script>
+  <!-- Scroll to top button -->
+  <button id="scrollTop" class="scroll-top" aria-label="Scroll to top" title="Back to top">↑</button>
+</body>
+</html>

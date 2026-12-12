@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12 · Advanced Types: Conditional, Mapped &amp; Template Literal — Learning Guide</title>
+  <meta name="description" content="Learn advanced TypeScript type programming: conditional types, distributivity, infer, mapped types with modifiers and key remapping, template literal types, satisfies, and branded types — with Vue 3 and React examples.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff; --text: #1a1a2e; --muted: #6a7282; --code-bg: #f8f9fa;
+      --border: #e1e4e8; --accent: #2b6cb0; --accent-soft: #ebf4ff;
+      --success: #276749; --success-soft: #f0fff4;
+      --warning: #b7791f; --warning-soft: #fffaf0;
+      --error: #c53030; --error-soft: #fff5f5;
+      --card-bg: #fafafa; --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117; --text: #e6edf3; --muted: #8b949e; --code-bg: #161b22;
+      --border: #30363d; --accent: #58a6ff; --accent-soft: #1a3a5c;
+      --success: #3fb950; --success-soft: #0d2818;
+      --warning: #d29922; --warning-soft: #2d2006;
+      --error: #f85149; --error-soft: #2d1010;
+      --card-bg: #161b22; --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+    .callout { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 0.85rem 1.15rem; border-radius: 0 6px 6px 0; margin: 1rem 0; }
+    .callout p { margin: 0; }
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.15em 0.4em; font-size: 0.9em; }
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+    .exercise { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1rem; overflow: hidden; }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem; list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px; font-weight: 500; text-transform: uppercase; }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; }
+    th { background: var(--card-bg); }
+    .noscript-warning { background: var(--warning-soft); border: 1px solid var(--warning); border-radius: 8px; padding: 0.75rem 1rem; margin: 0.5rem 0 1rem; font-size: 0.9rem; color: var(--text); }
+    .noscript-warning a { color: var(--accent); font-weight: 600; }
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .btn-show, .btn-hide, .exercise summary::before, footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+  </style>
+
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>12 · Advanced Types</h1>
+      <p class="subtitle">Conditional, Mapped &amp; Template Literal Types — the type-level programming toolkit</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <main class="content">
+
+      <!-- ===== SECTION 1: Key Concepts ===== -->
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+        <p class="section-intro">In chapter 08 you made types <em>reusable</em> with <code>&lt;T&gt;</code>. Now you make types <em>decide</em>: types that branch, loop, and build strings. Everything here runs at compile time and produces zero JavaScript.</p>
+
+        <!-- Concept 1: Conditional types -->
+        <article id="concept-conditional">
+          <h3>Conditional Types: <code>T extends U ? X : Y</code></h3>
+          <p>A <strong>conditional type</strong> is an <code>if</code> for types: if <code>T</code> is assignable to <code>U</code>, the result is <code>X</code>, otherwise <code>Y</code>. The check is resolved entirely at compile time. Everything else in this chapter is built on top of it.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"<code>extends</code> here asks 'could I pass this off as that?' — it's the same <code>extends</code> as constraints, but used as a <em>question</em> instead of a requirement. <code>T extends U ? X : Y</code> reads: 'if T fits U, hand me X; otherwise Y.'"</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="condarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+              <rect x="130" y="15" width="240" height="45" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="37" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">type IsString&lt;T&gt; =</text>
+              <text x="250" y="52" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">T extends string ? "yes" : "no"</text>
+              <line x1="220" y1="60" x2="130" y2="100" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#condarrow)"/>
+              <line x1="280" y1="60" x2="370" y2="100" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#condarrow)"/>
+              <rect x="20" y="105" width="215" height="45" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="127" y="124" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">IsString&lt;"chai"&gt;</text>
+              <text x="127" y="140" text-anchor="middle" font-size="9" fill="var(--muted)">→ "yes" (matches)</text>
+              <rect x="265" y="105" width="215" height="45" rx="8" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5"/>
+              <text x="372" y="124" text-anchor="middle" font-size="10" fill="var(--error)" font-weight="600">IsString&lt;42&gt;</text>
+              <text x="372" y="140" text-anchor="middle" font-size="9" fill="var(--muted)">→ "no" (doesn't match)</text>
+              <text x="250" y="166" text-anchor="middle" font-size="10" fill="var(--muted)">Compile-time branch: no runtime cost, resolved by the checker</text>
+            </svg>
+            <figcaption>The condition is assignability; the branches are types, not values</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>From Simple Checks to Distribution</h4>
+            <pre><code class="language-typescript">// A plain check
+type IsString&lt;T&gt; = T extends string ? true : false;
+type A = IsString&lt;"chai"&gt;; // true
+type B = IsString&lt;42&gt;;     // false
+
+// Conditional types DISTRIBUTE over unions when T is "naked"
+type ToArray&lt;T&gt; = T extends unknown ? T[] : never;
+type C = ToArray&lt;string | number&gt;;
+// = string[] | number[]   ← each member handled separately
+
+// Opt OUT of distribution by wrapping in a tuple:
+type ToArrayNoDist&lt;T&gt; = [T] extends [unknown] ? T[] : never;
+type D = ToArrayNoDist&lt;string | number&gt;;
+// = (string | number)[]   ← the union stays whole
+
+// Practical: filter a union
+type OnlyStrings&lt;T&gt; = T extends string ? T : never;
+type E = OnlyStrings&lt;"a" | 1 | "b" | true&gt;; // "a" | "b"</code></pre>
+          </div>
+
+          <div class="callout">
+            <p><strong>Distributivity is the #1 trap.</strong> A conditional distributes only when the checked type is a <em>bare</em> type parameter (<code>T</code>), not when it's wrapped (<code>T[]</code>, <code>Promise&lt;T&gt;</code>, <code>[T]</code>). Wrap both sides in tuples to compare the whole union at once.</p>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Discriminating a Union</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+type State =
+  | { status: 'loading' }
+  | { status: 'success'; data: string[] }
+  | { status: 'error'; message: string };
+
+// Conditional type: pull out the member for a given status
+type Member&lt;S, K extends S['status']&gt; = Extract&lt;S, { status: K }&gt;;
+
+type Success = Member&lt;State, 'success'&gt;; // { status: 'success'; data: string[] }
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Conditional Props</div>
+            <pre><code class="language-tsx">// The props depend on the variant
+type Variant = "link" | "button";
+type Props&lt;V extends Variant&gt; = V extends "link"
+  ? { variant: V; href: string }
+  : { variant: V; onClick: () =&gt; void };
+
+function Action&lt;V extends Variant&gt;(props: Props&lt;V&gt;) {
+  return &lt;span&gt;{props.variant}&lt;/span&gt;;
+}
+
+// &lt;Action variant="link" href="/chai" /&gt;      // ✅
+// &lt;Action variant="button" onClick={fn} /&gt;    // ✅
+// &lt;Action variant="link" onClick={fn} /&gt;      // ❌ wrong prop for the variant</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2: infer -->
+        <article id="concept-infer">
+          <h3><code>infer</code> — Capturing Part of a Type</h3>
+          <p><code>infer</code> declares a type variable <em>inside</em> the <code>extends</code> pattern of a conditional type. The compiler fills it in by matching the input against the pattern, and you can use it in the true branch. It is the type-level equivalent of a regex capture group, and it only works inside a conditional type.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"You write a template with a hole in it: <code>Promise&lt;infer R&gt;</code>. Match a <code>Promise&lt;Chai&gt;</code> against it and the hole captures <code>Chai</code>. No match? The false branch runs. <code>infer</code> is 'whatever fits here, call it R.'"</p>
+          </div>
+
+          <div class="code-example">
+            <h4>Rebuilding the Standard Library</h4>
+            <pre><code class="language-typescript">// Unwrap an array element
+type ElementOf&lt;T&gt; = T extends (infer E)[] ? E : never;
+type A = ElementOf&lt;string[]&gt;;            // string
+type B = ElementOf&lt;[1, "a", true]&gt;;      // 1 | "a" | true
+
+// read-only arrays need their own pattern!
+type ElementOfRO&lt;T&gt; = T extends readonly (infer E)[] ? E : never;
+type C = ElementOfRO&lt;readonly number[]&gt;; // number
+
+// Unwrap a promise (this is how Awaited works, simplified)
+type MyAwaited&lt;T&gt; = T extends Promise&lt;infer U&gt; ? MyAwaited&lt;U&gt; : T;
+type D = MyAwaited&lt;Promise&lt;Promise&lt;boolean&gt;&gt;&gt;; // boolean
+
+// Function return type
+type MyReturn&lt;F&gt; = F extends (...args: never[]) =&gt; infer R ? R : never;
+type E = MyReturn&lt;(x: string) =&gt; number&gt;;    // number
+
+// Tuple head
+type First&lt;T&gt; = T extends [infer H, ...unknown[]] ? H : never;
+type F = First&lt;[1, 2, 3]&gt;;                    // 1
+
+// Constrained infer (TS 4.7+): only match if the capture is a string
+type FirstString&lt;T&gt; = T extends [infer S extends string, ...unknown[]] ? S : never;
+type G = FirstString&lt;["a", 1]&gt;;              // "a"
+type H = FirstString&lt;[1, "a"]&gt;;              // never</code></pre>
+          </div>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ infer outside a conditional</h4>
+              <pre><code class="language-typescript">// ❌ 'infer' declarations are only
+// permitted in the 'extends'
+// clause of a conditional type
+type Bad&lt;T&gt; = infer U;</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ infer inside extends</h4>
+              <pre><code class="language-typescript">type Good&lt;T&gt; = T extends Array&lt;infer U&gt; ? U : never;
+type X = Good&lt;string[]&gt;; // string</code></pre>
+            </div>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Extracting Emit Payloads</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Capture the payload type from a handler signature
+type Payload&lt;F&gt; = F extends (payload: infer P) =&gt; void ? P : never;
+
+type OnServe = (payload: { flavor: string; cups: number }) =&gt; void;
+type ServePayload = Payload&lt;OnServe&gt;; // { flavor: string; cups: number }
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Extracting the State Type of a Hook</div>
+            <pre><code class="language-tsx">// Captures what a hook returns
+type HookReturn&lt;F&gt; = F extends () =&gt; infer R ? R : never;
+
+function useChai() {
+  return { flavor: "masala", price: 30 };
+}
+type ChaiState = HookReturn&lt;typeof useChai&gt;;
+// { flavor: string; price: number }</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3: Mapped types -->
+        <article id="concept-mapped">
+          <h3>Mapped Types: <code>{ [K in keyof T]: ... }</code></h3>
+          <p>A <strong>mapped type</strong> loops over the keys of a type and builds a new object type, transforming each property the same way. It's the mechanism behind <code>Partial</code>, <code>Readonly</code>, <code>Required</code>, <code>Pick</code>, and <code>Omit</code>. Add the <code>as</code> clause and you can also rename or drop keys.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A mapped type is <code>Array.map</code> for object types: for every key <code>K</code> of <code>T</code>, produce a property. The body decides what value type that property gets, and modifiers (<code>?</code>, <code>readonly</code>, <code>-?</code>, <code>-readonly</code>) decide whether it's optional or frozen."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 165" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <rect x="20" y="20" width="180" height="110" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="110" y="42" text-anchor="middle" font-size="10" fill="var(--muted)">T = { name: string;</text>
+              <text x="110" y="58" text-anchor="middle" font-size="10" fill="var(--text)">price: number }</text>
+              <text x="110" y="80" text-anchor="middle" font-size="9" fill="var(--muted)">keys: "name" | "price"</text>
+              <text x="110" y="100" text-anchor="middle" font-size="9" fill="var(--accent)">[K in keyof T]</text>
+              <text x="110" y="116" text-anchor="middle" font-size="9" fill="var(--muted)">loops once per key</text>
+
+              <line x1="205" y1="75" x2="255" y2="75" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#condarrow)"/>
+
+              <rect x="265" y="20" width="215" height="110" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="372" y="42" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">{ [K in keyof T]: T[K] | null }</text>
+              <text x="372" y="62" text-anchor="middle" font-size="10" fill="var(--text)">= { name: string | null;</text>
+              <text x="372" y="78" text-anchor="middle" font-size="10" fill="var(--text)">price: number | null }</text>
+              <text x="372" y="100" text-anchor="middle" font-size="9" fill="var(--muted)">same keys, transformed values</text>
+              <text x="372" y="116" text-anchor="middle" font-size="9" fill="var(--muted)">= Nullable&lt;T&gt;</text>
+
+              <text x="250" y="155" text-anchor="middle" font-size="10" fill="var(--muted)">One rule, applied to every key: the loop is the mapping</text>
+            </svg>
+            <figcaption>Mapped types iterate keys and rebuild the object with a uniform rule</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Reimplementing the Utilities, Then Going Further</h4>
+            <pre><code class="language-typescript">interface Chai { name: string; price: number; isHot: boolean }
+
+// The originals, from scratch
+type MyPartial&lt;T&gt;  = { [K in keyof T]?: T[K] };
+type MyRequired&lt;T&gt; = { [K in keyof T]-?: T[K] };
+type MyReadonly&lt;T&gt; = { readonly [K in keyof T]: T[K] };
+type MyPick&lt;T, K extends keyof T&gt; = { [P in K]: T[P] };
+
+// Make every value nullable
+type Nullable&lt;T&gt; = { [K in keyof T]: T[K] | null };
+
+// Strip readonly AND optional in one pass
+type Concrete&lt;T&gt; = { -readonly [K in keyof T]-?: T[K] };
+
+// Key remapping with `as`: rename keys
+type Getters&lt;T&gt; = {
+  [K in keyof T as `get${Capitalize&lt;string &amp; K&gt;}`]: () =&gt; T[K];
+};
+type ChaiGetters = Getters&lt;Chai&gt;;
+// { getName: () => string; getPrice: () => number; getIsHot: () => boolean }
+
+// Filter keys by value type: keep only string-valued props
+type StringKeys&lt;T&gt; = {
+  [K in keyof T as T[K] extends string ? K : never]: T[K];
+};
+type OnlyStrings = StringKeys&lt;Chai&gt;; // { name: string }
+
+// Or collect them as a union instead of an object
+type StringKeyUnion&lt;T&gt; = {
+  [K in keyof T]: T[K] extends string ? K : never;
+}[keyof T];
+type StrKeys = StringKeyUnion&lt;Chai&gt;; // "name"</code></pre>
+          </div>
+
+          <div class="callout">
+            <p>Mapped types copy modifiers from the source when written homomorphically (<code>[K in keyof T]</code>) — <code>Partial</code> of an object with a <code>readonly</code> field keeps the readonly. Use <code>-?</code> and <code>-readonly</code> to remove them explicitly.</p>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Typed Form State</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { reactive } from 'vue';
+
+type Chai = { name: string; price: number; isHot: boolean };
+// Every field of the form plus its error slot
+type FormState&lt;T&gt; = { [K in keyof T]: { value: T[K]; error?: string } };
+
+const form = reactive&lt;FormState&lt;Chai&gt;&gt;({
+  name: { value: "Masala" },
+  price: { value: 20, error: "must be positive" },
+  isHot: { value: true },
+});
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Variant Props from One Base</div>
+            <pre><code class="language-tsx">type ButtonBase = { label: string; disabled: boolean };
+
+// Generate a prop set per variant from one base type
+type VariantProps&lt;T, V extends string&gt; = {
+  [K in V as `on${Capitalize&lt;K&gt;}`]?: () =&gt; void;
+} &amp; T;
+
+type ButtonProps = VariantProps&lt;ButtonBase, "click" | "hover"&gt;;
+// { onClick?: () =&gt; void; onHover?: () =&gt; void; label: string; disabled: boolean }</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 4: Template literals, satisfies, brands -->
+        <article id="concept-template-satisfies-brand">
+          <h3>Template Literal Types, <code>satisfies</code> &amp; Branded Types</h3>
+          <p>Three tools that finish the advanced kit. <strong>Template literal types</strong> build string types with backtick syntax, generating every combination of embedded unions. <strong><code>satisfies</code></strong> checks a value against a type without widening it. <strong>Branded types</strong> attach a phantom tag to a primitive so <code>UserId</code> can't be mistaken for <code>OrderId</code>.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"Template literals are string math: <code>`on${'Click' | 'Focus'}`</code> multiplies out to <code>'onClick' | 'onFocus'</code>. <code>satisfies</code> is a spell-checker that doesn't rewrite your sentence. A brand is a sticker on a plain string: it's still a string at runtime, but the compiler treats 'sticker A' and 'sticker B' as different species."</p>
+          </div>
+
+          <div class="code-example">
+            <h4>Generating Strings, Checking Values, Tagging Primitives</h4>
+            <pre><code class="language-typescript">// 1) Template literal types
+type EventName = `on${"Click" | "Change" | "Submit"}`;
+// "onClick" | "onChange" | "onSubmit"
+
+type Getter&lt;K extends string&gt; = `get${Capitalize&lt;K&gt;}`;
+type G = Getter&lt;"name"&gt;; // "getName"
+
+// Parse a route string at the type level
+type ExtractParams&lt;S extends string&gt; =
+  S extends `${string}:${infer Param}/${infer Rest}`
+    ? Param | ExtractParams&lt;Rest&gt;
+    : S extends `${string}:${infer Param}`
+      ? Param
+      : never;
+type Params = ExtractParams&lt;"/users/:userId/posts/:postId"&gt;;
+// "userId" | "postId"
+
+// 2) satisfies: validate without widening
+const routes = {
+  home: "/",
+  chai: "/chai",
+} satisfies Record&lt;string, string&gt;;
+// routes.chai is still "/chai" (literal), not just `string`
+
+// Compare with a plain annotation, which widens:
+const widened: Record&lt;string, string&gt; = { home: "/" };
+// widened.home is string
+
+// 3) Branded types: same runtime value, distinct compile-time type
+type Brand&lt;T, B&gt; = T &amp; { readonly __brand: B };
+type UserId = Brand&lt;string, "UserId"&gt;;
+type OrderId = Brand&lt;string, "OrderId"&gt;;
+
+const toUserId = (id: string) =&gt; id as UserId;
+const toOrderId = (id: string) =&gt; id as OrderId;
+
+function getUser(id: UserId) { return id; }
+const u = toUserId("u_1");
+getUser(u);                    // ✅
+// getUser(toOrderId("o_1"));   // ❌ OrderId is not UserId</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Typed Emit Names</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+type Events = "serve" | "pay" | "cancel";
+
+// Auto-derived handler names, kept in sync with the event union
+type HandlerNames = `on${Capitalize&lt;Events&gt;}`;
+// "onServe" | "onPay" | "onCancel"
+
+const emit = defineEmits&lt;{
+  serve: [flavor: string];
+  pay: [amount: number];
+  cancel: [];
+}&gt;();
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Branded IDs in Props</div>
+            <pre><code class="language-tsx">type Brand&lt;T, B&gt; = T &amp; { readonly __brand: B };
+type UserId = Brand&lt;string, "UserId"&gt;;
+
+function UserCard({ id }: { id: UserId }) {
+  return &lt;span&gt;{id}&lt;/span&gt;;
+}
+
+// &lt;UserCard id={"u_1" as UserId} /&gt; // ✅
+// &lt;UserCard id="u_1" /&gt;             // ❌ plain string isn't UserId</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <!-- ===== SECTION 2: Practical Workflow ===== -->
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">Advanced types are easy to over-engineer. These three habits keep them readable and maintainable.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Derive, Don't Duplicate</h3>
+          <p>If a type already exists somewhere — in a value, a function, or a constant union — derive it with an operator instead of writing it again. One source of truth, many views.</p>
+          <pre><code class="language-typescript">const STATUS = ["loading", "success", "error"] as const;
+
+// Derive the union from the value, not the other way around
+type Status = (typeof STATUS)[number]; // "loading" | "success" | "error"
+
+// Derive the payload type from the status union
+type Payload&lt;S extends Status&gt; = S extends "success"
+  ? { items: string[] }
+  : S extends "error"
+    ? { message: string }
+    : undefined;</code></pre>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Name the Intermediate Types</h3>
+          <p>Deeply nested conditional and mapped types produce error messages nobody can read. Break the chain into named aliases, each one doing a single job.</p>
+          <pre><code class="language-typescript">// ❌ One unreadable chain
+type Bad&lt;T&gt; = { [K in keyof T as T[K] extends (...a: never[]) =&gt; infer R ? K : never]: R };
+
+// ✅ Same result, named steps
+type FunctionKeys&lt;T&gt; = { [K in keyof T]: T[K] extends (...a: never[]) =&gt; unknown ? K : never }[keyof T];
+type Methods&lt;T&gt; = Pick&lt;T, FunctionKeys&lt;T&gt;&gt;;
+type MethodResults&lt;T&gt; = { [K in keyof Methods&lt;T&gt;]: ReturnType&lt;Methods&lt;T&gt;[K]&gt; };
+
+interface Model { id: number; save(): Promise&lt;void&gt;; remove(): void }
+type Results = MethodResults&lt;Model&gt;; // { save: Promise&lt;void&gt;; remove: void }</code></pre>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Prove It with Type-Level Assertions</h3>
+          <p>You can't <code>console.log</code> a type. Assert your derivations at compile time so a mistake is a red squiggle, not a runtime surprise.</p>
+          <pre><code class="language-typescript">// A reusable equality check
+type Equal&lt;A, B&gt; =
+  (&lt;T&gt;() =&gt; T extends A ? 1 : 2) extends
+  (&lt;T&gt;() =&gt; T extends B ? 1 : 2) ? true : false;
+
+// expectType: fails to compile if the condition isn't true
+type Expect&lt;T extends true&gt; = T;
+
+type Params = ExtractParams&lt;"/users/:userId"&gt;;
+type _check = Expect&lt;Equal&lt;Params, "userId"&gt;&gt;; // ✅ compiles
+
+// If the derivation is wrong, the error points right here:
+// type _bad = Expect&lt;Equal&lt;Params, "id"&gt;&gt;; // ❌ Type 'false' does not satisfy 'true'</code></pre>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <!-- ===== SECTION 3: Common Gotchas ===== -->
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">The four traps that bite almost everyone writing advanced types. Each comes with exercises.</p>
+
+        <!-- Gotcha 1 -->
+        <article class="gotcha">
+          <h3>⚠️ Conditional Types Distribute (Sometimes)</h3>
+          <p>When the checked type is a naked type parameter, the conditional is applied to each union member separately. That's usually what you want for filtering unions, and almost never what you want for "does this whole union match?" Wrap both sides in tuples to compare the union as one type.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Distributed by accident</h4>
+              <pre><code class="language-typescript">type IsString&lt;T&gt; = T extends string ? "yes" : "no";
+
+type R = IsString&lt;string | number&gt;;
+// "yes" | "no"  ← it checked EACH member
+// string → "yes", number → "no"</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Opt out with tuples</h4>
+              <pre><code class="language-typescript">type IsString&lt;T&gt; = [T] extends [string] ? "yes" : "no";
+
+type R = IsString&lt;string | number&gt;;
+// "no"  ← the whole union is not a string</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">Predict the output</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>What is <code>R</code>?</p>
+              <pre><code class="language-typescript">type Wrap&lt;T&gt; = T extends string ? `str:${T}` : T;
+type R = Wrap&lt;"a" | 1&gt;;</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>T</code> is naked, so the conditional distributes over each member of the union.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// Distributed:
+// "a" extends string → `str:"a"` = "str:a"
+// 1 extends string   → 1
+type R = "str:a" | 1;</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Make it check the whole union</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Rewrite <code>Wrap</code> so <code>Wrap&lt;"a" | 1&gt;</code> is just <code>"a" | 1</code> (no distribution).</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Wrap the checked type in a one-element tuple: <code>[T] extends [string]</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">type Wrap&lt;T&gt; = [T] extends [string] ? `str:${T &amp; string}` : T;
+
+type R = Wrap&lt;"a" | 1&gt;; // "a" | 1
+// The union as a whole isn't assignable to string,
+// so the false branch returns it untouched.</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 2 -->
+        <article class="gotcha">
+          <h3>⚠️ <code>infer</code> Only Works Inside a Conditional</h3>
+          <p><code>infer</code> is not a general type operator: it's only legal in the <code>extends</code> clause of a conditional type. A close cousin of this mistake is forgetting that <code>infer</code> patterns must match exactly — <code>(infer E)[]</code> does not match a <code>readonly</code> array or a tuple.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Wrong pattern for readonly</h4>
+              <pre><code class="language-typescript">type ElementOf&lt;T&gt; = T extends (infer E)[] ? E : never;
+
+type A = ElementOf&lt;readonly string[]&gt;;
+// never ← readonly arrays don't match (infer E)[]</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Include readonly</h4>
+              <pre><code class="language-typescript">type ElementOf&lt;T&gt; = T extends readonly (infer E)[] ? E : never;
+
+type A = ElementOf&lt;readonly string[]&gt;; // string
+type B = ElementOf&lt;[1, "a"]&gt;;          // 1 | "a" (tuples are arrays)</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Write MyReturn</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Implement <code>MyReturn&lt;F&gt;</code> that extracts a function's return type, or <code>never</code> if <code>F</code> isn't a function.</p>
+              <pre><code class="language-typescript">type MyReturn&lt;F&gt; = /* your code */;
+type A = MyReturn&lt;() =&gt; number&gt;; // number</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Match a function shape: <code>F extends (...args: never[]) =&gt; infer R ? R : never</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">type MyReturn&lt;F&gt; = F extends (...args: never[]) =&gt; infer R ? R : never;
+
+type A = MyReturn&lt;() =&gt; number&gt;;        // number
+type B = MyReturn&lt;(x: string) =&gt; void&gt;;  // void
+type C = MyReturn&lt;42&gt;;                  // never</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">4</span> <span class="ex-title">Tuple head</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Write <code>First&lt;T&gt;</code> that returns the first element of a tuple, and <code>never</code> for an empty tuple.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Match <code>[infer H, ...unknown[]]</code>; the empty tuple won't match.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">type First&lt;T&gt; = T extends [infer H, ...unknown[]] ? H : never;
+
+type A = First&lt;[1, 2, 3]&gt;; // 1
+type B = First&lt;[]&gt;;        // never</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 3 -->
+        <article class="gotcha">
+          <h3>⚠️ Mapped Types Are Shallow</h3>
+          <p><code>Partial&lt;T&gt;</code> makes the top-level fields optional, not the fields of nested objects. Reaching inside requires a recursive mapped type, and recursion has limits (the compiler can hit <code>TS2589: Type instantiation is excessively deep</code>).</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Expecting depth</h4>
+              <pre><code class="language-typescript">type Order = { id: string; lines: { qty: number; price: number }[] };
+type P = Partial&lt;Order&gt;;
+// lines?: ... but each line still requires qty and price
+const p: P = { lines: [{ qty: 1 }] }; // ❌ price missing</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Recursive DeepPartial</h4>
+              <pre><code class="language-typescript">type DeepPartial&lt;T&gt; = T extends (infer U)[]
+  ? DeepPartial&lt;U&gt;[]
+  : T extends object
+    ? { [K in keyof T]?: DeepPartial&lt;T[K]&gt; }
+    : T;
+
+type P = DeepPartial&lt;Order&gt;;
+const p: P = { lines: [{ qty: 1 }] }; // ✅</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">5</span> <span class="ex-title">Why does this fail?</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Explain the error:</p>
+              <pre><code class="language-typescript">type Config = { server: { host: string; port: number } };
+type P = Partial&lt;Config&gt;;
+const c: P = { server: { host: "localhost" } };
+// Error: Property 'port' is missing</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> What exactly did <code>Partial</code> make optional?</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// Partial only touches the TOP level:
+// P = { server?: { host: string; port: number } }
+// `server` is optional, but if present it must be complete.
+// Fix with DeepPartial (recursive) or provide port.</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">6</span> <span class="ex-title">Filter keys by value type</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Write <code>StringKeys&lt;T&gt;</code> that returns the union of keys whose value is a <code>string</code>.</p>
+              <pre><code class="language-typescript">type K = StringKeys&lt;{ name: string; age: number; city: string }&gt;;
+// "name" | "city"</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Map each key to itself or <code>never</code>, then index with <code>[keyof T]</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">type StringKeys&lt;T&gt; = {
+  [K in keyof T]: T[K] extends string ? K : never;
+}[keyof T];
+
+type K = StringKeys&lt;{ name: string; age: number; city: string }&gt;;
+// "name" | "city"
+// The mapped object is { name: "name"; age: never; city: "city" },
+// then [keyof T] collects "name" | never | "city".</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 4 -->
+        <article class="gotcha">
+          <h3>⚠️ <code>satisfies</code> Is Not <code>as</code>, and Brands Leak at Runtime</h3>
+          <p><code>as</code> asserts and can lie; <code>satisfies</code> checks without changing the inferred type. And a branded type is a compile-time illusion: the brand doesn't exist at runtime, so validation must still happen in code.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ <code>as</code> silences the checker</h4>
+              <pre><code class="language-typescript">const config = { port: "3000" } as { port: number };
+// compiles, but config.port is actually a string!
+
+// Brand without validation:
+const id = "not-an-id" as UserId;
+// ✅ compiles, ❌ semantically meaningless</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ <code>satisfies</code> verifies, brand after validation</h4>
+              <pre><code class="language-typescript">const config = { port: 3000 } satisfies { port: number };
+// checked, and port stays `number` (no widening surprise)
+
+function toUserId(raw: string): UserId {
+  if (!raw.startsWith("u_")) throw new Error("bad id");
+  return raw as UserId; // brand only after a real check
+}</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">7</span> <span class="ex-title">satisfies vs annotation</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>What is the type of <code>routes.home</code> in each case?</p>
+              <pre><code class="language-typescript">const a: Record&lt;string, string&gt; = { home: "/" };
+const b = { home: "/" } satisfies Record&lt;string, string&gt;;</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> An annotation sets the type; <code>satisfies</code> only checks it.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">type A = typeof a.home; // string   ← widened by the annotation
+type B = typeof b.home; // "/"      ← literal preserved by satisfies
+
+// satisfies validates the shape but keeps the most precise inferred type.</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">8</span> <span class="ex-title">Generate getter names</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Write <code>GetterNames&lt;T&gt;</code> that turns <code>{ name: string; price: number }</code> into <code>"getName" | "getPrice"</code>.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Map keys to <code>`get${Capitalize&lt;string &amp; K&gt;}`</code> and index with <code>[keyof T]</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">type GetterNames&lt;T&gt; = {
+  [K in keyof T as `get${Capitalize&lt;string &amp; K&gt;}`]: T[K];
+}[keyof T] &amp; string;
+
+// Simpler union-only version:
+type GetterUnion&lt;T&gt; = `get${Capitalize&lt;string &amp; keyof T&gt;}`;
+type G = GetterUnion&lt;{ name: string; price: number }>; // "getName" | "getPrice"</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">9</span> <span class="ex-title">Parse route params</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Use a template literal type to extract the param names from <code>"/users/:userId/posts/:postId"</code>.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Match <code>`${string}:${infer P}/${infer Rest}`</code> and recurse on <code>Rest</code>, with a base case for the last segment.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">type Params&lt;S extends string&gt; =
+  S extends `${string}:${infer P}/${infer Rest}`
+    ? P | Params&lt;Rest&gt;
+    : S extends `${string}:${infer P}`
+      ? P
+      : never;
+
+type R = Params&lt;"/users/:userId/posts/:postId"&gt;;
+// "userId" | "postId"</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">10</span> <span class="ex-title">Brand an email type</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Create an <code>Email</code> branded type and a constructor that only returns it after a basic validation.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>type Brand&lt;T, B&gt; = T &amp; { readonly __brand: B }</code>, then cast only inside a function that checks the input.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">type Brand&lt;T, B&gt; = T &amp; { readonly __brand: B };
+type Email = Brand&lt;string, "Email"&gt;;
+
+function toEmail(raw: string): Email {
+  if (!raw.includes("@")) throw new Error("not an email");
+  return raw as Email; // cast only after validation
+}
+
+const e = toEmail("chai@example.com"); // Email
+// toEmail("nope");                    // throws at runtime
+// const bad: Email = "plain";         // ❌ compile error</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <!-- ===== SECTION 4: Key Takeaways ===== -->
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+
+        <div class="card-grid">
+          <div class="card">
+            <h4>🧠 Types are programs</h4>
+            <p>Conditional types branch, mapped types loop, template literals do string math, and <code>infer</code> captures. All at compile time, all erased at runtime.</p>
+          </div>
+          <div class="card">
+            <h4>🔀 Distributivity is the trap</h4>
+            <p>Naked type parameters distribute over unions. Wrap in tuples (<code>[T] extends [U]</code>) to compare the whole union at once.</p>
+          </div>
+          <div class="card">
+            <h4>🔁 <code>infer</code> lives in conditionals</h4>
+            <p>Only legal in the <code>extends</code> clause, and patterns must match exactly — remember <code>readonly</code> arrays and tuples.</p>
+          </div>
+          <div class="card">
+            <h4>🪞 Mapped types are shallow</h4>
+            <p>Recursion is needed for depth, and it can hit instantiation limits. Name intermediate types to keep errors readable.</p>
+          </div>
+          <div class="card">
+            <h4>✅ <code>satisfies</code> ≠ <code>as</code></h4>
+            <p><code>satisfies</code> checks and keeps the precise type. <code>as</code> asserts and can lie. Brands are compile-time only.</p>
+          </div>
+          <div class="card">
+            <h4>🌱 Derive from the source of truth</h4>
+            <p>Start from values (<code>as const</code>) and functions, then derive types. Never retype what already exists.</p>
+          </div>
+        </div>
+
+        <div class="mental-model">
+          <h4>💡 Mental Model</h4>
+          <p>"Interfaces describe the world; advanced types <em>compute</em> descriptions. Reach for them when a type must be a function of another type — and stop when a plain interface would do."</p>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#takeaways">← Key Takeaways</a></span>
+        <span><a href="#study-notes">Next: Study Notes &amp; Sources →</a></span>
+      </div>
+
+      <!-- ===== SECTION 5: Sources ===== -->
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Pair this guide with the per-topic notes, then go deeper with these references.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-conditional-infer-exclude-extract.html">01 · Conditional Types, infer &amp; Union Filters</a></h4><p>Branching on assignability, distributivity, and infer captures.</p></div>
+          <div class="card"><h4><a href="notes/02-mapped-template-literal-satisfies.html">02 · Mapped Types, Template Literals &amp; satisfies</a></h4><p>Key loops, modifiers, remapping, and string-type generation.</p></div>
+          <div class="card"><h4><a href="notes/03-branded-types-and-wrappers.html">03 · Branded Types &amp; Wrappers</a></h4><p>Nominal-ish typing for IDs and validated primitives.</p></div>
+          <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Every operator and pattern on one page.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/conditional-types.html" target="_blank" rel="noopener">TypeScript Handbook — Conditional Types</a> (incl. <code>infer</code>)</li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/mapped-types.html" target="_blank" rel="noopener">TypeScript Handbook — Mapped Types</a> (key remapping via <code>as</code>)</li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html" target="_blank" rel="noopener">TypeScript Handbook — Template Literal Types</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/keyof-types.html" target="_blank" rel="noopener">TypeScript Handbook — keyof Type Operator</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html" target="_blank" rel="noopener">TypeScript Handbook — Indexed Access Types</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/generics.html" target="_blank" rel="noopener">TypeScript Handbook — Generics</a> (constraints and defaults)</li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/utility-types.html" target="_blank" rel="noopener">TypeScript Handbook — Utility Types</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html" target="_blank" rel="noopener">TypeScript 4.9 Release Notes — <code>satisfies</code></a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-7.html" target="_blank" rel="noopener">TypeScript 4.7 Release Notes — constrained <code>infer</code></a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-1.html" target="_blank" rel="noopener">TypeScript 4.1 Release Notes — template literal types &amp; key remapping</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html" target="_blank" rel="noopener">TypeScript Handbook — Narrowing</a> (runtime counterpart)</li>
+          <li><a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener">TypeScript Playground</a> — experiment with every snippet here</li>
+        </ul>
+
+        <div class="callout">
+          <p>Previous: <a href="../11-type-declarations-and-web-requests/index.html">11 · Type Declarations &amp; Web Requests</a> · Next: <a href="../13-async-errors-and-validation/index.html">13 · Async, Errors &amp; Validation</a></p>
+        </div>
+      </section>
+
+      <footer>
+        <p>Part of the <a href="../11-type-declarations-and-web-requests/index.html">TypeScript Learning Guide</a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    function showSolution(btn){
+      var details=btn.closest('details');
+      var sol=details.querySelector('.exercise-solution');
+      sol.hidden=false; btn.style.display='none';
+    }
+    function hideSolution(btn){
+      var details=btn.closest('details');
+      var sol=details.querySelector('.exercise-solution');
+      sol.hidden=true;
+      var show=details.querySelector('.btn-show'); if(show) show.style.display='inline-flex';
+    }
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

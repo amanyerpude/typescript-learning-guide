@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Typed Web Requests — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript typed web requests: Axios generics, type-only imports, error guards, fetch vs Axios.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    .framework-label{font-size:.8rem;font-weight:600;margin:.5rem 0 .35rem}
+    .framework-label.vue{color:#41b883}
+    .framework-label.react{color:#61dafb}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 11 · Type Declarations &amp; Web Requests</a> · Notes</p>
+      <h1>Typed Web Requests</h1>
+      <p class="subtitle">Axios generics, type-only imports, error guards, fetch vs Axios</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">The pattern: <strong>define an interface</strong> that matches the incoming data, then hand it to Axios as a <strong>generic</strong> (<code>axios.get&lt;Todo&gt;()</code>). The response is typed as <code>AxiosResponse&lt;Todo&gt;</code>, so <code>response.data</code> is a <code>Todo</code> with full autocomplete. Errors are narrowed with <code>axios.isAxiosError</code>.</p>
+        <article>
+          <p><strong>Recap:</strong> the <a href="../index.html">guide</a> introduced declaration files, Axios generics, type-only imports, error guards, and fetch vs Axios. This note goes finer on the request side — the generic flow, import hygiene, and error narrowing.</p>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"The <code>&lt;Todo&gt;</code> in <code>axios.get&lt;Todo&gt;()</code> is you telling TypeScript what will come back through the window. It doesn't change what the server sends — it tells the compiler how to label it, so <code>response.data.title</code> autocompletes and typos get caught."</p></div>
+          <pre><code class="language-typescript">import axios from 'axios';
+import type { AxiosResponse } from 'axios';
+
+interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+const fetchData = async (): Promise&lt;void&gt; =&gt; {
+  try {
+    const response: AxiosResponse&lt;Todo&gt; = await axios.get&lt;Todo&gt;(
+      'https://jsonplaceholder.typicode.com/todos/1'
+    );
+    console.log(response.data.title);     // ✅ string
+    console.log(response.data.completed); // ✅ boolean
+    console.log(response.status);         // ✅ number
+  } catch (error: any) {
+    // handled with isAxiosError
+  }
+};</code></pre>
+        </article>
+      </section>
+
+      <section id="type-only-imports">
+        <h2>Type-Only Imports (<code>import type</code>)</h2>
+        <article>
+          <p>Some imports are runtime values (the <code>axios</code> object). Others are compile-time types only (<code>AxiosResponse</code>). Under <code>verbatimModuleSyntax</code> or <code>consistent-type-imports</code>, mixing them triggers a warning: "…is a type and must be imported using a type-only import." The fix is <code>import type</code>, which erases the import at build time.</p>
+          <pre><code class="language-typescript">import axios from 'axios';                 // runtime value
+import type { AxiosResponse } from 'axios'; // type only
+
+const r: AxiosResponse&lt;Todo&gt; = await axios.get&lt;Todo&gt;(url);
+
+// You can also mark a single specifier:
+// import { axios, type AxiosResponse } from 'axios';
+
+// Or import the whole namespace as type:
+// import type * as axiosTypes from 'axios';</code></pre>
+          <div class="callout"><p>A red squiggly here is usually a recommendation, not a runtime failure. Fixing it keeps bundlers lean by erasing type-only imports.</p></div>
+        </article>
+      </section>
+
+      <section id="error-guards">
+        <h2>Error Handling &amp; Type Guards (<code>isAxiosError</code>)</h2>
+        <article>
+          <p>In a <code>catch</code> block the error is <code>any</code> or <code>unknown</code>, so TypeScript won't autocomplete <code>error.message</code>. Axios ships <code>axios.isAxiosError(error)</code> — a type guard that narrows to <code>AxiosError</code>, unlocking autocomplete for <code>message</code>, <code>code</code>, <code>config</code>, and <code>response</code>.</p>
+          <pre><code class="language-typescript">try {
+  const res = await axios.get&lt;Todo&gt;('https://jsonplaceholder.typicode.com/todos/1');
+  console.log(res.data.title);
+} catch (error: unknown) {
+  if (axios.isAxiosError(error)) {
+    // ✅ narrowed to AxiosError
+    console.log('Message:', error.message);
+    console.log('Status:', error.response?.status); // optional-chained
+  } else {
+    console.log('Unexpected error:', error);
+  }
+}</code></pre>
+          <div class="callout"><p>The catch variable is <code>any</code>/<code>unknown</code> — always narrow with a guard before accessing properties. <code>error.response</code> may be undefined (e.g., network failure), so use optional chaining.</p></div>
+        </article>
+      </section>
+
+      <section id="fetch-vs-axios">
+        <h2>Native <code>fetch</code> vs. Axios</h2>
+        <article>
+          <p><code>fetch</code> is dependency-free but gives fewer typed helpers: it does <em>not</em> reject on HTTP error statuses (you must check <code>response.ok</code>), and <code>response.json()</code> is untyped. Axios bundles generics, structured response types, and a dedicated error guard.</p>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>🌐 Native <code>fetch</code> — Manual Checks</h4>
+              <pre><code class="language-typescript">const res = await fetch('/todos/1');
+if (!res.ok) throw new Error(`HTTP ${res.status}`);
+const data: Todo = await res.json(); // manual annotation</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Axios — Built-In Types &amp; Guard</h4>
+              <pre><code class="language-typescript">const res = await axios.get&lt;Todo&gt;('/todos/1');
+console.log(res.data.title); // typed
+// errors auto-reject; use isAxiosError in catch</code></pre>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Feature</th><th><code>fetch</code></th><th>Axios</th></tr></thead>
+            <tbody>
+              <tr><td>Generic <code>get&lt;T&gt;()</code></td><td>✗</td><td>✓</td></tr>
+              <tr><td>Structured response</td><td><code>Response</code></td><td><code>AxiosResponse&lt;T&gt;</code></td></tr>
+              <tr><td>Auto-reject on 4xx/5xx</td><td>✗ (check <code>.ok</code>)</td><td>✓</td></tr>
+              <tr><td>Typed error guard</td><td>✗</td><td>✓ <code>isAxiosError</code></td></tr>
+              <tr><td>Extra dependency</td><td>none</td><td>adds axios</td></tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-label vue">🟢 Vue 3 — Typed API Service</div>
+          <pre><code class="language-typescript">// api/todos.ts
+import axios from 'axios';
+import type { Todo, NewTodo } from '../types/api';
+
+export function getTodo(id: number) {
+  return axios.get&lt;Todo&gt;(`https://jsonplaceholder.typicode.com/todos/${id}`);
+}
+export function createTodo(body: NewTodo) {
+  return axios.post&lt;Todo&gt;('https://jsonplaceholder.typicode.com/todos', body);
+}</code></pre>
+          <div class="framework-label react">⚛️ React — Typed API Service</div>
+          <pre><code class="language-tsx">// api/todos.ts
+import axios from 'axios';
+import type { Todo, NewTodo } from '../types/api';
+
+export function getTodo(id: number) {
+  return axios.get&lt;Todo&gt;(`https://jsonplaceholder.typicode.com/todos/${id}`);
+}
+export function createTodo(body: NewTodo) {
+  return axios.post&lt;Todo&gt;('https://jsonplaceholder.typicode.com/todos', body);
+}</code></pre>
+        </article>
+      </section>
+
+      <section id="when">
+        <h2>When to Reach for Each</h2>
+        <ul>
+          <li><strong>Declaration files</strong> — every library's types live in .d.ts; consume them, don't reinvent.</li>
+          <li><strong><code>@types</code></strong> — for popular libraries without bundled types.</li>
+          <li><strong>Custom <code>.d.ts</code></strong> — last resort for untyped libraries.</li>
+          <li><strong>Axios generics</strong> — <code>axios.get&lt;Todo&gt;()</code> for typed responses.</li>
+          <li><strong><code>import type</code></strong> — for pure type imports (erased at build time).</li>
+          <li><strong><code>isAxiosError</code></strong> — narrow catch values before accessing error fields.</li>
+          <li><strong><code>fetch</code></strong> — zero-dependency; remember the <code>response.ok</code> check.</li>
+        </ul>
+        <div class="mental-model"><h4>💡 Mental Model</h4><p>"Define the contract first, type the request with a generic, narrow errors with a guard. fetch gives you the raw toolkit; Axios hands you labeled drawers."</p></div>
+        <p>Next: <a href="03-cheatsheet.html">03 · Cheat Sheet</a> for a one-page reference.</p>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="01-declaration-files.html">← Declaration Files</a></span>
+        <span><a href="03-cheatsheet.html">Next: Cheat Sheet →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

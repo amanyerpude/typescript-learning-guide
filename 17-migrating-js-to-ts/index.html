@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17 · Migrating JavaScript to TypeScript — Learning Guide</title>
+  <meta name="description" content="Learn incremental JS→TS migration: allowJs/checkJs adoption, JSDoc as a bridge, paying down any debt, fixing common strict errors, and keeping the build green throughout.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff; --text: #1a1a2e; --muted: #6a7282; --code-bg: #f8f9fa;
+      --border: #e1e4e8; --accent: #2b6cb0; --accent-soft: #ebf4ff;
+      --success: #276749; --success-soft: #f0fff4;
+      --warning: #b7791f; --warning-soft: #fffaf0;
+      --error: #c53030; --error-soft: #fff5f5;
+      --card-bg: #fafafa; --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117; --text: #e6edf3; --muted: #8b949e; --code-bg: #161b22;
+      --border: #30363d; --accent: #58a6ff; --accent-soft: #1a3a5c;
+      --success: #3fb950; --success-soft: #0d2818;
+      --warning: #d29922; --warning-soft: #2d2006;
+      --error: #f85149; --error-soft: #2d1010;
+      --card-bg: #161b22; --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+    .callout { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 0.85rem 1.15rem; border-radius: 0 6px 6px 0; margin: 1rem 0; }
+    .callout p { margin: 0; }
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.15em 0.4em; font-size: 0.9em; }
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+    .exercise { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1rem; overflow: hidden; }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem; list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px; font-weight: 500; text-transform: uppercase; }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; }
+    th { background: var(--card-bg); }
+    .noscript-warning { background: var(--warning-soft); border: 1px solid var(--warning); border-radius: 8px; padding: 0.75rem 1rem; margin: 0.5rem 0 1rem; font-size: 0.9rem; color: var(--text); }
+    .noscript-warning a { color: var(--accent); font-weight: 600; }
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .btn-show, .btn-hide, .exercise summary::before, footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+  </style>
+
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>17 · Migrating JavaScript to TypeScript</h1>
+      <p class="subtitle">Converting a real codebase without stopping the world</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <main class="content">
+
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+        <p class="section-intro">The final chapter is the practical one: you have a working JavaScript project and want TypeScript's safety without a two-week freeze. Migration is a process, not a rename.</p>
+
+        <!-- Concept 1: strategy -->
+        <article id="concept-strategy">
+          <h3>The Incremental Strategy: Never Break the Build</h3>
+          <p>The golden rule: <strong>the build stays green at every step</strong>. Enable TypeScript alongside JavaScript (<code>allowJs</code>), convert one file at a time bottom-up, and ratchet strictness flag by flag. You are not rewriting the app — you're annotating it while it keeps running.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"Migration is renovating a shop while it stays open: one counter at a time, customers keep buying. If you close the shop for a full rewrite, you lose the business (the working code)."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 520 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="migarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+              <rect x="10" y="60" width="105" height="50" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="62" y="82" text-anchor="middle" font-size="9" fill="var(--text)">utils + types</text>
+              <text x="62" y="98" text-anchor="middle" font-size="8" fill="var(--muted)">bottom of the graph</text>
+
+              <line x1="115" y1="85" x2="150" y2="85" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#migarrow)"/>
+
+              <rect x="155" y="60" width="105" height="50" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="207" y="82" text-anchor="middle" font-size="9" fill="var(--text)">hooks + services</text>
+              <text x="207" y="98" text-anchor="middle" font-size="8" fill="var(--muted)">consume the bottom</text>
+
+              <line x1="260" y1="85" x2="295" y2="85" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#migarrow)"/>
+
+              <rect x="300" y="60" width="105" height="50" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="352" y="82" text-anchor="middle" font-size="9" fill="var(--text)">components</text>
+              <text x="352" y="98" text-anchor="middle" font-size="8" fill="var(--muted)">consume the middle</text>
+
+              <line x1="405" y1="85" x2="440" y2="85" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#migarrow)"/>
+
+              <rect x="445" y="60" width="65" height="50" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="477" y="82" text-anchor="middle" font-size="9" fill="var(--success)" font-weight="600">entry</text>
+              <text x="477" y="98" text-anchor="middle" font-size="8" fill="var(--muted)">main.ts</text>
+
+              <text x="260" y="145" text-anchor="middle" font-size="10" fill="var(--muted)">Convert bottom-up: each file you type gives the files above it better types for free</text>
+            </svg>
+            <figcaption>Bottom-up migration: convert leaves first, the rest inherits types</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>The Setup, Step by Step</h4>
+            <pre><code class="language-bash"># 1) Add TypeScript and a loose initial config
+npm i -D typescript
+npx tsc --init   # then edit:
+
+# 2) Enable mixed JS+TS, but DON'T check JS yet
+# tsconfig.json
+{
+  "compilerOptions": {
+    "allowJs": true,        # .js files participate
+    "checkJs": false,       # ...but aren't checked yet
+    "noEmit": true,         # bundler does the build
+    "strict": false,        # ratchet later
+    "esModuleInterop": true
+  },
+  "include": ["src"]
+}</code></pre>
+            <pre><code class="language-typescript">// 3) Convert one file at a time: rename .js → .ts
+//    Start with pure utils (no React/Vue imports), they're easiest.
+
+// 4) Per-file opt-in while the rest is still JS:
+// @file: utils/math.js
+// @ts-check        ← check THIS file even with checkJs off
+
+// 5) Ratchet strictness one flag at a time, when the codebase allows:
+// strictNullChecks → noImplicitAny → strict (the whole bundle)</code></pre>
+          </div>
+
+          <div class="callout">
+            <p><strong>Order that works in practice:</strong> pure utils → services/API layer → hooks/composables → components → entry point. The boundaries you cross last are the ones that interact with frameworks. Also: delete dead code <em>before</em> converting it.</p>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Converting a SFC's script block</div>
+            <pre><code class="language-vue">&lt;!-- ChaiCard.vue: lang="js" → lang="ts" --&gt;
+&lt;script setup lang="ts"&gt;
+interface Chai { id: number; flavor: string; price: number }
+const props = defineProps&lt;{ chai: Chai }&gt;();
+const emit = defineEmits&lt;{ serve: [id: number] }&gt;();
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Converting a component file</div>
+            <pre><code class="language-tsx">// ChaiCard.jsx → ChaiCard.tsx
+interface Chai { id: number; flavor: string; price: number }
+
+export function ChaiCard({ chai, onServe }: {
+  chai: Chai;
+  onServe: (id: number) =&gt; void;
+}) {
+  return &lt;button onClick={() =&gt; onServe(chai.id)}&gt;{chai.flavor}&lt;/button&gt;;
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2: JSDoc bridge -->
+        <article id="concept-jsdoc">
+          <h3>JSDoc as a Bridge (and <code>any</code> as Debt)</h3>
+          <p>You don't have to rename files to get types: JSDoc comments are fully understood by TypeScript in <code>.js</code> files with <code>checkJs</code>. That lets you start typing today, in place, and rename later. Meanwhile, every <code>any</code> you introduce is debt: mark it, track it, pay it down.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"JSDoc is scaffolding: temporary support that lets you type a JS file without moving it. <code>any</code> is a credit card: fine for a moment, dangerous as a lifestyle."</p>
+          </div>
+
+          <div class="code-example">
+            <h4>Typing a JS File in Place</h4>
+            <pre><code class="language-javascript">// @ts-check
+/**
+ * @typedef {Object} Chai
+ * @property {number} id
+ * @property {string} flavor
+ * @property {number} [price]  optional
+ */
+
+/**
+ * @param {Chai} chai
+ * @param {number} percent
+ * @returns {Chai}
+ */
+function applyDiscount(chai, percent) {
+  return { ...chai, price: (chai.price ?? 0) * (1 - percent / 100) };
+}
+
+/** @type {Chai[]} */
+const menu = [];
+menu.push({ id: 1, flavor: "masala" }); // ✅ checked!
+// menu.push({ id: "1", flavor: "masala" }); // ❌ caught in JS
+
+/** @type {(n: number) => string} */
+const format = (n) => n.toFixed(2);</code></pre>
+          </div>
+
+          <div class="code-example">
+            <h4>Managing <code>any</code> Debt</h4>
+            <pre><code class="language-typescript">// ❌ Silent any (noImplicitAny off) or explicit any:
+function load(data: any) { return data.items; }
+
+// ✅ Mark debt explicitly so it's greppable and ratcheted:
+// TODO(any): replace when the API schema lands
+function load(data: any): unknown { return data; }
+
+// Better: unknown at the boundary + narrow where used
+function load2(data: unknown) {
+  if (typeof data === "object" &amp;&amp; data &amp;&amp; "items" in data) {
+    return (data as { items: string[] }).items;
+  }
+  return [];
+}
+
+// Prefer @ts-expect-error over any for one-off mismatches:
+// @ts-expect-error - legacy lib has wrong return type
+legacyCall();</code></pre>
+          </div>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ any everywhere</h4>
+              <pre><code class="language-typescript">function parse(res: any) {
+  return res.data.items.map((i: any) =&gt; i.name);
+}
+// nothing is checked; typos surface at runtime</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ unknown + a schema or guard</h4>
+              <pre><code class="language-typescript">function parse(res: unknown) {
+  const parsed = ResponseSchema.parse(res);
+  return parsed.data.items.map((i) =&gt; i.name); // typed
+}</code></pre>
+            </div>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3: common errors -->
+        <article id="concept-errors">
+          <h3>Fixing the Common Migration Errors</h3>
+          <p>Once <code>strict</code> is on, the same handful of errors account for most of the red. Learn the fix for each and a 20k-line migration becomes a checklist.</p>
+
+          <table>
+            <thead><tr><th>Error</th><th>Cause</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td><code>Parameter 'x' implicitly has an 'any' type</code></td><td><code>noImplicitAny</code></td><td>Annotate params; for callbacks, rely on the caller's contextual type (e.g. <code>items.map((i) =&gt; ...)</code>)</td></tr>
+              <tr><td><code>Object is possibly 'null' or 'undefined'</code></td><td><code>strictNullChecks</code></td><td><code>if (x) ...</code>, <code>x ?? fallback</code>, or <code>x?.prop</code>; annotate <code>T | null</code> honestly</td></tr>
+              <tr><td><code>Property 'x' does not exist on type 'Y'</code></td><td>Shape drift / wrong assumption</td><td>Fix the type (or the object); use <code>in</code> narrowing for unions</td></tr>
+              <tr><td><code>Element implicitly has an 'any' type because expression of type 'string' can't be used to index</code></td><td>Dynamic object access</td><td><code>Record&lt;string, T&gt;</code>, index signature, or <code>keyof</code> + a guard</td></tr>
+              <tr><td><code>Could not find a declaration file for module 'x'</code></td><td>Untyped JS lib</td><td><code>npm i -D @types/x</code> or <code>declare module "x"</code></td></tr>
+              <tr><td><code>'this' implicitly has type 'any'</code></td><td>Loose callbacks</td><td>Arrow functions, or annotate <code>this: Foo</code> as the first parameter</td></tr>
+              <tr><td><code>Cannot find module 'x' or its corresponding type declarations</code></td><td>CJS/ESM mismatch</td><td><code>esModuleInterop: true</code>, or fix the import form</td></tr>
+              <tr><td><code>Type 'X' is not assignable to type 'Y'</code></td><td>Union/object mismatch</td><td>Narrow, or widen the target type; don't cast reflexively</td></tr>
+            </tbody>
+          </table>
+
+          <div class="code-example">
+            <h4>Before / After for the Top Three</h4>
+            <pre><code class="language-typescript">// 1) implicit any
+function total(items) { return items.reduce((s, i) =&gt; s + i.price, 0); }
+// ✅
+function total(items: { price: number }[]): number {
+  return items.reduce((s, i) =&gt; s + i.price, 0);
+}
+
+// 2) possibly undefined
+function getName(user) { return user.name.toUpperCase(); }
+// ✅
+function getName(user: { name?: string } | null): string {
+  return user?.name?.toUpperCase() ?? "";
+}
+
+// 3) dynamic index
+function get(cfg, key) { return cfg[key]; }
+// ✅
+function get&lt;T extends Record&lt;string, unknown&gt;&gt;(cfg: T, key: string): unknown {
+  return cfg[key];
+}
+// or, when keys are known:
+function get2&lt;T, K extends keyof T&gt;(cfg: T, key: K): T[K] { return cfg[key]; }</code></pre>
+          </div>
+
+          <div class="callout">
+            <p><strong>Don't fix errors with casts.</strong> <code>as any</code> makes the error disappear and the bug stay. Use <code>@ts-expect-error</code> when you truly can't fix it yet (with a reason), never a bare cast.</p>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 4: quality -->
+        <article id="concept-quality">
+          <h3>Keeping Quality During the Migration</h3>
+          <p>Migration can quietly lower the bar: <code>@ts-nocheck</code> sprawls, casts accumulate, tests get skipped "until the types are fixed". Guard against it with small PRs, a CI gate, and a strictness ratchet that only turns forward.</p>
+
+          <div class="code-example">
+            <h4>Rules That Keep the Migration Honest</h4>
+            <pre><code class="language-typescript">// 1) CI gate: no new errors
+// package.json → "typecheck": "tsc --noEmit"
+// and a budget if you must: compare error count to the last baseline.
+
+// 2) Escapes must be explained and countable
+// @ts-expect-error - legacy SDK mistypes callback (tracked in #123)
+legacy();
+
+// 3) No whole-file escapes
+// @ts-nocheck  ← ban in new code; grep it in review
+
+// 4) Ratchet tsconfig forward, never backward:
+//    strictNullChecks: true → noImplicitAny: true → strict: true
+
+// 5) Convert with tests already green:
+//    rename.js → .ts, run tests, fix types, commit. One file per PR.
+
+// 6) Delete dead code before typing it:
+//    why type code that shouldn't exist?</code></pre>
+          </div>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Big-bang migration</h4>
+              <pre><code>one branch, 400 files renamed,
+2 weeks, build red, merge conflicts
+everywhere, "we'll fix types later"
+→ back to JS within a month</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Ratchet migration</h4>
+              <pre><code>1 file per PR, build always green,
+strictness flags enabled one at a
+time, any-debt tracked in issues
+→ finishes and stays finished</code></pre>
+            </div>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">A migration plan you can put in a PR description.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Measure, Then Pick the Leaves</h3>
+          <p>Turn on <code>checkJs</code> in a branch and count errors per folder. Start with the files that have zero errors and zero imports: pure utils and constants.</p>
+          <pre><code class="language-bash">npx tsc --noEmit 2&gt;&amp;1 | cut -d'(' -f1 | sort | uniq -c | sort -nr | head -20
+# the folders with the fewest errors are your leaves</code></pre>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ One File per PR: Rename, Type, Test</h3>
+          <p>Rename <code>.js</code> → <code>.ts</code>, fix errors honestly, keep tests green, commit. Small diffs stay reviewable and revertable.</p>
+          <pre><code class="language-bash">git mv src/utils/math.js src/utils/math.ts
+npx tsc --noEmit && npm test    # green? commit. red? fix or revert.</code></pre>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Ratchet the Config</h3>
+          <p>Each time the codebase is clean at the current level, turn on the next flag. Never turn one back off.</p>
+          <pre><code class="language-json">// tsconfig.json, milestone by milestone
+{ "compilerOptions": { "strict": false, "strictNullChecks": true } }
+// → clean? next:
+{ "compilerOptions": { "strictNullChecks": true, "noImplicitAny": true } }
+// → clean? next:
+{ "compilerOptions": { "strict": true } }</code></pre>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">The traps of migration itself.</p>
+
+        <article class="gotcha">
+          <h3>⚠️ Silencing Errors Instead of Fixing Them</h3>
+          <p><code>as any</code>, <code>@ts-ignore</code>, and <code>@ts-nocheck</code> make the error list shorter and the codebase weaker. Each one needs a reason and an owner.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Silenced</h4>
+              <pre><code class="language-typescript">// @ts-ignore
+const price = chai.price.toFixed(2);
+// error gone, crash still possible</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Fixed</h4>
+              <pre><code class="language-typescript">const price = (chai.price ?? 0).toFixed(2);
+// or, if truly blocked:
+// @ts-expect-error - price comes from legacy API, tracked #42
+const price2 = chai.price.toFixed(2);</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">ignore vs expect-error</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Why is <code>@ts-expect-error</code> better than <code>@ts-ignore</code>?</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Think about what happens when the underlying error is fixed.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// @ts-ignore: hides ANY error, forever, silently.
+// @ts-expect-error: fails if there is NO error below it.
+// When the bug is fixed upstream, @ts-ignore stays silent,
+// @ts-expect-error reports "unused directive" → you remove it.</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Replace a cast</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Rewrite without <code>as any</code>:</p>
+              <pre><code class="language-typescript">const el = document.getElementById("input") as any;
+el.value = "x";</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>getElementById</code> returns <code>HTMLElement | null</code>; narrow to an input.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">const el = document.getElementById("input");
+if (el instanceof HTMLInputElement) el.value = "x";
+// or: (el as HTMLInputElement | null)?.value = "x"  ← cast after knowing the id</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ Turning On <code>strict</code> All at Once</h3>
+          <p>Enabling <code>strict</code> on a 50k-line JS codebase produces thousands of errors and demoralizes the team. Ratchet one flag at a time.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ All or nothing</h4>
+              <pre><code class="language-json">{ "strict": true }
+// 2,400 errors on day one
+// → "we'll fix them later" → never</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ One flag at a time</h4>
+              <pre><code class="language-json">{ "strictNullChecks": true }
+// fix ~300 errors, merge
+{ "strictNullChecks": true, "noImplicitAny": true }
+// ... finish with { "strict": true }</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Order the flags</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Which strict sub-flag usually comes first, and why: <code>strictNullChecks</code> or <code>noImplicitAny</code>?</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Which one catches real null crashes, and which one mostly requires adding annotations?</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// strictNullChecks first: it prevents real crashes (undefined access)
+// and its errors are usually genuine bugs.
+// noImplicitAny after: its errors are mostly "add an annotation",
+// mechanical but numerous.</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">4</span> <span class="ex-title">Fix strictNullChecks</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Fix without a cast:</p>
+              <pre><code class="language-typescript">function len(s?: string) { return s.length; }</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>s</code> is <code>string | undefined</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">function len(s?: string): number { return s?.length ?? 0; }
+// or: if (!s) return 0; return s.length;</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ Typing the Entry Point First</h3>
+          <p>The entry point imports everything, so it depends on every untyped file. Convert it last, not first.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ main.ts first</h4>
+              <pre><code>main.ts imports 40 untyped modules
+→ every boundary is implicit any
+→ you "fix" it with casts</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ main.ts last</h4>
+              <pre><code>utils → services → hooks → components
+→ by the time you reach main.ts,
+everything it imports is typed</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">5</span> <span class="ex-title">Which file next?</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>You have <code>utils/date.js</code> (no imports), <code>App.vue</code> (imports 10 files), <code>api/client.js</code> (imports 3). Which do you convert first?</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Fewest dependencies first.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// utils/date.js → api/client.js → App.vue
+// Leaf first: zero imports, instant win, and the files above inherit its types.</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">6</span> <span class="ex-title">Mixed JS/TS imports</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p><code>app.ts</code> imports <code>legacy.js</code> which has no JSDoc. What is the type of the import, and how do you improve it without converting the file?</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> With <code>allowJs</code> + <code>checkJs: false</code>, what does TS know?</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// Without checkJs, legacy.js is typed loosely (any-ish exports).
+// Improve without renaming:
+// 1) add // @ts-check at the top of legacy.js
+// 2) add JSDoc: /** @param {string} id @returns {Promise&lt;User&gt;} */
+// 3) (or create legacy.d.ts declaring its exports)</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ Losing Tests Along the Way</h3>
+          <p>Tests written for JS may stop compiling when the source changes shape. Convert tests together with their file, or they silently get deleted.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ "We'll fix tests later"</h4>
+              <pre><code>source converted, tests red,
+"skip for now" → deleted in a month</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Same PR, tests green</h4>
+              <pre><code>rename source + test together,
+fix types, keep the suite passing</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">7</span> <span class="ex-title">Test compile error</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>After <code>applyDiscount</code> changed to return <code>Chai</code> instead of a plain object, a test fails to compile. What do you do?</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Update the test's fixture to the new type rather than casting.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// Update the test data to the real type via the factory:
+const result = applyDiscount(makeChai({ price: 200 }), 10);
+expect(result.price).toBe(180);
+// Do NOT: expect(applyDiscount({} as Chai, 10))... // cast hides the break</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">8</span> <span class="ex-title">CI gate</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Write the npm script and CI check that prevents new type errors while the migration is in progress.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>tsc --noEmit</code>, plus a baseline count if you can't be clean yet.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-json">// package.json
+{ "scripts": { "typecheck": "tsc --noEmit" } }</code></pre>
+              <pre><code class="language-bash"># CI: fail if errors increase
+CURRENT=$(npx tsc --noEmit 2&gt;&amp;1 | grep -c "error TS" || true)
+BASELINE=42   # stored in repo
+[ "$CURRENT" -le "$BASELINE" ] || { echo "Type errors grew: $CURRENT &gt; $BASELINE"; exit 1; }</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>⚖️ Never break the build</h4>
+            <p>allowJs + one file per PR + green tests. Migration is a renovation, not a rewrite.</p>
+          </div>
+          <div class="card">
+            <h4>⬆️ Ratchet strictness</h4>
+            <p>strictNullChecks → noImplicitAny → strict. Never turn a flag back off.</p>
+          </div>
+          <div class="card">
+            <h4>🧗 Bottom-up</h4>
+            <p>Leaves first (utils), entry last. Each converted file types the ones above it.</p>
+          </div>
+          <div class="card">
+            <h4>📝 JSDoc bridges</h4>
+            <p><code>@ts-check</code> + JSDoc types a JS file in place; rename later.</p>
+          </div>
+          <div class="card">
+            <h4>💳 any is debt</h4>
+            <p>Mark it (TODO + issue), prefer <code>unknown</code> + narrowing, never bare <code>as any</code>.</p>
+          </div>
+          <div class="card">
+            <h4>🚪 Escapes are exceptions</h4>
+            <p><code>@ts-expect-error</code> with a reason beats <code>@ts-ignore</code>; <code>@ts-nocheck</code> is a last resort, tracked and removed.</p>
+          </div>
+        </div>
+        <div class="mental-model">
+          <h4>💡 Mental Model</h4>
+          <p>"Migrate the code, not the team's morale: small, green, ratcheting steps finish; big-bang rewrites become the second rewrite."</p>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#takeaways">← Key Takeaways</a></span>
+        <span><a href="#study-notes">Next: Study Notes &amp; Sources →</a></span>
+      </div>
+
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Pair this guide with the per-topic notes, then go deeper with these references.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-migration-strategy.html">01 · Migration Strategy</a></h4><p>allowJs/checkJs, bottom-up order, strictness ratchet.</p></div>
+          <div class="card"><h4><a href="notes/02-jsdoc-and-any-debt.html">02 · JSDoc &amp; any Debt</a></h4><p>Typing JS in place, tracking and paying down any.</p></div>
+          <div class="card"><h4><a href="notes/03-fixing-common-errors.html">03 · Fixing Common Errors</a></h4><p>The top strict-mode errors and their honest fixes.</p></div>
+          <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>The migration checklist on one page.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/migrating-from-javascript.html" target="_blank" rel="noopener">TypeScript Handbook — Migrating from JavaScript</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html" target="_blank" rel="noopener">TypeScript Handbook — JSDoc Supported Types</a></li>
+          <li><a href="https://www.typescriptlang.org/tsconfig/" target="_blank" rel="noopener">TSConfig Reference</a> (<code>allowJs</code>, <code>checkJs</code>, <code>strict</code> family)</li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html" target="_blank" rel="noopener">TypeScript Handbook — Narrowing</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-4.html" target="_blank" rel="noopener">TypeScript 4.4 Release Notes</a> (<code>unknown</code> in catch, under strict)</li>
+          <li><a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener">TypeScript Playground</a> — experiment with every snippet</li>
+        </ul>
+
+        <div class="callout">
+          <p>Previous: <a href="../16-testing-typed-code/index.html">16 · Testing Typed Code</a> · You've reached the end of the series 🎉 <a href="../index.html">Back to the hub</a>.</p>
+        </div>
+      </section>
+
+      <footer>
+        <p>Part of the <a href="../index.html">TypeScript Learning Guide</a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    function showSolution(btn){
+      var details=btn.closest('details');
+      var sol=details.querySelector('.exercise-solution');
+      sol.hidden=false; btn.style.display='none';
+    }
+    function hideSolution(btn){
+      var details=btn.closest('details');
+      var sol=details.querySelector('.exercise-solution');
+      sol.hidden=true;
+      var show=details.querySelector('.btn-show'); if(show) show.style.display='inline-flex';
+    }
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

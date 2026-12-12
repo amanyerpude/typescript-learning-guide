@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>06 · Understanding Unions &amp; Any — Learning Guide</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6a7282;
+      --code-bg: #f8f9fa;
+      --border: #e1e4e8;
+      --accent: #2b6cb0;
+      --accent-soft: #ebf4ff;
+      --success: #276749;
+      --success-soft: #f0fff4;
+      --warning: #b7791f;
+      --warning-soft: #fffaf0;
+      --error: #c53030;
+      --error-soft: #fff5f5;
+      --card-bg: #fafafa;
+      --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --code-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: #1a3a5c;
+      --success: #3fb950;
+      --success-soft: #0d2818;
+      --warning: #d29922;
+      --warning-soft: #2d2006;
+      --error: #f85149;
+      --error-soft: #2d1010;
+      --card-bg: #161b22;
+      --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+
+    /* Layout */
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+
+    /* Header */
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+
+    /* Progress bar */
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+
+    /* TOC */
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    .toc .toc-l2 { padding-left: 1rem; font-size: 0.82rem; }
+
+    /* Sections */
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+
+    /* Articles */
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+
+    /* Cards grid */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+    /* Mental model callout */
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+
+    /* Diagram */
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+
+    /* Code blocks */
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code[class*="language-"], :not(pre) > code {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.15em 0.4em; font-size: 0.9em;
+    }
+
+    /* Code annotations (CSS-only tooltips) */
+    .annotated { position: relative; cursor: help; }
+    .annotated::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 0.4rem 0.75rem; border-radius: 4px;
+      font-size: 0.78rem; white-space: nowrap; pointer-events: none; opacity: 0;
+      transition: opacity 0.2s; z-index: 10; font-style: normal;
+    }
+    .annotated:hover::after { opacity: 1; }
+
+    /* Framework examples */
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+
+    /* Comparison (wrong vs right) */
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+
+    /* Exercise accordions */
+    .exercise {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 1rem; overflow: hidden;
+    }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem;
+      list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty {
+      font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px;
+      font-weight: 500; text-transform: uppercase;
+    }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+
+    /* Noscript warning */
+.noscript-warning {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.noscript-warning a { color: var(--accent); font-weight: 600; }
+
+    /* Playground button */
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+
+    /* Next / Prev navigation */
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+
+    /* Print styles */
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .interactive,
+      .btn-show, .btn-hide, .exercise summary::before,
+      footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      .toc { display: block !important; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 50%; width: 44px; height: 44px;
+      font-size: 1.2rem; cursor: pointer; display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 100;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .scroll-top:hover { transform: scale(1.1); opacity: 0.9; }
+    .scroll-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+  </style>
+
+  <!-- Theme init (prevents flash) -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>06 · Understanding Unions &amp; Any</h1>
+      <p class="subtitle">A Beginner-Friendly Guide to Union Types, Type Narrowing, and the <code>any</code> Escape Hatch</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <!-- ===== TOC ===== -->
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+
+      <!-- ===== SECTION 1: Key Concepts ===== -->
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+
+        <!-- Concept 1: Union Types -->
+        <article id="concept-unions">
+          <h3>Union Types</h3>
+          <p>Union types let you declare that a value can be <strong>one of several types</strong>, separated by the pipe (<code>|</code>) symbol. They give TypeScript options while keeping things safe.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"Think of a union type as a multiple-choice question — the value can be any one of the listed options, but nothing else. At the fork in the road, only the paths you've declared are valid."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="ufork" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+              <rect x="175" y="10" width="150" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="35" text-anchor="middle" font-size="13" fill="var(--text)" font-weight="600">value: string | number | boolean</text>
+
+              <line x1="200" y1="50" x2="100" y2="95" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ufork)"/>
+              <line x1="250" y1="50" x2="250" y2="95" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ufork)"/>
+              <line x1="300" y1="50" x2="400" y2="95" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ufork)"/>
+
+              <rect x="35" y="100" width="130" height="40" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="100" y="125" text-anchor="middle" font-size="12" fill="var(--text)">string branch</text>
+
+              <rect x="185" y="100" width="130" height="40" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="250" y="125" text-anchor="middle" font-size="12" fill="var(--text)">number branch</text>
+
+              <rect x="335" y="100" width="130" height="40" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="400" y="125" text-anchor="middle" font-size="12" fill="var(--text)">boolean branch</text>
+
+              <text x="250" y="170" text-anchor="middle" font-size="10" fill="var(--muted)">The type checker follows the correct branch based on the actual value</text>
+            </svg>
+            <figcaption>Union types as a fork in the road — only the declared paths are valid</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Union Syntax</h4>
+            <pre><code class="language-typescript">// Literal union — value must be one of these specific strings
+type Status = "idle" | "loading" | "success" | "error";
+
+// Type union — value can be a string or a number
+type ID = string | number;
+
+// Function accepting a union
+function formatId(id: ID): string {
+  if (typeof id === "string") return id.toUpperCase();
+  return id.toFixed(0); // TypeScript knows id is number here
+}
+
+formatId("user-123"); // ✅ "USER-123"
+formatId(42);         // ✅ "42"
+formatId(true);       // ❌ Error: boolean is not assignable to ID</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Union Prop Type</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Define props with a literal union
+const props = defineProps&lt;{
+  variant: 'primary' | 'secondary' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+}&gt;();
+
+// TypeScript errors if you pass an invalid variant
+// &lt;MyButton variant="warning" /&gt; → ❌ Error!
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button :class="[variant, size]"&gt;
+    &lt;slot /&gt;
+  &lt;/button&gt;
+&lt;/template&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Union State</div>
+            <pre><code class="language-tsx">import { useState } from 'react'
+
+type FetchStatus = "idle" | "loading" | "success" | "error";
+
+function useData() {
+  const [status, setStatus] = useState&lt;FetchStatus&gt;("idle");
+
+  // Only valid status strings are allowed:
+  setStatus("loading");  // ✅
+  setStatus("done");     // ❌ Error: "done" is not a FetchStatus
+
+  return { status, setStatus };
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2: Type Narrowing -->
+        <article id="concept-narrowing">
+          <h3>Type Narrowing</h3>
+          <p>Type narrowing is how TypeScript refines a broad type into a more specific one based on your code's logic. Checks like <code>typeof</code>, <code>instanceof</code>, <code>in</code>, and <code>Array.isArray</code> act as "type guards" that prove a value's type.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"TypeScript is like a bouncer checking ID — before you access a drink (a property or method), the bouncer verifies who you are. The <code>if</code> check is the ID scan. Once the scan passes, TypeScript knows exactly what it's dealing with."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="narrown" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+              <rect x="150" y="10" width="200" height="35" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="32" text-anchor="middle" font-size="12" fill="var(--text)" font-weight="600">string | number</text>
+
+              <polygon points="250,60 180,95 320,95" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="250" y="83" text-anchor="middle" font-size="10" fill="var(--warning)" font-weight="600">typeof check</text>
+
+              <line x1="160" y1="95" x2="100" y2="135" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#narrown)"/>
+              <line x1="340" y1="95" x2="400" y2="135" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#narrown)"/>
+
+              <rect x="25" y="140" width="150" height="35" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="100" y="162" text-anchor="middle" font-size="12" fill="var(--text)">string (narrowed)</text>
+
+              <rect x="325" y="140" width="150" height="35" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="400" y="162" text-anchor="middle" font-size="12" fill="var(--text)">number (narrowed)</text>
+
+              <text x="250" y="195" text-anchor="middle" font-size="10" fill="var(--muted)">A type guard narrows the union into one specific type</text>
+            </svg>
+            <figcaption>Type narrowing funnels a broad union into a specific type</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Narrowing with Type Guards</h4>
+            <pre><code class="language-typescript">function handleResult(result: string | string[]) {
+  // typeof guard
+  if (typeof result === "string") {
+    return result.toUpperCase();  // result: string
+  }
+  // Array.isArray guard
+  if (Array.isArray(result)) {
+    return result.join(", ");     // result: string[]
+  }
+  // in guard
+  if ("length" in result) {
+    return result.length;         // result: string | string[]
+  }
+}
+
+// Truthiness narrowing
+function printMessage(msg?: string) {
+  if (msg) {
+    console.log(msg.toUpperCase());  // msg: string (not undefined)
+  }
+}</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Narrowing Route Params</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+const param: unknown = route.params.id
+
+// Narrow before using
+function asNumber(value: unknown): number {
+  if (typeof value === 'string' && /^\d+$/.test(value)) {
+    return Number(value)
+  }
+  throw new Error('Invalid route param')
+}
+
+const userId = asNumber(param)  // ✅ Safe number
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Narrowing API Response</div>
+            <pre><code class="language-tsx">interface User { id: number; name: string }
+
+// Custom type guard
+function isUser(data: unknown): data is User {
+  return (
+    typeof data === "object" && data !== null &&
+    "id" in data && typeof (data as any).id === "number" &&
+    "name" in data && typeof (data as any).name === "string"
+  );
+}
+
+async function getUser(): Promise&lt;User&gt; {
+  const res = await fetch("/api/user");
+  const data: unknown = await res.json();
+
+  if (isUser(data)) {
+    return data;  // ✅ Narrowed to User
+  }
+  throw new Error("Invalid user data");
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3: The `any` Escape Hatch -->
+        <article id="concept-any">
+          <h3>The <code>any</code> Escape Hatch</h3>
+          <p><code>any</code> is TypeScript's "I give up" type — it turns off all type checking on that value. The safer alternative is <code>unknown</code>, which forces you to prove the type before using it.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"<code>any</code> is like taking the 'skip' button on a test — you get no feedback on whether you're right or wrong. <code>unknown</code> is like writing out your work — TypeScript checks every step before giving you the answer."</p>
+          </div>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ <code>any</code> — No Safety</h4>
+              <pre><code class="language-typescript">function parse(data: any) {
+  return data.foo.bar.baz;
+  // No compile error! But crashes at runtime
+  // if data is wrong shape.
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ <code>unknown</code> — Safe</h4>
+              <pre><code class="language-typescript">function parse(data: unknown) {
+  if (
+    typeof data === "object" && data !== null &&
+    "foo" in data
+  ) {
+    const obj = data as Record&lt;string, unknown&gt;;
+    if (typeof obj.foo === "object" && obj.foo !== null &&
+        "bar" in obj.foo && "baz" in (obj.foo as any)) {
+      return (obj.foo as any).baz;
+    }
+  }
+  throw new Error("Invalid shape");
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="code-example">
+            <h4>How <code>any</code> Propagates</h4>
+            <pre><code class="language-typescript">// ❌ any infects everything it touches
+const data: any = await fetch("/api/user").then(r =&gt; r.json());
+const name: string = data.name;  // No error even if data is wrong
+console.log(name.toUpperCase()); // Crashes at runtime if name is undefined
+
+// ✅ unknown forces narrowing
+const data: unknown = await fetch("/api/user").then(r =&gt; r.json());
+// const name: string = data.name; // ❌ Error: Object is of type 'unknown'</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Prefer Typed Emits over <code>any</code></div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// ❌ Avoid: untyped emits
+// const emit = defineEmits(['update'])
+
+// ✅ Prefer: typed emits with union
+const emit = defineEmits&lt;{
+  (e: 'update', value: string | number): void
+  (e: 'submit', payload: { id: number; data: string }): void
+}&gt;()
+
+emit('update', 42)       // ✅ OK
+emit('update', true)     // ❌ Error: boolean not allowed
+emit('submit', { id: 1, data: 'hello' }) // ✅
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Avoid <code>any</code> in State</div>
+            <pre><code class="language-tsx">// ❌ Avoid: any in state
+// const [data, setData] = useState&lt;any&gt;(null);
+
+// ✅ Prefer: typed state
+interface User { id: number; name: string }
+const [data, setData] = useState&lt;User | null&gt;(null);
+
+// Or for truly unknown data, use unknown:
+const [raw, setRaw] = useState&lt;unknown&gt;(null);
+// Narrow before use:
+if (raw && typeof raw === "object" && "id" in raw) {
+  console.log((raw as User).id); // Safe after narrowing
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 4: Discriminated Unions -->
+        <article id="concept-discriminated">
+          <h3>Discriminated Unions</h3>
+          <p>A discriminated union combines union types with a literal type property (the "discriminant" or "tag"). Each member of the union shares the same discriminant property with a unique literal value, so TypeScript can narrow the entire object by checking that one field.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A discriminated union is like a tagged envelope — the label on the outside (<code>status</code>) tells you exactly what's inside. When you see 'Success', you know there's data inside. When you see 'Error', you know there's an error message."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 160" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <rect x="10" y="10" width="150" height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="85" y="35" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">{ status: "loading" }</text>
+              <text x="85" y="52" text-anchor="middle" font-size="9" fill="var(--muted)">no data — show spinner</text>
+
+              <rect x="175" y="10" width="150" height="55" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="250" y="35" text-anchor="middle" font-size="11" fill="var(--success)" font-weight="600">{ status: "success" }</text>
+              <text x="250" y="52" text-anchor="middle" font-size="9" fill="var(--muted)">has data — show content</text>
+
+              <rect x="340" y="10" width="150" height="55" rx="8" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5"/>
+              <text x="415" y="35" text-anchor="middle" font-size="11" fill="var(--error)" font-weight="600">{ status: "error" }</text>
+              <text x="415" y="52" text-anchor="middle" font-size="9" fill="var(--muted)">has error — show message</text>
+
+              <text x="250" y="120" text-anchor="middle" font-size="11" fill="var(--muted)">Each variant shares the same key ("status") but different payloads</text>
+
+              <line x1="85" y1="65" x2="85" y2="130" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4"/>
+              <line x1="250" y1="65" x2="250" y2="130" stroke="var(--success)" stroke-width="1" stroke-dasharray="4"/>
+              <line x1="415" y1="65" x2="415" y2="130" stroke="var(--error)" stroke-width="1" stroke-dasharray="4"/>
+            </svg>
+            <figcaption>Discriminated union — the <code>status</code> label tells you what payload to expect</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Discriminated Union Pattern</h4>
+            <pre><code class="language-typescript">// Each variant shares the "status" discriminant
+type Result&lt;T&gt; =
+  | { status: "loading" }
+  | { status: "success"; data: T }
+  | { status: "error"; error: string };
+
+function handleResult&lt;T&gt;(result: Result&lt;T&gt;) {
+  // Switch on the discriminant — TypeScript narrows in each case
+  switch (result.status) {
+    case "loading":
+      console.log("Loading...");
+      break;
+    case "success":
+      console.log(result.data);  // ✅ Narrowed: data exists
+      break;
+    case "error":
+      console.error(result.error);  // ✅ Narrowed: error exists
+      break;
+  }
+}
+
+// Usage — TypeScript enforces correct shapes
+const loading: Result&lt;number[]&gt; = { status: "loading" };
+const success: Result&lt;number[]&gt; = { status: "success", data: [1, 2, 3] };
+const error: Result&lt;number[]&gt; = { status: "error", error: "Failed" };</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Async State Composable</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+type AsyncState&lt;T&gt; =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'success'; data: T }
+  | { status: 'error'; error: string }
+
+const state = ref&lt;AsyncState&lt;User[]&gt;&gt;({ status: 'idle' })
+
+async function fetchUsers() {
+  state.value = { status: 'loading' }
+  try {
+    const data = await api.getUsers()
+    state.value = { status: 'success', data }
+  } catch (e) {
+    state.value = { status: 'error', error: String(e) }
+  }
+}
+
+// In template, narrow by status:
+// &lt;div v-if="state.status === 'loading'"&gt;Loading...&lt;/div&gt;
+// &lt;div v-else-if="state.status === 'success'"&gt;{{ state.data }}&lt;/div&gt;
+// &lt;div v-else-if="state.status === 'error'"&gt;{{ state.error }}&lt;/div&gt;
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — useReducer with Discriminated Actions</div>
+            <pre><code class="language-tsx">import { useReducer } from 'react'
+
+// Discriminated action union
+type Action =
+  | { type: 'increment'; amount: number }
+  | { type: 'decrement'; amount: number }
+  | { type: 'reset' };
+
+function reducer(state: number, action: Action): number {
+  switch (action.type) {
+    case 'increment':
+      return state + action.amount;  // ✅ narrowed
+    case 'decrement':
+      return state - action.amount;  // ✅ narrowed
+    case 'reset':
+      return 0;                      // ✅ no amount, and that's fine
+  }
+}
+
+function Counter() {
+  const [count, dispatch] = useReducer(reducer, 0);
+  dispatch({ type: 'increment', amount: 5 }); // ✅
+  dispatch({ type: 'reset' });                 // ✅
+  // dispatch({ type: 'increment', amount: "5" }); // ❌ Error!
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <!-- ===== SECTION 2: Practical Workflow ===== -->
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">Follow these steps every time you work with unions or uncertain data. They form a habit that prevents <code>any</code>-related bugs before they reach production.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Model with Unions First</h3>
+          <p>Before reaching for <code>any</code>, ask: "What are the possible shapes this value can have?" Write them as a union. Unions are <strong>self-documenting</strong> — they tell readers exactly what to expect.</p>
+          <pre><code class="language-typescript">// ❌ Start with any — loses all type safety
+// function getUser(id: number): any { ... }
+
+// ✅ Model as a union — clear intent
+type UserResult =
+  | { found: true; user: { id: number; name: string } }
+  | { found: false };
+
+function getUser(id: number): UserResult {
+  const user = database.find(u =&gt; u.id === id);
+  return user
+    ? { found: true, user }
+    : { found: false };
+}</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Model Component States</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Model the component's visual states as a discriminated union
+type ViewState =
+  | { kind: 'empty' }
+  | { kind: 'list'; items: string[] }
+  | { kind: 'detail'; selected: string }
+
+const state = ref&lt;ViewState&gt;({ kind: 'empty' })
+
+function selectItem(item: string) {
+  state.value = { kind: 'detail', selected: item }
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Model Fetch States</div>
+            <pre><code class="language-tsx">type FetchState&lt;T&gt; =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'success'; data: T }
+  | { status: 'error'; error: string }
+
+function useFetch&lt;T&gt;(url: string) {
+  const [state, setState] = useState&lt;FetchState&lt;T&gt;&gt;({ status: 'idle' });
+  // ... fetch logic sets states
+  return state;
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Narrow Before You Access</h3>
+          <p>Never access properties on a union-typed value without narrowing first. Use <code>typeof</code>, <code>in</code>, <code>instanceof</code>, or a custom type guard to prove the type before using branch-specific properties.</p>
+          <pre><code class="language-typescript">// ❌ Wrong — accessing property without narrowing
+function getName(user: { name: string } | { username: string }) {
+  return user.name; // Error: Property 'name' does not exist on type
+}
+
+// ✅ Right — narrow with 'in' guard
+function getName(user: { name: string } | { username: string }) {
+  if ("name" in user) {
+    return user.name;     // ✅ narrowed
+  }
+  return user.username;   // ✅ narrowed
+}</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Narrow Events</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+const emit = defineEmits&lt;{
+  (e: 'select', id: number): void
+  (e: 'update', value: string): void
+}&gt;
+
+function handleEvent(event: { kind: 'select'; id: number } | { kind: 'update'; value: string }) {
+  if (event.kind === 'select') {
+    emit('select', event.id)       // ✅ narrowed
+  } else {
+    emit('update', event.value)    // ✅ narrowed
+  }
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Narrow Before Render</div>
+            <pre><code class="language-tsx">type View =
+  | { kind: 'list'; items: string[] }
+  | { kind: 'detail'; item: string };
+
+function App() {
+  const [view, setView] = useState&lt;View&gt;({ kind: 'list', items: [] });
+
+  if (view.kind === 'list') {
+    return &lt;List items={view.items} /&gt;;  // ✅ narrowed
+  }
+  return &lt;Detail item={view.item} /&gt;;      // ✅ narrowed
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Use <code>unknown</code> Over <code>any</code></h3>
+          <p>For external data (API responses, user input, <code>JSON.parse</code>), <strong>always</strong> start as <code>unknown</code>. This forces you to write validation logic before accessing properties, keeping your code safe from unexpected shapes.</p>
+          <pre><code class="language-typescript">// ❌ any — TypeScript trusts blindly
+const data: any = await res.json();
+console.log(data.user.name.toUpperCase()); // Runtime crash if missing
+
+// ✅ unknown — TypeScript forces a guard
+const data: unknown = await res.json();
+
+function isUser(obj: unknown): obj is { id: number; name: string } {
+  return (
+    typeof obj === "object" && obj !== null &&
+    "id" in obj && typeof (obj as any).id === "number" &&
+    "name" in obj && typeof (obj as any).name === "string"
+  );
+}
+
+if (isUser(data)) {
+  console.log(data.name.toUpperCase()); // ✅ Safe
+}</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — External Data as unknown</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Route params, API responses, localStorage — all start as unknown
+function loadFromStorage(key: string): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null')
+  } catch {
+    return null
+  }
+}
+
+const raw = loadFromStorage('preferences')
+// Narrow before use
+if (raw && typeof raw === 'object' && 'theme' in raw) {
+  const prefs = raw as { theme: string }
+  applyTheme(prefs.theme)
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — API Response as unknown</div>
+            <pre><code class="language-tsx">async function fetchJSON&lt;T&gt;(url: string): Promise&lt;T&gt; {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const raw: unknown = await res.json();  // start as unknown
+
+  // In a real app, validate with a schema library
+  return raw as T;  // cast is safe only after validation
+}
+
+// Usage — type-safe from the start
+const user = await fetchJSON&lt;User&gt;("/api/user"); // User, not any</code></pre>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <!-- ===== SECTION 3: Common Gotchas ===== -->
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">These are the traps beginners fall into when working with unions, narrowing, and <code>any</code>. Learn them now and save hours of debugging later.</p>
+
+        <!-- Gotcha 1 -->
+        <article class="gotcha">
+          <h3>⚠️ Overly Broad Unions</h3>
+          <p>Using <code>string</code> when you mean a small set of literal values misses the point of unions. A broad union like <code>string | number | boolean | null | undefined[]</code> is almost as dangerous as <code>any</code> — it doesn't constrain your values meaningfully.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Too Broad</h4>
+              <pre><code class="language-typescript">// This doesn't help — anything could match
+type Status = string;
+
+function setStatus(s: Status) {
+  // any string is accepted
+}
+setStatus("everything-is-fine"); // No error</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Narrow Literals</h4>
+              <pre><code class="language-typescript">// TypeScript enforces exact values
+type Status = "idle" | "loading" | "success" | "error";
+
+function setStatus(s: Status) {
+  // Only the four values are valid
+}
+setStatus("everything-is-fine"); // ❌ Error!</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">Narrow this overly broad union</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This union is too broad. Convert it to a literal union with exactly the right values:</p>
+              <pre><code class="language-typescript">// TODO: Change this to only allow "small", "medium", "large"
+type Size = string;
+
+function setSize(s: Size) {
+  console.log(`Size: ${s}`);
+}
+
+setSize("small");     // should be ✅
+setSize("extra-large"); // should be ❌</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Replace <code>string</code> with a literal union: <code>"small" | "medium" | "large"</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">type Size = "small" | "medium" | "large";
+
+function setSize(s: Size) {
+  console.log(`Size: ${s}`);
+}
+
+setSize("small");     // ✅
+setSize("medium");    // ✅
+setSize("large");     // ✅
+// setSize("extra-large"); // ❌ Error!</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 2 -->
+        <article class="gotcha">
+          <h3>⚠️ <code>any</code> Silently Propagates</h3>
+          <p><code>any</code> is contagious — if a function parameter or API response is typed as <code>any</code>, every value derived from it also becomes <code>any</code>. You lose type checking everywhere downstream.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ <code>any</code> Propagates</h4>
+              <pre><code class="language-typescript">function parse(data: any) {
+  // data is any
+  const user = data.user;  // any
+  const name = user.name;  // any
+  return name.toUpperCase(); // any — no error even if name is undefined
+}
+
+parse({});  // Runtime crash: Cannot read properties of undefined</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ <code>unknown</code> Stops Propagation</h4>
+              <pre><code class="language-typescript">function parse(data: unknown) {
+  // data is unknown — can't access properties without narrowing
+  // const user = data.user; // ❌ Error: Object is of type 'unknown'
+  if (
+    typeof data === "object" && data !== null &&
+    "user" in data && data.user !== null &&
+    typeof data.user === "object"
+  ) {
+    const name = (data.user as { name: string }).name;
+    return name.toUpperCase();
+  }
+  throw new Error("Invalid data");
+}</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Trace and fix the <code>any</code> infection</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>This function has an <code>any</code> parameter that propagates. Replace <code>any</code> with <code>unknown</code> and add proper narrowing:</p>
+              <pre><code class="language-typescript">// Fix: replace 'any' with 'unknown' and add validation
+function processResponse(data: any): string {
+  return data.result.data.items[0].title.toUpperCase();
+}
+
+// Test with valid data:
+const valid = {
+  result: { data: { items: [{ title: "Hello" }] } }
+};
+console.log(processResponse(valid)); // Should print "HELLO"
+
+// Test with invalid data:
+// processResponse({}); // Should compile error, not runtime crash</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Change <code>data: any</code> to <code>data: unknown</code>, then add nested checks with <code>typeof</code>, <code>in</code>, and <code>Array.isArray</code> to validate the structure before accessing properties.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">function isItem(obj: unknown): obj is { title: string } {
+  return (
+    typeof obj === "object" && obj !== null &&
+    "title" in obj && typeof (obj as any).title === "string"
+  );
+}
+
+function processResponse(data: unknown): string {
+  if (
+    typeof data === "object" && data !== null &&
+    "result" in data && typeof (data as any).result === "object" &&
+    (data as any).result !== null &&
+    "data" in (data as any).result &&
+    typeof (data as any).result.data === "object" &&
+    (data as any).result.data !== null &&
+    "items" in (data as any).result.data &&
+    Array.isArray((data as any).result.data.items) &&
+    (data as any).result.data.items.length > 0 &&
+    isItem((data as any).result.data.items[0])
+  ) {
+    return (data as any).result.data.items[0].title.toUpperCase();
+  }
+  throw new Error("Invalid response shape");
+}
+
+console.log(processResponse({
+  result: { data: { items: [{ title: "Hello" }] } }
+})); // "HELLO" ✅
+// processResponse({}); // ❌ Compile error — unknown not assignable</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 3 -->
+        <article class="gotcha">
+          <h3>⚠️ Forgetting to Narrow</h3>
+          <p>Even after you define a discriminated union, you still need to <strong>narrow before you access</strong> branch-specific properties. TypeScript doesn't infer which branch you want — you prove it with <code>if</code> / <code>switch</code> checks on the discriminant.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Access Without Narrowing</h4>
+              <pre><code class="language-typescript">type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "rect"; width: number; height: number };
+
+function area(s: Shape) {
+  return Math.PI * s.radius ** 2;
+  // ❌ Error: Property 'radius' does not exist on type 'Shape'
+  // (rect doesn't have radius)
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Narrow Before Access</h4>
+              <pre><code class="language-typescript">function area(s: Shape) {
+  if (s.kind === "circle") {
+    return Math.PI * s.radius ** 2;
+    // ✅ narrowed — radius exists
+  }
+  return s.width * s.height;
+  // ✅ narrowed — width and height exist
+}</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Fix the missing narrowing</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This discriminated union type has an error because the code accesses a property without narrowing. Fix it:</p>
+              <pre><code class="language-typescript">type Notification =
+  | { type: "email"; to: string; subject: string }
+  | { type: "sms"; phone: string; message: string };
+
+function send(n: Notification) {
+  // ❌ Error: Property 'to' does not exist on type 'Notification'
+  console.log(`Sending email to ${n.to}`);
+  console.log(`Subject: ${n.subject}`);
+
+  // Hint: narrow on n.type before accessing branch-specific props
+}</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Use <code>if (n.type === "email")</code> to narrow to the email branch first, then access <code>n.to</code> and <code>n.subject</code>. Add an <code>else</code> for the SMS branch.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">function send(n: Notification) {
+  if (n.type === "email") {
+    console.log(`Sending email to ${n.to}`);
+    console.log(`Subject: ${n.subject}`);
+  } else {
+    console.log(`Sending SMS to ${n.phone}`);
+    console.log(`Message: ${n.message}`);
+  }
+}</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#exercises">Next: Practice Exercises →</a></span>
+      </div>
+
+      <!-- ===== SECTION 4: Practice Exercises ===== -->
+      <section id="exercises">
+        <h2>Practice Exercises</h2>
+        <p class="section-intro">Try each exercise before revealing the answer. Struggling with a problem is how you build real understanding.</p>
+
+        <!-- Exercise 1 -->
+        <details class="exercise">
+          <summary><span class="ex-number">1</span> <span class="ex-title">Create and use a literal union type</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a union type <code>Priority</code> that allows only <code>"low"</code>, <code>"medium"</code>, or <code>"high"</code>. Then write a function that accepts it and returns a number (1 for low, 2 for medium, 3 for high):</p>
+            <pre><code class="language-typescript">// TODO: Define type Priority
+
+// TODO: Write function priorityWeight(p: Priority): number
+
+// Test cases:
+// priorityWeight("low")    → 1
+// priorityWeight("medium") → 2
+// priorityWeight("high")   → 3
+// priorityWeight("urgent")  → ❌ compile error</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Literal union: <code>"low" | "medium" | "high"</code>. Use a <code>switch</code> or object map in the function.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type Priority = "low" | "medium" | "high";
+
+function priorityWeight(p: Priority): number {
+  switch (p) {
+    case "low": return 1;
+    case "medium": return 2;
+    case "high": return 3;
+  }
+}
+
+console.log(priorityWeight("low"));    // 1
+console.log(priorityWeight("medium")); // 2
+console.log(priorityWeight("high"));   // 3
+// priorityWeight("urgent"); // ❌ Compile error</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 2 -->
+        <details class="exercise">
+          <summary><span class="ex-number">2</span> <span class="ex-title">Narrow with typeof</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Write a function that accepts <code>string | number</code>. If it's a string, return its length. If it's a number, return its string representation (using <code>.toString()</code>):</p>
+            <pre><code class="language-typescript">// TODO: Write function describe(value: string | number): string
+
+// Test:
+// describe("hello") → "hello has 5 characters"
+// describe(42)      → "42 is a number"
+// describe(true)    → ❌ compile error</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>typeof value === "string"</code> to narrow, then handle the number case in the else branch.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">function describe(value: string | number): string {
+  if (typeof value === "string") {
+    return `${value} has ${value.length} characters`;
+  }
+  return `${value.toString()} is a number`;
+}
+
+console.log(describe("hello")); // "hello has 5 characters"
+console.log(describe(42));      // "42 is a number"
+// describe(true);              // ❌ Compile error</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 3 -->
+        <details class="exercise">
+          <summary><span class="ex-number">3</span> <span class="ex-title">Replace any with a proper union</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>This API handler uses <code>any</code>. Refactor it to use a union type instead. The API can return two shapes: a success with <code>{ ok: true; data: number[] }</code> or an error with <code>{ ok: false; error: string }</code>:</p>
+            <pre><code class="language-typescript">// ❌ Refactor this to remove 'any'
+function handleApiResponse(response: any): string {
+  if (response.ok) {
+    return `Got ${response.data.length} items`;
+  }
+  return `Error: ${response.error}`;
+}</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Define a discriminated union with <code>{ ok: true; data: number[] } | { ok: false; error: string }</code>. Use <code>response.ok</code> as the discriminant.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type ApiResponse =
+  | { ok: true; data: number[] }
+  | { ok: false; error: string };
+
+function handleApiResponse(response: ApiResponse): string {
+  if (response.ok) {
+    return `Got ${response.data.length} items`;  // ✅ narrowed
+  }
+  return `Error: ${response.error}`;  // ✅ narrowed
+}
+
+// Usage:
+handleApiResponse({ ok: true, data: [1, 2, 3] }); // ✅
+handleApiResponse({ ok: false, error: "Not found" }); // ✅
+// handleApiResponse({ ok: true, error: "oops" }); // ❌ Error!</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 4 -->
+        <details class="exercise">
+          <summary><span class="ex-number">4</span> <span class="ex-title">Write a discriminated union</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a discriminated union <code>Result&lt;T&gt;</code> for a fetch operation with states: <code>"loading"</code>, <code>"success"</code> (with data), <code>"error"</code> (with error message). Then write a function that handles all three cases with a switch:</p>
+            <pre><code class="language-typescript">// TODO: Define Result&lt;T&gt; discriminated union
+
+// TODO: Write function handleResult&lt;T&gt;(result: Result&lt;T&gt;): string
+//    - "loading" → "Loading..."
+//    - "success" → "Got data: {data}"
+//    - "error"   → "Error: {error}"</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>status</code> as the discriminant. Each case in the switch narrows automatically — TypeScript knows what properties exist in each branch.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type Result&lt;T&gt; =
+  | { status: "loading" }
+  | { status: "success"; data: T }
+  | { status: "error"; error: string };
+
+function handleResult&lt;T&gt;(result: Result&lt;T&gt;): string {
+  switch (result.status) {
+    case "loading":
+      return "Loading...";
+    case "success":
+      return `Got data: ${JSON.stringify(result.data)}`;  // ✅ narrowed
+    case "error":
+      return `Error: ${result.error}`;  // ✅ narrowed
+  }
+}
+
+// Tests:
+console.log(handleResult({ status: "loading" }));
+console.log(handleResult({ status: "success", data: [1, 2, 3] }));
+console.log(handleResult({ status: "error", error: "Network failed" }));</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 5 -->
+        <details class="exercise">
+          <summary><span class="ex-number">5</span> <span class="ex-title">Fix narrowing on a discriminated union</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>This function should compute a string representation of a <code>Widget</code> union. Fix the narrowing so each branch is handled correctly:</p>
+            <pre><code class="language-typescript">type Widget =
+  | { kind: "text"; content: string; fontSize: number }
+  | { kind: "image"; url: string; alt: string }
+  | { kind: "button"; label: string; action: "submit" | "cancel" };
+
+function renderWidget(w: Widget): string {
+  // ❌ This fails: can't access w.content on image or button
+  return `&lt;div&gt;${w.content}&lt;/div&gt;`;
+
+  // TODO: Use a switch on w.kind to narrow
+  //   - "text"  → render content with fontSize
+  //   - "image" → render img tag with url + alt
+  //   - "button" → render button with label
+}</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Switch on <code>w.kind</code> — each case narrows to that specific variant. TypeScript will error if you access properties that don't exist in that branch.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">function renderWidget(w: Widget): string {
+  switch (w.kind) {
+    case "text":
+      return `&lt;div style="font-size:${w.fontSize}px"&gt;${w.content}&lt;/div&gt;`;
+    case "image":
+      return `&lt;img src="${w.url}" alt="${w.alt}" /&gt;`;
+    case "button":
+      return `&lt;button data-action="${w.action}"&gt;${w.label}&lt;/button&gt;`;
+  }
+}</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 6 -->
+        <details class="exercise">
+          <summary><span class="ex-number">6</span> <span class="ex-title">Convert any to unknown + guard</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>This fetch function returns <code>any</code>, losing all type safety. Convert it to return <code>unknown</code> and add a custom type guard for the expected shape:</p>
+            <pre><code class="language-typescript">interface Product {
+  id: number;
+  name: string;
+  price: number;
+}
+
+// ❌ Refactor to remove 'any'
+async function getProduct(id: number): Promise&lt;any&gt; {
+  const res = await fetch(`/api/products/${id}`);
+  const data: any = await res.json();
+  return data;
+}
+
+// TODO: Create a type guard 'isProduct'
+// TODO: Change the function to return Promise&lt;unknown&gt;
+// TODO: Use the guard before returning</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Write <code>function isProduct(obj: unknown): obj is Product</code> checking for <code>id</code> (number), <code>name</code> (string), <code>price</code> (number). Return the data only after the guard passes.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface Product {
+  id: number;
+  name: string;
+  price: number;
+}
+
+function isProduct(obj: unknown): obj is Product {
+  return (
+    typeof obj === "object" && obj !== null &&
+    "id" in obj && typeof (obj as any).id === "number" &&
+    "name" in obj && typeof (obj as any).name === "string" &&
+    "price" in obj && typeof (obj as any).price === "number"
+  );
+}
+
+async function getProduct(id: number): Promise&lt;unknown&gt; {
+  const res = await fetch(`/api/products/${id}`);
+  const data: unknown = await res.json();
+
+  if (isProduct(data)) {
+    return data; // ✅ Safe — narrowed to Product
+  }
+  throw new Error("Invalid product data");
+}
+
+// Usage — narrow at the call site
+const raw = await getProduct(1);
+if (isProduct(raw)) {
+  console.log(raw.name.toUpperCase()); // ✅ Safe
+}</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#exercises">← Practice Exercises</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <!-- ===== KEY TAKEAWAYS ===== -->
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>🔀 Unions = Choices</h4>
+            <p>Model exactly what's possible, nothing more. Prefer literal unions (<code>"a" | "b"</code>) over broad types (<code>string</code>) to let TypeScript catch invalid values at compile time.</p>
+          </div>
+          <div class="card">
+            <h4>🔍 Narrow Before You Act</h4>
+            <p>Always prove the type with <code>typeof</code>, <code>in</code>, <code>instanceof</code>, or a custom type guard before accessing branch-specific properties. TypeScript's control flow analysis does the rest.</p>
+          </div>
+          <div class="card">
+            <h4>🚫 <code>any</code> Hides Bugs</h4>
+            <p><code>any</code> turns off the type checker and silently infects everything it touches. Use <code>unknown</code> instead — it forces you to validate before using, keeping your code safe.</p>
+          </div>
+          <div class="card">
+            <h4>🏷️ Discriminated Unions Document Themselves</h4>
+            <p>A shared discriminant property (like <code>status</code> or <code>kind</code>) tells readers exactly what shape to expect. Switch on it and TypeScript narrows each branch automatically.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDY NOTES & SOURCES ===== -->
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Quick-revision notes for this topic — four short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-union-types.html">01 · Union Types</a></h4><p>Syntax, literals, assignment rules, common-members law, object unions, null/undefined, unions vs intersections.</p></div>
+          <div class="card"><h4><a href="notes/02-discriminated-unions.html">02 · Discriminated Unions</a></h4><p>Discriminant pattern, exhaustiveness with <code>never</code>, state machines, API results, why tagged beats loose.</p></div>
+          <div class="card"><h4><a href="notes/03-any-and-its-alternatives.html">03 · any &amp; Its Alternatives</a></h4><p>The escape hatch, propagation, type guards, predicates, <code>unknown</code>, framework examples.</p></div>
+          <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Everything on one page — unions, narrowing guards, discriminated unions, any vs unknown, gotchas.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <p>These notes are summaries in my own words — head to the originals for the full text and further reading.</p>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#union-types" target="_blank" rel="noopener">TypeScript Handbook — Union Types</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html" target="_blank" rel="noopener">TypeScript Handbook — Narrowing</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#any" target="_blank" rel="noopener">TypeScript Handbook — any</a></li>
+        </ul>
+      </section>
+
+      <!-- ===== FOOTER ===== -->
+      <!-- ===== TOPIC NAVIGATION ===== -->
+      <div class="section-nav">
+        <span><a href="../05-objects-and-utility-types/index.html">← 05 · Objects &amp; Utility Types</a></span>
+        <span><a href="../07-type-narrowing-and-type-guards/index.html">07 · Type Narrowing &amp; Type Guards →</a></span>
+      </div>
+
+      <footer>
+        <p>Reference: <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#union-types" target="_blank" rel="noopener">TypeScript Handbook — Union Types</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html" target="_blank" rel="noopener">Narrowing</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#any" target="_blank" rel="noopener"><code>any</code></a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+
+  <!-- Prism.js Core + Autoloader + Toolbar + Copy Button -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    // Configure Prism autoloader to find language grammars on CDN
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+
+  <!-- Custom JS -->
+  <script>
+    /* ─── Global Error Handler ─── */
+    window.addEventListener('error', function(e) {
+      console.warn('Non-critical error (interactive features may be limited):', e.message);
+    });
+
+    /* ─── Page Load Indicator ─── */
+    window.addEventListener('load', function() {
+      console.log('TypeScript Learning Guide loaded successfully');
+    });
+    (function themeManager() {
+      var toggle = document.getElementById('theme-toggle');
+      var prismLink = document.getElementById('prism-theme');
+      var root = document.documentElement;
+
+      function updatePrism(theme) {
+        prismLink.href = theme === 'dark'
+          ? 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css'
+          : 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';
+      }
+
+      // Init from storage or system preference
+      var current = root.getAttribute('data-theme');
+      toggle.textContent = current === 'dark' ? '☀️' : '🌙';
+      updatePrism(current);
+
+      toggle.addEventListener('click', function() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        updatePrism(next);
+      });
+
+      // React to system theme changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('theme')) {
+          var next = e.matches ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+          updatePrism(next);
+        }
+      });
+    })();
+
+    /* ─── TOC Builder ─── */
+    (function buildTOC() {
+      var tocList = document.getElementById('tocList');
+      var sections = document.querySelectorAll('section[id], article[id]');
+
+      sections.forEach(function(section) {
+        var heading = section.querySelector('h2, h3');
+        if (!heading) return;
+
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + section.id;
+        a.textContent = heading.textContent;
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+
+      // Active section highlighting
+      var tocLinks = tocList.querySelectorAll('a');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(function(link) { link.classList.remove('active'); });
+            var activeLink = document.querySelector('.toc a[href="#' + entry.target.id + '"]');
+            if (activeLink) activeLink.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-80px 0px -50% 0px' });
+
+      sections.forEach(function(section) { observer.observe(section); });
+    })();
+
+    /* ─── mobile TOC toggle ─── */
+    (function() {
+      var btn = document.getElementById('tocToggle');
+      var nav = document.getElementById('tocNav');
+      if (!btn || !nav) return;
+      btn.addEventListener('click', function() {
+        nav.classList.toggle('open');
+      });
+    })();
+
+    /* ─── Accordion: Show/Hide Solutions ─── */
+    function showSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = false;
+      if (showBtn) showBtn.style.display = 'none';
+      if (hint) hint.style.display = 'none';
+    }
+
+    function hideSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = true;
+      if (showBtn) showBtn.style.display = '';
+      if (hint) hint.style.display = '';
+    }
+
+    /* ─── Progress Bar ─── */
+    (function() {
+      var bar = document.getElementById('progressBar');
+      var sections = document.querySelectorAll('section');
+      window.addEventListener('scroll', function() {
+        var scrollTop = window.scrollY;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        bar.style.width = progress + '%';
+        // Show/hide scroll-to-top button
+        var scrollBtn = document.getElementById('scrollTop');
+        if (scrollBtn) {
+          if (scrollTop > 400) {
+            scrollBtn.classList.add('visible');
+          } else {
+            scrollBtn.classList.remove('visible');
+          }
+        }
+      });
+    })();
+  </script>
+  <!-- Scroll to top button -->
+  <button id="scrollTop" class="scroll-top" aria-label="Scroll to top" title="Back to top">↑</button>
+</body>
+</html>

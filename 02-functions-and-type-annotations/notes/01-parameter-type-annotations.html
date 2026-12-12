@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Parameter Type Annotations — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript parameter type annotations: syntax, function type expressions, contextual typing, call signatures, and common mistakes.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    .framework-label{font-size:.8rem;font-weight:600;margin:.5rem 0 .35rem}
+    .framework-label.vue{color:#41b883}
+    .framework-label.react{color:#61dafb}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 02 · Functions &amp; Type Annotations</a> · Notes</p>
+      <h1>Parameter Type Annotations</h1>
+      <p class="subtitle">Labeling what goes into the machine</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">A parameter annotation is an explicit type you write after a parameter name — <code>type: string</code>. It tells the compiler what may enter the function, so a wrong argument is caught before the code ever runs.</p>
+        <article>
+          <p>Think of a function as a vending machine. Each input slot only accepts certain coins, and the label above the slot says what belongs there. In plain JavaScript the machine accepts anything and fails later — quietly, at runtime, possibly after money has changed hands. In TypeScript the annotation is that label, and the compiler becomes the machine refusing the wrong coin up front.</p>
+          <p>This note is the first of five on functions. In the <a href="../index.html">guide</a> you already met <code>makeChai(type: string, cups: number)</code>; here we slow down and look at exactly what the annotation is doing, where it can be skipped, and how to describe functions that are themselves passed as values.</p>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"Parameters are the input slots of the machine. The annotation is the label on each slot. TypeScript is the mechanism that refuses coins that don't match the label — before you lose your money."</p></div>
+          <p>Why annotate parameters specifically? Because unlike a local variable, a parameter has no initializer for TypeScript to look at. With <code>const name = "Ada"</code> the compiler sees the value and infers <code>string</code>. With <code>function greet(name)</code> there is nothing to infer from — the value arrives from outside, from a caller the compiler can't see. So the label must be written by hand, or the parameter silently becomes <code>any</code> (which <code>strict</code> mode rejects with an error).</p>
+          <div class="card-grid">
+            <div class="card"><h4>Early error detection</h4><p>A mistyped argument — <code>"2"</code> where a <code>number</code> belongs — becomes a compile error instead of a silent runtime bug.</p></div>
+            <div class="card"><h4>Self-documenting signatures</h4><p>Reading <code>makeChai(type: string, cups: number)</code> tells you the contract without reading the body.</p></div>
+            <div class="card"><h4>Better tooling</h4><p>At every call site the editor can autocomplete, show signatures, and catch mistakes as you type.</p></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="syntax">
+        <h2>The Basic Syntax</h2>
+        <article>
+          <p>The pattern is always <code>name: type</code> — the parameter name first, then a colon, then the type. Every parameter gets its own annotation; there is no way to annotate several at once.</p>
+          <pre><code class="language-typescript">function makeChai(type: string, cups: number): string {
+  return `Making ${cups} cups of ${type}`;
+}
+
+makeChai("masala chai", 2);      // ✅
+// makeChai("masala chai", "2"); // ❌ string not assignable to number</code></pre>
+          <p>The same rule applies to function expressions and arrow functions — only the syntax around them changes:</p>
+          <pre><code class="language-typescript">// Arrow function
+const serve = (cups: number): string => `Serving ${cups} cups`;
+
+// Function expression
+const logOrder = function (order: string): void {
+  console.log(`Order logged: ${order}`);
+};</code></pre>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Common syntax slips</h4>
+              <pre><code class="language-typescript">// Missing colons — this is not TypeScript syntax
+function makeChai(type string, cups number) { }
+
+// Annotating the call site instead of the declaration
+makeChai(type: string, cups: number); // ❌ invalid</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Annotation lives in the declaration</h4>
+              <pre><code class="language-typescript">// Colon after each parameter name, in the declaration only
+function makeChai(type: string, cups: number) { }
+
+// Call sites pass plain values
+makeChai("masala chai", 2); // ✅</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="function-types">
+        <h2>Function Type Expressions</h2>
+        <article>
+          <p>Sometimes the thing you annotate is not a value but a <em>function</em>. The syntax looks like an arrow function with the body removed: <code>(a: string) =&gt; void</code> reads as "a function that takes a string and returns nothing".</p>
+          <pre><code class="language-typescript">// 'rate' is a function valued at (number) =&gt; string
+function tasteTea(rate: (rating: number) => string) {
+  console.log(rate(9));
+}
+
+tasteTea((rating) => `Rating: ${rating}/10`);</code></pre>
+          <p>Two details trip people up here. First, the parameter name inside the type is <strong>required</strong> — <code>(string) =&gt; void</code> does not mean "takes a string"; it declares a parameter literally <em>named</em> <code>string</code> of type <code>any</code>. Second, the name itself doesn't matter to the type: <code>(rating: number) =&gt; string</code> and <code>(score: number) =&gt; string</code> are the same type. Names are documentation; the shapes are what get checked.</p>
+          <pre><code class="language-typescript">// ❌ Looks like a string parameter, but it's a parameter NAMED "string" of type any
+type Bad = (string) => void;
+
+// ✅ Name the parameter
+type Good = (s: string) => void;</code></pre>
+          <p>When a function type is used more than once, give it a name with a type alias:</p>
+          <pre><code class="language-typescript">type ChaiMaker = (type: string, cups: number) => string;
+
+function serveChai(maker: ChaiMaker) {
+  console.log(maker("masala chai", 2));
+}</code></pre>
+          <p>You can also annotate a variable that <em>holds</em> a function. Notice that once the variable's type is written, the implementation's parameters get their types from it — no duplicate labels needed:</p>
+          <pre><code class="language-typescript">const makeChai: (type: string, cups: number) => string =
+  (type, cups) => `Making ${cups} cups of ${type}`;
+//        ^ inferred from the annotation above</code></pre>
+        </article>
+      </section>
+
+      <section id="contextual">
+        <h2>Contextual Typing — When You Can Skip Annotations</h2>
+        <article>
+          <p>The guide's rule was "annotate every parameter". There is one important exception: when TypeScript can see the <em>expected function type</em> around your function, it flows that type inward and the parameters are annotated for you. This is called <strong>contextual typing</strong>, and it is why callbacks almost never need hand-written annotations.</p>
+          <pre><code class="language-typescript">const ratings = [8, 9, 10];
+const doubled = ratings.map((n) => n * 2);
+//                          ^ n: number — inferred from Array.map's signature
+
+window.addEventListener("click", (e) => {
+  console.log(e.clientX); // e: MouseEvent — inferred from the expected handler type
+});</code></pre>
+          <p>Contrast this with a standalone function declaration, which has no surrounding context. There is nothing to flow inward, so the annotation is mandatory (or the parameter is <code>any</code>):</p>
+          <pre><code class="language-typescript">// No context — must annotate
+function double(n: number): number {
+  return n * 2;
+}</code></pre>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"Contextual typing is like arriving at a job where the role description already states the dress code — you don't need to be told again. A standalone function is a job interview with no description: you must state your type yourself."</p></div>
+          <div class="callout"><p>With <code>noImplicitAny</code> (part of <code>strict</code>), a callback whose expected type <em>isn't</em> known still errors if its parameters are unannotated. Contextual typing only helps where TypeScript can see the other side of the assignment.</p></div>
+        </article>
+      </section>
+
+      <section id="call-signatures">
+        <h2>Call Signatures — Functions with Properties</h2>
+        <article>
+          <p>In JavaScript, functions are objects: they can carry properties in addition to being callable. The arrow-style function type expression can't express that, so TypeScript offers the <strong>call signature</strong> — an object type with a callable member:</p>
+          <pre><code class="language-typescript">type DescribableBrew = {
+  description: string;
+  (cups: number): string;
+};
+
+function describeBrew(fn: DescribableBrew) {
+  console.log(`${fn.description}: ${fn(2)}`);
+}
+
+const brew: DescribableBrew = (cups: number) => `${cups} cups brewed`;
+brew.description = "House masala chai";
+
+describeBrew(brew); // "House masala chai: 2 cups brewed"</code></pre>
+          <p>Note the syntax difference: inside an object type, the callable part uses a colon between the parameters and the return type — <code>(cups: number): string</code> — not an arrow. This pattern is rare in everyday code but common in library typings, so it's worth recognizing on sight.</p>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-label vue">🟢 Vue 3 — Annotated Parameters in a Composable</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref } from 'vue'
+
+// Standalone function — no context, so annotate by hand
+function makeChai(type: string, cups: number): string {
+  return `Making ${cups} cups of ${type}`
+}
+
+// Callback inside a library API — contextually typed
+const ratings = ref([8, 9, 10])
+const doubled = ratings.value.map(n =&gt; n * 2) // n: number, no annotation needed
+&lt;/script&gt;</code></pre>
+          <div class="framework-label react">⚛️ React — Contextually Typed Handlers</div>
+          <pre><code class="language-tsx">// The event parameter is contextually typed by onClick's expected signature
+function ChaiButton() {
+  return &lt;button onClick={(e) =&gt; console.log(e.clientX)}&gt;Serve&lt;/button&gt;
+}
+
+// A custom handler passed as a value gets an explicit function type
+function OrderForm({ onServe }: { onServe: (cups: number) =&gt; void }) {
+  // 'cups' is inferred from onServe's type — no annotation needed
+  return &lt;button onClick={() =&gt; onServe(2)}&gt;Order&lt;/button&gt;
+}</code></pre>
+        </article>
+      </section>
+
+      <section id="mistakes">
+        <h2>Common Mistakes</h2>
+        <article>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Unannotated parameters</h4>
+              <pre><code class="language-typescript">function makeChai(type, cups) {
+  console.log(cups * 2);
+}
+makeChai("masala", "2"); // "22" — silent runtime bug
+// Under strict mode the declaration itself errors
+// with "Parameter implicitly has an 'any' type"</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Annotated parameters</h4>
+              <pre><code class="language-typescript">function makeChai(type: string, cups: number) {
+  console.log(cups * 2);
+}
+makeChai("masala", "2"); // ❌ compile error, caught at the door</code></pre>
+            </div>
+          </div>
+          <p>The mistakes that remain are usually cosmetic: missing colons, annotating the call site instead of the declaration, or the <code>(string) =&gt; void</code> trap where a parameter name is mistaken for a type. All of them are caught instantly by the compiler — which is exactly the point of the annotation system.</p>
+          <p><strong>Up next:</strong> the input slots are labeled, but a label on the door says nothing about what comes out. The next note covers return type annotations, the <code>void</code> return type, and the subtle difference between <code>void</code> and <code>undefined</code>.</p>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="../index.html">← Guide</a></span>
+        <span><a href="02-return-types-and-void.html">Next: Return Types &amp; void →</a></span>
+      </div>
+
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

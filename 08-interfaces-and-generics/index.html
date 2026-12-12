@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>08 · Interfaces &amp; Generics — Learning Guide</title>
+  <meta name="description" content="Learn TypeScript interfaces and generics: object contracts, optional and readonly properties, function, method and index signatures, declaration merging, extending, generic functions and interfaces, utility types, and API response wrappers — with interactive examples for Vue 3 and React.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6a7282;
+      --code-bg: #f8f9fa;
+      --border: #e1e4e8;
+      --accent: #2b6cb0;
+      --accent-soft: #ebf4ff;
+      --success: #276749;
+      --success-soft: #f0fff4;
+      --warning: #b7791f;
+      --warning-soft: #fffaf0;
+      --error: #c53030;
+      --error-soft: #fff5f5;
+      --card-bg: #fafafa;
+      --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --code-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: #1a3a5c;
+      --success: #3fb950;
+      --success-soft: #0d2818;
+      --warning: #d29922;
+      --warning-soft: #2d2006;
+      --error: #f85149;
+      --error-soft: #2d1010;
+      --card-bg: #161b22;
+      --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+
+    /* Layout */
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+
+    /* Header */
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+
+    /* Progress bar */
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+
+    /* TOC */
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    .toc .toc-l2 { padding-left: 1rem; font-size: 0.82rem; }
+
+    /* Sections */
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+
+    /* Articles */
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+
+    /* Cards grid */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+    /* Mental model callout */
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+
+    /* Diagram */
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+
+    /* Code blocks */
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code[class*="language-"], :not(pre) > code {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.15em 0.4em; font-size: 0.9em;
+    }
+
+    /* Code annotations (CSS-only tooltips) */
+    .annotated { position: relative; cursor: help; }
+    .annotated::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 0.4rem 0.75rem; border-radius: 4px;
+      font-size: 0.78rem; white-space: nowrap; pointer-events: none; opacity: 0;
+      transition: opacity 0.2s; z-index: 10; font-style: normal;
+    }
+    .annotated:hover::after { opacity: 1; }
+
+    /* Framework examples */
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+
+    /* Comparison (wrong vs right) */
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+
+    /* Exercise accordions */
+    .exercise {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 1rem; overflow: hidden;
+    }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem;
+      list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty {
+      font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px;
+      font-weight: 500; text-transform: uppercase;
+    }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+
+    /* Noscript warning */
+.noscript-warning {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.noscript-warning a { color: var(--accent); font-weight: 600; }
+
+    /* Playground button */
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+
+    /* Next / Prev navigation */
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+
+    /* Print styles */
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .interactive,
+      .btn-show, .btn-hide, .exercise summary::before,
+      footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      .toc { display: block !important; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 50%; width: 44px; height: 44px;
+      font-size: 1.2rem; cursor: pointer; display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 100;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .scroll-top:hover { transform: scale(1.1); opacity: 0.9; }
+    .scroll-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+  </style>
+
+  <!-- Theme init (prevents flash) -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>08 · Interfaces &amp; Generics</h1>
+      <p class="subtitle">A Beginner-Friendly Guide to Object Contracts and Reusable Type Templates</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <!-- ===== TOC ===== -->
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+
+      <!-- ===== SECTION 1: Key Concepts ===== -->
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+
+        <!-- Concept 1: Interface basics -->
+        <article id="concept-interface-basics">
+          <h3>Interfaces — Object Contracts</h3>
+          <p>An <strong>interface</strong> is a contract that describes the shape of an object: which properties it has, and what type each one is. Anyone who assigns that object must match the contract exactly. Interfaces exist only for compile-time checking — they <strong>emit no JavaScript</strong>. In roughly 70–80% of cases, an interface and a <code>type</code> alias are interchangeable.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"An interface is a form template: it lists the fields and what goes in each box. Fill it out wrong — a number where a name belongs, or a missing field — and TypeScript rejects the form. But the template itself never ships in the final app; it vanishes after checking."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 175" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="ifacearrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="150" y="12" width="200" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="33" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">interface Chai {</text>
+              <text x="250" y="50" text-anchor="middle" font-size="9" fill="var(--muted)">flavor: string; price: number</text>
+              <text x="250" y="63" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">}</text>
+
+              <line x1="250" y1="70" x2="250" y2="100" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ifacearrow)"/>
+              <text x="272" y="90" font-size="10" fill="var(--muted)" font-weight="600">must match</text>
+
+              <rect x="130" y="105" width="240" height="50" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="250" y="126" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">const masalaChai: Chai</text>
+              <text x="250" y="144" text-anchor="middle" font-size="9" fill="var(--muted)">{ flavor: "masala", price: 30 }</text>
+
+              <text x="250" y="170" text-anchor="middle" font-size="10" fill="var(--muted)">Compile-time only — produces no runtime JavaScript</text>
+            </svg>
+            <figcaption>Objects must satisfy the interface; the interface itself emits zero JS</figcaption>
+          </figure>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>⚠️ Missing or Wrong-Typed Fields</h4>
+              <pre><code class="language-typescript">interface Chai {
+  flavor: string;
+  price: number;
+}
+
+// ❌ price must be a number
+const a: Chai = { flavor: "masala", price: "30" };
+
+// ❌ missing 'price'
+const b: Chai = { flavor: "masala" };</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ The Contract Satisfied</h4>
+              <pre><code class="language-typescript">interface Chai {
+  flavor: string;
+  price: number;
+}
+
+const masalaChai: Chai = {
+  flavor: "masala",
+  price: 30, // ✅ string or omission would error
+};
+
+// Interfaces and type aliases are interchangeable
+// for object shapes in ~70-80% of cases:
+type ChaiT = { flavor: string; price: number };</code></pre>
+            </div>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Interface for Props</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+interface Chai {
+  flavor: string;
+  price: number;
+}
+
+const props = defineProps&lt;{ chai: Chai }&gt;();
+// props.chai.flavor is typed and autocompletes
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Interface for Props</div>
+            <pre><code class="language-tsx">interface Chai {
+  flavor: string;
+  price: number;
+}
+
+function ChaiCard({ chai }: { chai: Chai }) {
+  return &lt;span&gt;{chai.flavor} — Rs {chai.price}&lt;/span&gt;;
+}
+
+// &lt;ChaiCard chai={{ flavor: "masala" }} /&gt; // ❌ missing 'price'</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2: Optional & readonly -->
+        <article id="concept-optional-readonly">
+          <h3>Optional (<code>?</code>) &amp; Readonly Properties</h3>
+          <p>Two modifiers shape how strict a property is. An <strong>optional</strong> property (<code>?</code>) doesn't have to be present. A <strong>readonly</strong> property can only be set when the object is created and can never be reassigned afterward.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"<code>?</code> marks a field as 'nice to have' — leave it blank and the form still passes. <code>readonly</code> is a wax seal: you fill it in once at creation and it's locked forever after."</p>
+          </div>
+
+          <div class="code-example">
+            <h4>Optional and Readonly Together</h4>
+            <pre><code class="language-typescript">interface ChaiShop {
+  readonly id: number;   // set at creation, never changed
+  name: string;
+  milk?: boolean;        // optional — may be omitted
+}
+
+const s: ChaiShop = {
+  id: 1,
+  name: "Chai Code Cafe",
+  // milk omitted — that's allowed, it's optional
+};
+
+// s.id = 2;      // ❌ Cannot assign to 'id' — read-only
+s.name = "New";   // ✅ name is mutable
+
+// Optional properties are typed T | undefined — narrow before use
+if (s.milk !== undefined) {
+  console.log(s.milk); // ✅ boolean
+}
+const hasMilk = s.milk ?? false; // ✅ safe default</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Optional &amp; Readonly Props</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+interface ChaiShop {
+  readonly id: number; // props are readonly in Vue anyway
+  name: string;
+  milk?: boolean;
+}
+
+const props = defineProps&lt;{ shop: ChaiShop }&gt;();
+// props.shop.milk is boolean | undefined — narrow before use
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Optional &amp; Readonly Props</div>
+            <pre><code class="language-tsx">interface ChaiShopProps {
+  readonly id: number;   // fixed once created
+  name: string;
+  milk?: boolean;        // optional prop
+}
+
+function ChaiShopCard({ id, name, milk = false }: ChaiShopProps) {
+  return &lt;span&gt;#{id} {name} {milk ? "with milk" : "black"}&lt;/span&gt;;
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3: Signatures -->
+        <article id="concept-signatures">
+          <h3>Function, Method &amp; Index Signatures</h3>
+          <p>Interfaces describe more than plain data. A <strong>callable signature</strong> types a function itself. A <strong>method signature</strong> declares methods an object must provide. An <strong>index signature</strong> handles objects whose keys aren't known ahead of time, enforcing one value type for every key. None of them contain logic — only structure.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A callable signature says 'this variable is a function shaped like so.' A method signature says 'any object of this type must have these behaviors.' An index signature says 'any key you invent must map to this kind of value' — a catch-all rule for a dictionary."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 175" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <rect x="20" y="20" width="220" height="120" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="130" y="44" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">Callable signature</text>
+              <text x="130" y="68" text-anchor="middle" font-size="10" fill="var(--text)">interface DiscountCalculator {</text>
+              <text x="130" y="86" text-anchor="middle" font-size="10" fill="var(--text)">  (price: number): number</text>
+              <text x="130" y="104" text-anchor="middle" font-size="10" fill="var(--text)">}</text>
+              <text x="130" y="126" text-anchor="middle" font-size="9" fill="var(--muted)">types a function value</text>
+
+              <rect x="260" y="20" width="220" height="120" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="370" y="44" text-anchor="middle" font-size="11" fill="var(--success)" font-weight="600">Index signature</text>
+              <text x="370" y="68" text-anchor="middle" font-size="10" fill="var(--text)">interface ChaiRating {</text>
+              <text x="370" y="86" text-anchor="middle" font-size="10" fill="var(--text)">  [flavor: string]: number</text>
+              <text x="370" y="104" text-anchor="middle" font-size="10" fill="var(--text)">}</text>
+              <text x="370" y="126" text-anchor="middle" font-size="9" fill="var(--muted)">any key → this value type</text>
+            </svg>
+            <figcaption>Signatures describe callable values and dynamic-key dictionaries</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Three Kinds of Signature</h4>
+            <pre><code class="language-typescript">// 1) Callable signature — the interface IS a function type
+interface DiscountCalculator {
+  (price: number): number;
+}
+
+const apply50: DiscountCalculator = (price) =&gt; {
+  return price * 0.5; // price is inferred as number
+};
+console.log(apply50(100)); // 50
+
+// 2) Method signature — objects must provide these methods
+interface TeaMachine {
+  start(): void;
+  stop(): void;
+}
+
+const myMachine: TeaMachine = {
+  start: () =&gt; { console.log("start"); },
+  stop: () =&gt; { console.log("stop"); },
+};
+myMachine.start();
+
+// 3) Index signature — dynamic keys, one value type
+interface ChaiRating {
+  [flavor: string]: number;
+}
+
+const ratings: ChaiRating = {
+  masala: 4.5,
+  ginger: 4.8,
+  // greenTea: "good", // ❌ Value must be a number
+};</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Typed Emit via Callable Signature</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// A callable signature types a handler
+type OnServe = (flavor: string) =&gt; void;
+
+const emit = defineEmits&lt;{ serve: [flavor: string] }&gt;();
+
+const handle: OnServe = (flavor) =&gt; emit('serve', flavor);
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Typed Handler Prop (Callable Signature)</div>
+            <pre><code class="language-tsx">interface DiscountCalculator {
+  (price: number): number;
+}
+
+interface PriceProps {
+  apply: DiscountCalculator; // a function-shaped prop
+}
+
+function Price({ apply }: PriceProps) {
+  return &lt;span&gt;{apply(100)}&lt;/span&gt;;
+}
+
+// &lt;Price apply={(p) =&gt; p * 0.5} /&gt; // ✅</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 4: Merging & extending -->
+        <article id="concept-merging-extending">
+          <h3>Declaration Merging &amp; Extending (<code>extends</code>)</h3>
+          <p>Interfaces compose in two ways. <strong>Declaration merging</strong>: declare the same interface twice and TypeScript combines them into one — the mechanism behind library type augmentation. <strong>Extending</strong>: an interface can inherit from one or more interfaces with <code>extends</code>, building a larger contract from smaller ones.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"Merging is two people filling in the same shared form — both sets of fields end up on one document. Extending is stacking forms: the base fields are already there, and you add more on top."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="ext2arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="20" y="20" width="130" height="45" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="85" y="47" text-anchor="middle" font-size="10" fill="var(--text)">interface A { a }</text>
+
+              <rect x="20" y="80" width="130" height="45" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="85" y="107" text-anchor="middle" font-size="10" fill="var(--text)">interface B { b }</text>
+
+              <line x1="150" y1="42" x2="210" y2="70" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ext2arrow)"/>
+              <line x1="150" y1="102" x2="210" y2="80" stroke="var(--success)" stroke-width="1.5" marker-end="url(#ext2arrow)"/>
+
+              <rect x="215" y="48" width="265" height="70" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="347" y="72" text-anchor="middle" font-size="10" fill="var(--warning)" font-weight="600">interface C extends A, B {</text>
+              <text x="347" y="90" text-anchor="middle" font-size="9" fill="var(--text)">extraProperty?: boolean</text>
+              <text x="347" y="108" text-anchor="middle" font-size="10" fill="var(--warning)" font-weight="600">}</text>
+
+              <text x="250" y="160" text-anchor="middle" font-size="10" fill="var(--muted)">extends builds one contract from many; same-name interfaces merge automatically</text>
+            </svg>
+            <figcaption>Compose interfaces with <code>extends</code>, or let same-name declarations merge</figcaption>
+          </figure>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>⚠️ Duplicate <code>type</code> Errors</h4>
+              <pre><code class="language-typescript">type User = { name: string };
+type User = { age: number };
+// ❌ Duplicate identifier 'User'
+// Type aliases do NOT merge.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Interfaces Merge Automatically</h4>
+              <pre><code class="language-typescript">// From a library:
+interface User { name: string; }
+// From your code:
+interface User { age: number; }
+// Merged: { name: string; age: number }
+
+const u: User = { name: "Hitesh", age: 42 }; // ✅</code></pre>
+            </div>
+          </div>
+
+          <div class="code-example">
+            <h4>Extending One or Many Interfaces</h4>
+            <pre><code class="language-typescript">interface A {
+  a: string;
+}
+
+interface B {
+  b: string;
+}
+
+// Extend MULTIPLE interfaces at once
+interface C extends A, B {
+  extraProperty?: boolean;
+}
+
+const c: C = {
+  a: "tea",
+  b: "leaf",
+  // extraProperty optional
+};
+
+// Interfaces can also extend a type alias (object type)
+type HasId = { id: number };
+interface Named extends HasId {
+  name: string;
+}</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Augmenting Global Types (Merging)</div>
+            <pre><code class="language-vue">// In a .d.ts file — declaration merging at work
+import type { AxiosInstance } from 'axios';
+
+declare module '@vue/runtime-core' {
+  interface ComponentCustomProperties {
+    $http: AxiosInstance; // merges into Vue's type
+  }
+}
+export {};</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Extending HTML Props</div>
+            <pre><code class="language-tsx">// Extend native button attributes with your own
+interface ButtonProps
+  extends React.ButtonHTMLAttributes&lt;HTMLButtonElement&gt; {
+  variant?: "solid" | "ghost";
+}
+
+function Button({ variant = "solid", ...rest }: ButtonProps) {
+  return &lt;button data-variant={variant} {...rest} /&gt;;
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 5: Generics -->
+        <article id="concept-generics">
+          <h3>Generics — Reusable Type Templates</h3>
+          <p>A <strong>generic</strong> is a template that works with many types while staying type-safe. Instead of hard-coding <code>number</code> or <code>string</code>, you use a <strong>type parameter</strong> (usually <code>&lt;T&gt;</code>) that captures the actual type when the code is used. This beats <code>any</code>, which throws type information away — generics preserve it. They're everywhere in Prisma, Drizzle, and React.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A generic is a blank labeled cup: it holds <em>whatever</em> you pour in, but the label remembers what that was. Fill it with a string and it becomes a string-cup; fill it with a number and it's a number-cup. <code>any</code> is a cup that forgets — generic cups remember."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 175" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <rect x="150" y="15" width="200" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="37" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">function wrapInArray&lt;T&gt;(item: T): T[]</text>
+              <text x="250" y="54" text-anchor="middle" font-size="9" fill="var(--muted)">one template, any type</text>
+
+              <rect x="40" y="95" width="180" height="45" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="130" y="115" text-anchor="middle" font-size="9" fill="var(--muted)">wrapInArray("masala")</text>
+              <text x="130" y="131" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">→ string[]</text>
+
+              <rect x="280" y="95" width="180" height="45" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="370" y="115" text-anchor="middle" font-size="9" fill="var(--muted)">wrapInArray(42)</text>
+              <text x="370" y="131" text-anchor="middle" font-size="10" fill="var(--warning)" font-weight="600">→ number[]</text>
+
+              <text x="250" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">One function — the type parameter adapts to each call</text>
+            </svg>
+            <figcaption><code>&lt;T&gt;</code> is captured from the argument and flows through the return type</figcaption>
+          </figure>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>⚠️ <code>any</code> Loses the Type</h4>
+              <pre><code class="language-typescript">function wrapAny(item: any): any[] {
+  return [item];
+}
+
+const r = wrapAny("masala");
+// r is any[] — no autocomplete, no safety.
+r[0].toFixed(); // ⚠️ compiles, crashes at runtime</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Generics Preserve It</h4>
+              <pre><code class="language-typescript">function wrapInArray&lt;T&gt;(item: T): T[] {
+  return [item];
+}
+
+const s = wrapInArray("masala"); // string[]
+const n = wrapInArray(42);       // number[]
+const o = wrapInArray({ flavor: "ginger" }); // { flavor: string }[]
+
+s[0].toUpperCase(); // ✅ typed as string
+// n[0].toUpperCase(); // ❌ 'number' has no toUpperCase</code></pre>
+            </div>
+          </div>
+
+          <div class="code-example">
+            <h4>Single &amp; Multiple Type Parameters</h4>
+            <pre><code class="language-typescript">// One type parameter
+function wrapInArray&lt;T&gt;(item: T): T[] {
+  return [item];
+}
+
+// Any valid identifier works — not just T
+function pair&lt;A, B&gt;(a: A, b: B): [A, B] {
+  return [a, b]; // exact paired types, in order
+}
+
+pair("masala", "test"); // [string, string]
+pair(1, "masala");      // [number, string]
+
+// The type parameter flows from the arguments automatically
+const p = pair(1, true); // [number, boolean]</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Generic Composable</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref, type Ref } from 'vue';
+
+// A generic composable that keeps the item's type
+function useList&lt;T&gt;(initial: T[]): Ref&lt;T[]&gt; {
+  return ref&lt;T[]&gt;(initial);
+}
+
+const flavors = useList(["masala", "ginger"]); // Ref&lt;string[]&gt;
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Generic Hook</div>
+            <pre><code class="language-tsx">// A generic state hook preserving the element type
+function useList&lt;T&gt;(initial: T[]) {
+  const [items, setItems] = React.useState&lt;T[]&gt;(initial);
+  const add = (item: T) =&gt; setItems((prev) =&gt; [...prev, item]);
+  return { items, add };
+}
+
+const { items, add } = useList(["masala", "ginger"]); // T = string
+add("lemon");  // ✅
+// add(42);    // ❌ number is not a string</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 6: Generic interfaces & utility types -->
+        <article id="concept-generic-interfaces">
+          <h3>Generic Interfaces, Utility Types &amp; API Responses</h3>
+          <p>Interfaces accept type parameters too, creating flexible containers like <code>Box&lt;T&gt;</code>. They also pair with TypeScript's built-in <strong>utility types</strong> — <code>Partial&lt;T&gt;</code>, <code>Required&lt;T&gt;</code>, <code>Pick&lt;T, K&gt;</code>, <code>Omit&lt;T, K&gt;</code> — and a very common real-world pattern: a generic <code>ApiResponse&lt;T&gt;</code> wrapper that standardizes every API payload.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A generic interface is a labeled box that holds one thing of a type you choose: <code>Box&lt;number&gt;</code>, <code>Box&lt;string&gt;</code>. An <code>ApiResponse&lt;T&gt;</code> is the shipping box every API reply arrives in — the box itself is the same, only the <em>contents</em> (T) change."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 175" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <rect x="150" y="15" width="200" height="45" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="35" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">interface Box&lt;T&gt; {</text>
+              <text x="250" y="52" text-anchor="middle" font-size="9" fill="var(--muted)">content: T</text>
+
+              <rect x="40" y="95" width="180" height="48" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="130" y="116" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">Box&lt;number&gt;</text>
+              <text x="130" y="133" text-anchor="middle" font-size="9" fill="var(--muted)">content: 10</text>
+
+              <rect x="280" y="95" width="180" height="48" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="370" y="116" text-anchor="middle" font-size="10" fill="var(--warning)" font-weight="600">Box&lt;string&gt;</text>
+              <text x="370" y="133" text-anchor="middle" font-size="9" fill="var(--muted)">content: "Chai"</text>
+
+              <text x="250" y="167" text-anchor="middle" font-size="10" fill="var(--muted)">Same interface, a different type argument each time</text>
+            </svg>
+            <figcaption>Type parameters make one interface reusable across many payload types</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Generic Interfaces, Utilities &amp; <code>ApiResponse</code></h4>
+            <pre><code class="language-typescript">// Generic interface — one container, any content type
+interface Box&lt;T&gt; {
+  content: T;
+}
+const numberBox: Box&lt;number&gt; = { content: 10 };
+const stringBox: Box&lt;string&gt; = { content: "Chai" };
+// const badBox: Box&lt;number&gt; = { content: "Chai" }; // ❌
+
+// Generics work on classes too
+class Crate&lt;T&gt; {
+  constructor(public item: T) {}
+}
+const crate = new Crate(42); // Crate&lt;number&gt;
+
+// Utility types built ON generics
+interface Todo {
+  id: number;
+  title: string;
+  completed: boolean;
+}
+type PartialTodo = Partial&lt;Todo&gt;;   // all optional
+type RequiredTodo = Required&lt;Todo&gt;; // all required
+type TodoId = Pick&lt;Todo, "id"&gt;;     // just { id: number }
+type NoId = Omit&lt;Todo, "id"&gt;;       // everything except id
+
+// Real-world: a generic API response wrapper
+interface ApiResponse&lt;T&gt; {
+  status: number;
+  data: T;
+}
+
+const response: ApiResponse&lt;{ flavor: string }&gt; = {
+  status: 200,
+  data: { flavor: "masala" },
+};
+console.log(response.data.flavor); // ✅ typed</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Typed API Response</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref } from 'vue';
+
+interface ApiResponse&lt;T&gt; { status: number; data: T; }
+interface Chai { flavor: string; price: number }
+
+const chai = ref&lt;Chai | null&gt;(null);
+
+async function load() {
+  const res: ApiResponse&lt;Chai&gt; = await fetch('/api/chai').then(r =&gt; r.json());
+  chai.value = res.data; // res.data is Chai
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Generic API Hook</div>
+            <pre><code class="language-tsx">interface ApiResponse&lt;T&gt; {
+  status: number;
+  data: T;
+}
+
+function useApi&lt;T&gt;(url: string) {
+  const [data, setData] = React.useState&lt;T | null&gt;(null);
+  React.useEffect(() =&gt; {
+    fetch(url)
+      .then((r) =&gt; r.json() as Promise&lt;ApiResponse&lt;T&gt;&gt;)
+      .then((res) =&gt; setData(res.data)); // res.data is T
+  }, [url]);
+  return data;
+}
+
+const chai = useApi&lt;{ flavor: string }&gt;('/api/chai');
+// chai?.flavor is typed</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 7: Constraints & defaults -->
+        <article id="concept-constraints-defaults">
+          <h3>Constraints &amp; Defaults: <code>&lt;T extends ...&gt;</code> and <code>&lt;T = ...&gt;</code></h3>
+          <p>So far <code>&lt;T&gt;</code> accepted <em>anything</em>. Often you want to say "any type, but it must have at least this shape" — that's a <strong>constraint</strong>: <code>&lt;T extends { id: string }&gt;</code>. You can also give a type parameter a <strong>default</strong>: <code>&lt;T = string&gt;</code>, used when the caller doesn't supply one. Together they turn a loose template into a precise, self-documenting contract.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A constraint is a bouncer at the club door: any type can come in, as long as it has an <code>id</code>. A default is the outfit you're given when you arrive empty-handed: <code>&lt;T = string&gt;</code> means 'if you don't bring a type, wear string.'"</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 175" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="constraintarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="145" y="12" width="210" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="33" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">function getById&lt;T extends { id: string }&gt;</text>
+              <text x="250" y="51" text-anchor="middle" font-size="9" fill="var(--muted)">T must have at least an id</text>
+
+              <line x1="200" y1="64" x2="120" y2="95" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#constraintarrow)"/>
+              <line x1="300" y1="64" x2="380" y2="95" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#constraintarrow)"/>
+
+              <rect x="20" y="100" width="200" height="55" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="120" y="122" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">interface Chai { id; flavor }</text>
+              <text x="120" y="140" text-anchor="middle" font-size="9" fill="var(--muted)">✅ has id → allowed</text>
+
+              <rect x="280" y="100" width="200" height="55" rx="8" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5"/>
+              <text x="380" y="122" text-anchor="middle" font-size="10" fill="var(--error)" font-weight="600">type Id = number</text>
+              <text x="380" y="140" text-anchor="middle" font-size="9" fill="var(--muted)">❌ no id → rejected</text>
+
+              <text x="250" y="170" text-anchor="middle" font-size="10" fill="var(--muted)">extends is a minimum requirement, not an exact match</text>
+            </svg>
+            <figcaption>A constraint narrows what <code>T</code> may be; a default fills it when omitted</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Constraining and Defaulting Type Parameters</h4>
+            <pre><code class="language-typescript">// 1) Constraint: T must have an id
+function getById&lt;T extends { id: string }&gt;(items: T[], id: string): T | undefined {
+  return items.find((item) =&gt; item.id === id);
+}
+
+const chai = [{ id: "1", flavor: "masala" }, { id: "2", flavor: "ginger" }];
+const found = getById(chai, "1"); // { id: string; flavor: string } | undefined
+// Return type keeps ALL of T's fields, not just id ✅
+
+// 2) Constraint with keyof: K must be a key of T
+function pluck&lt;T, K extends keyof T&gt;(obj: T, keys: K[]): T[K][] {
+  return keys.map((k) =&gt; obj[k]);
+}
+pluck(chai[0], ["flavor"]); // string[]
+
+// 3) Default: fall back when the caller passes nothing
+interface ApiResponse&lt;T = unknown&gt; {
+  status: number;
+  data: T;
+}
+const raw: ApiResponse = { status: 200, data: "anything" }; // T = unknown
+const typed: ApiResponse&lt;{ flavor: string }&gt; = {
+  status: 200,
+  data: { flavor: "masala" },
+};
+
+// 4) Constraint + default together
+type Row&lt;T extends object = Record&lt;string, unknown&gt;&gt; = { value: T };</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Constrained Generic Composable</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref, type Ref } from 'vue';
+
+// T is constrained: only items with an id can be stored
+function useSelection&lt;T extends { id: string | number }&gt;(items: T[]) {
+  const selected = ref&lt;T | null&gt;(null) as Ref&lt;T | null&gt;;
+  function select(item: T) { selected.value = item; }
+  return { selected, select, items };
+}
+
+// useSelection([{ id: 1, flavor: "masala" }]) // ✅ has id
+// useSelection(["no-id"])                     // ❌ string lacks id
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Constrained Generic Component</div>
+            <pre><code class="language-tsx">// T must be a list item with an id, so keying is safe
+function List&lt;T extends { id: string | number }&gt;({ items }: { items: T[] }) {
+  return (
+    &lt;ul&gt;
+      {items.map((item) =&gt; (
+        &lt;li key={item.id}&gt;{JSON.stringify(item)}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}
+
+// &lt;List items={[{ id: 1, flavor: "masala" }]} /&gt;  // ✅
+// &lt;List items={[{ flavor: "masala" }]} /&gt;          // ❌ missing id</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 8: Overloads vs generics, variance -->
+        <article id="concept-overloads-variance">
+          <h3>Overloads vs Generics (and a Variance Primer)</h3>
+          <p>Sometimes a function's return type depends on the <em>exact</em> argument, not just its shape. You can express that two ways: <strong>function overloads</strong> (several signatures above one implementation) or a cleverer <strong>generic</strong>. Overloads are explicit and easy to read; generics are compositional and scale to many cases. Knowing when each wins is a classic senior interview question. And underneath generics sits <strong>variance</strong> — whether a type can be substituted for a related one.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"An overload is a menu with fixed combos: 'if you order a string you get a number, if you order a number you get a string.' A generic is a recipe that adapts to whatever ingredient you bring. And variance is how picky the kitchen is about substitutions: a <code>Chai</code> can always stand in where a <code>{ flavor: string }</code> is expected (structure matters, name doesn't)."</p>
+          </div>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>⚠️ Union in, union out (loose)</h4>
+              <pre><code class="language-typescript">// input and output types get crossed
+function parse(input: string | number): string | number {
+  return typeof input === "string" ? Number(input) : String(input);
+}
+
+const r = parse("42");
+// r is string | number — you lose the precise type
+// r.toFixed(); // ❌ can't call on the union</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Overloads keep the pairing</h4>
+              <pre><code class="language-typescript">function parse(input: string): number;
+function parse(input: number): string;
+function parse(input: string | number): string | number {
+  return typeof input === "string" ? Number(input) : String(input);
+}
+
+const n = parse("42"); // number ✅
+const s = parse(42);   // string ✅</code></pre>
+            </div>
+          </div>
+
+          <div class="code-example">
+            <h4>Overloads vs a Generic Equivalent</h4>
+            <pre><code class="language-typescript">// Overloads: explicit cases, great when there are few
+function createElement(tag: "input"): HTMLInputElement;
+function createElement(tag: "a"): HTMLAnchorElement;
+function createElement(tag: string): HTMLElement {
+  return document.createElement(tag);
+}
+createElement("input"); // HTMLInputElement
+createElement("a");     // HTMLAnchorElement
+
+// Generic equivalent: map one argument type to another
+type TagMap = {
+  input: HTMLInputElement;
+  a: HTMLAnchorElement;
+};
+function createEl&lt;K extends keyof TagMap&gt;(tag: K): TagMap[K] {
+  return document.createElement(tag) as TagMap[K];
+}
+createEl("input"); // HTMLInputElement ✅
+
+// Rule of thumb:
+// - few, fixed cases with distinct return types → overloads
+// - the return type is a FUNCTION of the input type → generics
+// - same logic for many types → generics
+// - different logic per case, or inference is ambiguous → overloads</code></pre>
+          </div>
+
+          <div class="code-example">
+            <h4>Variance in 60 Seconds</h4>
+            <pre><code class="language-typescript">// A value of a "narrower" type can be used where a "wider" one is expected
+interface Cup { capacity: number }
+const bigCup = { capacity: 500, material: "steel" };
+
+const cup: Cup = bigCup; // ✅ extra props are fine (covariance)
+
+// Functions flip it: a function accepting a WIDER input
+// can be used where one accepting a NARROWER input is expected
+type Handler = (c: Cup) =&gt; void;
+const handleAnyObject = (c: { capacity: number; material?: string }) =&gt; {};
+const h: Handler = handleAnyObject; // ✅ parameter is wider
+
+// Arrays of objects are covariant (safe here because Cup is readonly-ish):
+const cups: Cup[] = [bigCup];
+
+// The classic unsoundness: mutable arrays are covariant in TS
+const animals: { name: string }[] = [{ name: "cat" }];
+const dogs: { name: string; bark(): void }[] = [];
+animals.push(...[]); // TS allows assigning dogs → animals
+// This is a known, pragmatic unsoundness in TypeScript.</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Overloads for Typed Emits</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Overloaded handler: the callback shape depends on the event
+function on(event: 'serve', cb: (flavor: string) =&gt; void): void;
+function on(event: 'pay', cb: (amount: number) =&gt; void): void;
+function on(event: string, cb: (...args: any[]) =&gt; void) { /* ... */ }
+
+on('serve', (flavor) =&gt; flavor.toUpperCase()); // ✅ flavor: string
+on('pay', (amount) =&gt; amount.toFixed(2));      // ✅ amount: number
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Generic Element Factory</div>
+            <pre><code class="language-tsx">// One generic component, precise per variant
+type VariantMap = {
+  badge: { label: string };
+  button: { label: string; onClick: () =&gt; void };
+};
+
+function Chip&lt;K extends keyof VariantMap&gt;(props: { as: K } &amp; VariantMap[K]) {
+  return &lt;span&gt;{props.label}&lt;/span&gt;;
+}
+
+// &lt;Chip as="badge" label="Chai" /&gt;            // ✅ no onClick needed
+// &lt;Chip as="button" label="Brew" onClick={fn} /&gt; // ✅ onClick required</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <!-- ===== SECTION 2: Practical Workflow ===== -->
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">Follow these steps when modeling data with interfaces and generics. They keep shapes explicit, flexible, and type-safe end to end.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Model the Shape with an Interface</h3>
+          <p>Start every non-trivial object with an interface. It documents the contract, drives autocomplete, and catches missing or mistyped fields at compile time. Reach for <code>type</code> only when you need unions, tuples, or a primitive alias.</p>
+          <pre><code class="language-typescript">// ✅ Interface for an object shape
+interface Chai {
+  flavor: string;
+  price: number;
+}
+
+const masalaChai: Chai = { flavor: "masala", price: 30 };
+
+// Interfaces emit no JavaScript — compile-time only.
+// In ~70-80% of object cases, type works just as well:
+type ChaiT = { flavor: string; price: number };</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Shared Interfaces Module</div>
+            <pre><code class="language-typescript">// types/chai.ts
+export interface Chai {
+  flavor: string;
+  price: number;
+}
+export interface ChaiShop {
+  readonly id: number;
+  name: string;
+  milk?: boolean;
+}</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Shared Interfaces Module</div>
+            <pre><code class="language-typescript">// types/chai.ts
+export interface Chai {
+  flavor: string;
+  price: number;
+}
+export interface ChaiShop {
+  readonly id: number;
+  name: string;
+  milk?: boolean;
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Add Flexibility with Modifiers &amp; Composition</h3>
+          <p>Use <code>?</code> for fields that can be omitted, <code>readonly</code> for values fixed at creation, an index signature for dynamic keys, and <code>extends</code> to build bigger contracts from smaller ones.</p>
+          <pre><code class="language-typescript">interface BaseChai {
+  id: number;
+  flavor: string;
+}
+
+// Extend the base and add flexibility
+interface ChaiOrder extends BaseChai {
+  readonly placedAt: Date;   // set once
+  milk?: boolean;            // optional
+}
+
+// Dynamic keys → index signature
+interface ChaiRatings {
+  [flavor: string]: number;
+}
+
+const r: ChaiRatings = { masala: 4.5, ginger: 4.8 };</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Extending a Props Interface</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+interface BaseProps { id: number }
+interface ChaiProps extends BaseProps {
+  flavor: string;
+  milk?: boolean;
+}
+defineProps&lt;ChaiProps&gt;();
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Extending a Props Interface</div>
+            <pre><code class="language-tsx">interface BaseProps { id: number }
+interface ChaiProps extends BaseProps {
+  flavor: string;
+  milk?: boolean;
+}
+
+function ChaiCard({ id, flavor, milk }: ChaiProps) {
+  return &lt;span&gt;#{id} {flavor} {milk ? "🥛" : ""}&lt;/span&gt;;
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Stay Reusable with Generics</h3>
+          <p>When the same logic applies to many types, don't reach for <code>any</code> — use a type parameter. Wrap API payloads in a generic <code>ApiResponse&lt;T&gt;</code> and lean on utility types (<code>Partial</code>, <code>Pick</code>, <code>Omit</code>) for variations of a shape.</p>
+          <pre><code class="language-typescript">// ✅ Generic wrapper — reusable and type-safe
+interface ApiResponse&lt;T&gt; {
+  status: number;
+  data: T;
+}
+
+async function getChai(): Promise&lt;ApiResponse&lt;Chai&gt;&gt; {
+  const res = await fetch('/api/chai');
+  return res.json();
+}
+
+// Derive variations instead of re-declaring shapes
+type ChaiDraft = Partial&lt;Chai&gt;;          // all optional
+type ChaiSummary = Pick&lt;Chai, "flavor"&gt;; // only flavor
+type ChaiNoPrice = Omit&lt;Chai, "price"&gt;;  // everything but price</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Generic Composable + Utility Type</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+interface ApiResponse&lt;T&gt; { status: number; data: T }
+
+async function useApi&lt;T&gt;(url: string): Promise&lt;T&gt; {
+  const res: ApiResponse&lt;T&gt; = await fetch(url).then(r =&gt; r.json());
+  return res.data;
+}
+
+// Partial makes an update payload out of a full type
+type ChaiUpdate = Partial&lt;{ flavor: string; price: number }&gt;;
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Generic Fetch + Utility Type</div>
+            <pre><code class="language-tsx">interface ApiResponse&lt;T&gt; { status: number; data: T }
+
+async function getApi&lt;T&gt;(url: string): Promise&lt;T&gt; {
+  const res: ApiResponse&lt;T&gt; = await fetch(url).then(r =&gt; r.json());
+  return res.data;
+}
+
+type ChaiUpdate = Partial&lt;{ flavor: string; price: number }&gt;;
+// A component can accept a partial update:
+function EditChai(props: ChaiUpdate) { return &lt;span&gt;{props.flavor}&lt;/span&gt;; }</code></pre>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <!-- ===== SECTION 3: Common Gotchas ===== -->
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">These are the traps that trip up almost everyone learning interfaces and generics. Learn them now and save hours of debugging later.</p>
+
+        <!-- Gotcha 1 -->
+        <article class="gotcha">
+          <h3>⚠️ Declaration Merging Can Surprise You</h3>
+          <p>Declaring the same interface twice silently merges the two — which is great for augmenting libraries, but confusing if it's accidental. Duplicate <code>type</code> aliases, by contrast, are an error. If a shape seems to have extra fields, look for a second declaration.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Duplicate <code>type</code> Is an Error</h4>
+              <pre><code class="language-typescript">type Order = { tea: string };
+type Order = { sugar: number };
+// ❌ Duplicate identifier 'Order'
+// Type aliases do NOT merge.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Interfaces Merge (Often Intentionally)</h4>
+              <pre><code class="language-typescript">interface Order { tea: string }
+interface Order { sugar: number }
+// ✅ Merged: { tea: string; sugar: number }
+
+const o: Order = { tea: "masala", sugar: 2 };
+// Great for module augmentation — surprising by accident.</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">Predict the merged shape</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Two interfaces share the name <code>User</code>. What is the final shape, and does each object compile?</p>
+              <pre><code class="language-typescript">interface User { name: string }
+interface User { age: number }
+
+const a: User = { name: "Hitesh", age: 42 };
+const b: User = { name: "Hitesh" };</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Same-name interfaces merge, so both properties become required in the merged type.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// Merged: User = { name: string; age: number }
+
+const a: User = { name: "Hitesh", age: 42 }; // ✅ both present
+const b: User = { name: "Hitesh" };          // ❌ missing 'age'
+
+// Interfaces merge automatically; age is required, not optional.</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 2 -->
+        <article class="gotcha">
+          <h3>⚠️ An Index Signature Applies to <em>Every</em> Key</h3>
+          <p>An index signature sets the value type for all keys — including any named properties you also declare. So a <code>name: string</code> alongside <code>[key: string]: number</code> is a contradiction. And an index signature doesn't promise a key exists; looking up a missing key still returns the value type (not <code>undefined</code>).</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Named Property Conflicts</h4>
+              <pre><code class="language-typescript">interface Ratings {
+  // Every key must be a number…
+  [flavor: string]: number;
+  shopName: string; // ❌ string not assignable to number
+}
+
+// Also: no key is guaranteed to exist
+const r: Ratings = { masala: 4.5 };
+console.log(r.ginger.toFixed()); // ⚠️ undefined at runtime!</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Keep Value Types Consistent</h4>
+              <pre><code class="language-typescript">interface Ratings {
+  [flavor: string]: number; // every key → number
+}
+const r: Ratings = { masala: 4.5, ginger: 4.8 };
+// r.greenTea: "" // ❌ string is not a number
+
+// If you need mixed types, widen the value type:
+interface Mixed {
+  [key: string]: string | number;
+  count: number; // ✅ number fits the union
+}</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Fix an index signature clash</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>This interface errors because the named property clashes with the index signature value type. Fix it without removing either property:</p>
+              <pre><code class="language-typescript">interface Ratings {
+  [flavor: string]: number;
+  shopName: string; // ❌ clash
+}</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> The index signature forces every key to be a number. Either widen the value type to a union that includes string, or make <code>shopName</code> fit the index type.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// Option 1: widen the index value type to a union
+interface Ratings {
+  [key: string]: string | number;
+  shopName: string; // ✅ fits the union
+}
+
+const r: Ratings = { shopName: "Chai Corner", masala: 4.5 };
+
+// Option 2: keep ratings pure — separate the meta
+interface PureRatings {
+  [flavor: string]: number;
+}
+interface ShopWithRatings {
+  shopName: string;   // named prop
+  ratings: PureRatings;
+}</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 3 -->
+        <article class="gotcha">
+          <h3>⚠️ <code>any</code> Is Not a Generic</h3>
+          <p>When code needs to work with "any type," <code>any</code> looks tempting — but it erases all type information, so autocomplete dies and mistakes compile. A generic parameter (<code>&lt;T&gt;</code>) keeps the real type flowing through, giving you reuse <em>and</em> safety. Prefer a type parameter.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ <code>any</code> Throws Safety Away</h4>
+              <pre><code class="language-typescript">function first(items: any[]): any {
+  return items[0];
+}
+const v = first([1, 2, 3]);
+v.toUpperCase(); // ⚠️ compiles — crashes at runtime
+// No autocomplete; typos unnoticed.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ A Type Parameter Preserves It</h4>
+              <pre><code class="language-typescript">function first&lt;T&gt;(items: T[]): T {
+  return items[0];
+}
+const v = first([1, 2, 3]); // v: number
+// v.toUpperCase();         // ❌ 'number' has no toUpperCase
+const w = first(["a", "b"]); // w: string ✅</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Replace any with a generic</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Rewrite this function so it returns the correct element type instead of <code>any</code>:</p>
+              <pre><code class="language-typescript">function last(items: any[]): any {
+  return items[items.length - 1];
+}
+
+const n = last([1, 2, 3]);
+n.toUpperCase(); // ⚠️ should be an error</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Add a type parameter: <code>function last&lt;T&gt;(items: T[]): T</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">function last&lt;T&gt;(items: T[]): T {
+  return items[items.length - 1];
+}
+
+const n = last([1, 2, 3]);   // n: number
+// n.toUpperCase();          // ❌ 'number' has no toUpperCase
+const s = last(["a", "b"]);  // s: string
+s.toUpperCase();             // ✅</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#exercises">Next: Practice Exercises →</a></span>
+      </div>
+
+      <!-- ===== SECTION 4: Practice Exercises ===== -->
+      <section id="exercises">
+        <h2>Practice Exercises</h2>
+        <p class="section-intro">Try each exercise before revealing the answer. Struggling with a problem is how you build real understanding.</p>
+
+        <!-- Exercise 1 -->
+        <details class="exercise">
+          <summary><span class="ex-number">1</span> <span class="ex-title">Write a basic interface</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a <code>Chai</code> interface with a string <code>flavor</code> and a number <code>price</code>, then create a valid object:</p>
+            <pre><code class="language-typescript">// TODO: interface Chai { ... }
+// TODO: const masalaChai: Chai = { ... }</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Declare the two properties with their types, then assign an object that matches both.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface Chai {
+  flavor: string;
+  price: number;
+}
+
+const masalaChai: Chai = {
+  flavor: "masala",
+  price: 30, // string here would error
+};
+
+console.log(masalaChai.flavor); // "masala"</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 2 -->
+        <details class="exercise">
+          <summary><span class="ex-number">2</span> <span class="ex-title">Add optional and readonly properties</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Add a read-only <code>id</code> and an optional <code>milk</code> to this interface, then remove the line that would error:</p>
+            <pre><code class="language-typescript">interface ChaiShop {
+  name: string;
+  // TODO: readonly id: number
+  // TODO: milk?: boolean
+}
+
+const s: ChaiShop = { id: 1, name: "Chai Code Cafe" };
+s.id = 2; // ❌ should be blocked</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>readonly id: number</code> and <code>milk?: boolean</code>. The <code>s.id = 2</code> line must be removed.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface ChaiShop {
+  readonly id: number; // set at creation only
+  name: string;
+  milk?: boolean;      // optional
+}
+
+const s: ChaiShop = { id: 1, name: "Chai Code Cafe" };
+// s.id = 2;         // ❌ Cannot assign to 'id' — read-only
+s.name = "New";      // ✅ mutable
+console.log(s.milk); // undefined — optional, not provided</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 3 -->
+        <details class="exercise">
+          <summary><span class="ex-number">3</span> <span class="ex-title">Type a function with a callable signature</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a <code>DiscountCalculator</code> callable interface and implement a 50%-off function from it:</p>
+            <pre><code class="language-typescript">// TODO: interface DiscountCalculator { (price: number): number }
+// TODO: const apply50: DiscountCalculator = ...</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> A callable signature looks like a method with no name: <code>(price: number): number;</code> inside the interface.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface DiscountCalculator {
+  (price: number): number;
+}
+
+const apply50: DiscountCalculator = (price) =&gt; {
+  return price * 0.5; // price inferred as number
+};
+
+console.log(apply50(100)); // 50
+// const bad: DiscountCalculator = (p: string) =&gt; 0; // ❌ wrong signature</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 4 -->
+        <details class="exercise">
+          <summary><span class="ex-number">4</span> <span class="ex-title">Write an index signature</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a <code>ChaiRating</code> interface where any flavor key maps to a number, then fix the invalid entry:</p>
+            <pre><code class="language-typescript">// TODO: interface ChaiRating { [flavor: string]: number }
+
+const ratings: ChaiRating = {
+  masala: 4.5,
+  greenTea: "good", // ❌ fix so this compiles
+};</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> The index signature forces every value to be a number — change <code>"good"</code> to a number.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface ChaiRating {
+  [flavor: string]: number;
+}
+
+const ratings: ChaiRating = {
+  masala: 4.5,
+  greenTea: 4.0, // ✅ numbers only
+  // greenTea: "good", // ❌ string not assignable to number
+};
+console.log(ratings.masala); // 4.5</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 5 -->
+        <details class="exercise">
+          <summary><span class="ex-number">5</span> <span class="ex-title">Extend multiple interfaces</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Create interface <code>C</code> that extends both <code>A</code> and <code>B</code> and adds an optional <code>extra</code>, then build a valid object:</p>
+            <pre><code class="language-typescript">interface A { a: string }
+interface B { b: string }
+
+// TODO: interface C extends A, B { extra?: boolean }
+// TODO: const c: C = { ... }</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>extends A, B</code> (comma-separated). The object needs <code>a</code> and <code>b</code>; <code>extra</code> is optional.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface A { a: string }
+interface B { b: string }
+
+interface C extends A, B {
+  extra?: boolean;
+}
+
+const c: C = { a: "tea", b: "leaf" };       // ✅ extra omitted
+const c2: C = { a: "tea", b: "leaf", extra: true }; // ✅
+// const bad: C = { a: "tea" };             // ❌ missing 'b'</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 6 -->
+        <details class="exercise">
+          <summary><span class="ex-number">6</span> <span class="ex-title">Write a generic function</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Write <code>wrapInArray&lt;T&gt;</code> that turns a single value into an array of that type:</p>
+            <pre><code class="language-typescript">// TODO: function wrapInArray&lt;T&gt;(item: T): T[]
+// It should return string[] for a string, number[] for a number</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Return <code>[item]</code>. The type parameter <code>T</code> flows from the argument into the return type.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">function wrapInArray&lt;T&gt;(item: T): T[] {
+  return [item];
+}
+
+const s = wrapInArray("masala"); // string[]
+const n = wrapInArray(42);       // number[]
+const o = wrapInArray({ flavor: "ginger" }); // { flavor: string }[]
+
+console.log(s[0].toUpperCase()); // ✅ typed as string</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 7 -->
+        <details class="exercise">
+          <summary><span class="ex-number">7</span> <span class="ex-title">Use two type parameters</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Write <code>pair&lt;A, B&gt;</code> that returns a tuple of its two arguments in order:</p>
+            <pre><code class="language-typescript">// TODO: function pair&lt;A, B&gt;(a: A, b: B): [A, B]
+
+// pair("masala", "test") should be [string, string]
+// pair(1, "masala")      should be [number, string]</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Return <code>[a, b]</code>. Each argument captures its own type parameter.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">function pair&lt;A, B&gt;(a: A, b: B): [A, B] {
+  return [a, b]; // tuple preserves order and types
+}
+
+const p1 = pair("masala", "test"); // [string, string]
+const p2 = pair(1, "masala");      // [number, string]
+const p3 = pair(1, true);          // [number, boolean]</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 8 -->
+        <details class="exercise">
+          <summary><span class="ex-number">8</span> <span class="ex-title">Build a generic interface</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a generic <code>Box&lt;T&gt;</code> interface and create a number box and a string box:</p>
+            <pre><code class="language-typescript">// TODO: interface Box&lt;T&gt; { content: T }
+// TODO: a numberBox and a stringBox</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> <code>Box&lt;number&gt;</code> requires <code>content</code> to be a number; <code>Box&lt;string&gt;</code> requires a string.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface Box&lt;T&gt; {
+  content: T;
+}
+
+const numberBox: Box&lt;number&gt; = { content: 10 };
+const stringBox: Box&lt;string&gt; = { content: "Chai" };
+// const badBox: Box&lt;number&gt; = { content: "Chai" }; // ❌
+
+console.log(numberBox.content); // 10
+console.log(stringBox.content); // "Chai"</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 9 -->
+        <details class="exercise">
+          <summary><span class="ex-number">9</span> <span class="ex-title">Derive types with utility types</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>From this <code>Todo</code> interface, derive an all-optional version, a required version, an <code>id</code>-only version, and a version without <code>id</code>:</p>
+            <pre><code class="language-typescript">interface Todo {
+  id: number;
+  title: string;
+  completed: boolean;
+}
+// TODO: PartialTodo, RequiredTodo, TodoId, TodoNoId</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>Partial&lt;Todo&gt;</code>, <code>Required&lt;Todo&gt;</code>, <code>Pick&lt;Todo, "id"&gt;</code>, and <code>Omit&lt;Todo, "id"&gt;</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface Todo {
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+type PartialTodo = Partial&lt;Todo&gt;;   // all optional
+type RequiredTodo = Required&lt;Todo&gt;; // all required
+type TodoId = Pick&lt;Todo, "id"&gt;;     // { id: number }
+type TodoNoId = Omit&lt;Todo, "id"&gt;;   // { title: string; completed: boolean }
+
+const patch: PartialTodo = { completed: true }; // ✅ partial update
+const justId: TodoId = { id: 1 };               // ✅</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 10 -->
+        <details class="exercise">
+          <summary><span class="ex-number">10</span> <span class="ex-title">Wrap API responses generically</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a generic <code>ApiResponse&lt;T&gt;</code> and type a response whose <code>data</code> is a chai object:</p>
+            <pre><code class="language-typescript">// TODO: interface ApiResponse&lt;T&gt; { status: number; data: T }
+// TODO: const response: ApiResponse&lt;{ flavor: string }&gt; = ...</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Supply the payload type as the type argument: <code>ApiResponse&lt;{ flavor: string }&gt;</code>, and fill in <code>status</code> and <code>data</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface ApiResponse&lt;T&gt; {
+  status: number;
+  data: T;
+}
+
+const response: ApiResponse&lt;{ flavor: string }&gt; = {
+  status: 200,
+  data: { flavor: "masala" },
+};
+
+console.log(response.status);       // 200
+console.log(response.data.flavor);  // "masala" — ✅ typed
+
+// Reusable for any payload:
+const list: ApiResponse&lt;string[]&gt; = { status: 200, data: ["masala"] };</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#exercises">← Practice Exercises</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <!-- ===== KEY TAKEAWAYS ===== -->
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>📐 Interfaces Are Contracts</h4>
+            <p>They define an object's shape and emit no JavaScript. For object structures, interfaces and <code>type</code> aliases are interchangeable in ~70–80% of cases.</p>
+          </div>
+          <div class="card">
+            <h4>🧩 Compose with <code>extends</code> &amp; Merging</h4>
+            <p>Build big contracts from small ones with <code>extends A, B</code>. Same-name interfaces merge automatically — unlike <code>type</code>, which errors on duplicates.</p>
+          </div>
+          <div class="card">
+            <h4>🧬 Generics Keep Types Alive</h4>
+            <p>Use a type parameter (<code>&lt;T&gt;</code>) instead of <code>any</code> when code must work with many types. Reuse stays, and autocomplete and errors still work.</p>
+          </div>
+          <div class="card">
+            <h4>📦 Consume More Than You Author</h4>
+            <p>Most days you'll <em>use</em> generics from libraries (React, Axios, ORMs) rather than build them. Knowing 40–50% up front is plenty — the rest comes with exposure.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDY NOTES & SOURCES ===== -->
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Quick-revision notes for this topic — three short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-interfaces.html">01 · Interfaces</a></h4><p>Object contracts, optional/readonly, function/method/index signatures, declaration merging, extending, framework examples.</p></div>
+          <div class="card"><h4><a href="notes/02-generics.html">02 · Generics</a></h4><p>Type parameters, generic functions/interfaces/classes, constraints, utility types, <code>ApiResponse&lt;T&gt;</code>, framework examples.</p></div>
+          <div class="card"><h4><a href="notes/03-cheatsheet.html">03 · Cheat Sheet</a></h4><p>Everything on one page — interface syntax, generics syntax, gotchas, rules of thumb.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <p>These notes are summaries in my own words — head to the originals for the full text and further reading.</p>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/objects.html" target="_blank" rel="noopener">TypeScript Handbook — Object Types</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/declaration-merging.html" target="_blank" rel="noopener">TypeScript Handbook — Declaration Merging</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/generics.html" target="_blank" rel="noopener">TypeScript Handbook — Generics</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/utility-types.html" target="_blank" rel="noopener">TypeScript Handbook — Utility Types</a></li>
+        </ul>
+      </section>
+
+      <!-- ===== FOOTER ===== -->
+      <!-- ===== TOPIC NAVIGATION ===== -->
+      <div class="section-nav">
+        <span><a href="../07-type-narrowing-and-type-guards/index.html">← 07 · Type Narrowing &amp; Type Guards</a></span>
+        <span><a href="../09-type-assertion-unknown-and-never/index.html">09 · Type Assertion, unknown &amp; never →</a></span>
+      </div>
+
+      <footer>
+        <p>Reference: <a href="https://www.typescriptlang.org/docs/handbook/2/objects.html" target="_blank" rel="noopener">TypeScript Handbook — Object Types</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/generics.html" target="_blank" rel="noopener">Generics</a> · <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html" target="_blank" rel="noopener">Utility Types</a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+
+  <!-- Prism.js Core + Autoloader + Toolbar + Copy Button -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    // Configure Prism autoloader to find language grammars on CDN
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+
+  <!-- Custom JS -->
+  <script>
+    /* ─── Global Error Handler ─── */
+    window.addEventListener('error', function(e) {
+      console.warn('Non-critical error (interactive features may be limited):', e.message);
+    });
+
+    /* ─── Page Load Indicator ─── */
+    window.addEventListener('load', function() {
+      console.log('TypeScript Learning Guide loaded successfully');
+    });
+    (function themeManager() {
+      var toggle = document.getElementById('theme-toggle');
+      var prismLink = document.getElementById('prism-theme');
+      var root = document.documentElement;
+
+      function updatePrism(theme) {
+        prismLink.href = theme === 'dark'
+          ? 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css'
+          : 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';
+      }
+
+      // Init from storage or system preference
+      var current = root.getAttribute('data-theme');
+      toggle.textContent = current === 'dark' ? '☀️' : '🌙';
+      updatePrism(current);
+
+      toggle.addEventListener('click', function() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        updatePrism(next);
+      });
+
+      // React to system theme changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('theme')) {
+          var next = e.matches ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+          updatePrism(next);
+        }
+      });
+    })();
+
+    /* ─── TOC Builder ─── */
+    (function buildTOC() {
+      var tocList = document.getElementById('tocList');
+      var sections = document.querySelectorAll('section[id], article[id]');
+
+      sections.forEach(function(section) {
+        var heading = section.querySelector('h2, h3');
+        if (!heading) return;
+
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + section.id;
+        a.textContent = heading.textContent;
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+
+      // Active section highlighting
+      var tocLinks = tocList.querySelectorAll('a');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(function(link) { link.classList.remove('active'); });
+            var activeLink = document.querySelector('.toc a[href="#' + entry.target.id + '"]');
+            if (activeLink) activeLink.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-80px 0px -50% 0px' });
+
+      sections.forEach(function(section) { observer.observe(section); });
+    })();
+
+    /* ─── mobile TOC toggle ─── */
+    (function() {
+      var btn = document.getElementById('tocToggle');
+      var nav = document.getElementById('tocNav');
+      if (!btn || !nav) return;
+      btn.addEventListener('click', function() {
+        nav.classList.toggle('open');
+      });
+    })();
+
+    /* ─── Accordion: Show/Hide Solutions ─── */
+    function showSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = false;
+      if (showBtn) showBtn.style.display = 'none';
+      if (hint) hint.style.display = 'none';
+    }
+
+    function hideSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = true;
+      if (showBtn) showBtn.style.display = '';
+      if (hint) hint.style.display = '';
+    }
+
+    /* ─── Progress Bar ─── */
+    (function() {
+      var bar = document.getElementById('progressBar');
+      var sections = document.querySelectorAll('section');
+      window.addEventListener('scroll', function() {
+        var scrollTop = window.scrollY;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        bar.style.width = progress + '%';
+        // Show/hide scroll-to-top button
+        var scrollBtn = document.getElementById('scrollTop');
+        if (scrollBtn) {
+          if (scrollTop > 400) {
+            scrollBtn.classList.add('visible');
+          } else {
+            scrollBtn.classList.remove('visible');
+          }
+        }
+      });
+    })();
+  </script>
+  <!-- Scroll to top button -->
+  <button id="scrollTop" class="scroll-top" aria-label="Scroll to top" title="Back to top">↑</button>
+</body>
+</html>

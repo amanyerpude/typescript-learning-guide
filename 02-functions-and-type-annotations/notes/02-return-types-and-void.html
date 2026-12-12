@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Return Types &amp; void — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript return type annotations: explicit returns, inference vs declaration, the void type, void vs undefined, and never.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    .framework-label{font-size:.8rem;font-weight:600;margin:.5rem 0 .35rem}
+    .framework-label.vue{color:#41b883}
+    .framework-label.react{color:#61dafb}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 02 · Functions &amp; Type Annotations</a> · Notes</p>
+      <h1>Return Type Annotations &amp; void</h1>
+      <p class="subtitle">Promising what comes out of the machine</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">A return type annotation is a promise about the output door: <code>(): number</code> promises a number, <code>(): string | null</code> promises a string or a deliberate nothing, <code>(): void</code> promises nothing at all.</p>
+        <article>
+          <p>The previous note labeled the input slots. This one labels the exit. In the <a href="../index.html">guide</a> you saw <code>getChaiPrice(): number</code> and <code>makeOrder(order: string): string | null</code>; here we look at why the annotation matters even though TypeScript can usually infer the return type on its own.</p>
+          <p>Callers of your function can't see its body. All they have is the signature. An explicit return type turns "I hope this returns a number" into "the compiler guarantees a number" — and when the guarantee is broken, the error lands at the function, not in some distant caller's code.</p>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"The return type is the shipping label on the delivery box. It tells the receiver what to expect before the box is opened — and the compiler checks that the box actually contains what the label promises."</p></div>
+          <div class="card-grid">
+            <div class="card"><h4>Documents the contract</h4><p>Readers know the output without reading a line of the body.</p></div>
+            <div class="card"><h4>Catches drift</h4><p>A refactor that accidentally changes what a function returns fails at compile time.</p></div>
+            <div class="card"><h4>Prevents leakage</h4><p>An imprecise inferred type (like a widening union) can't silently spread into callers.</p></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="syntax">
+        <h2>The Syntax</h2>
+        <article>
+          <p>The annotation goes after the parameter list: <code>(): type</code>. It works identically for declarations, expressions, and arrows.</p>
+          <pre><code class="language-typescript">function getChaiPrice(): number {
+  return 25;
+  // return "25"; // ❌ string not assignable to number
+}
+
+const doubleCups = (cups: number): number => cups * 2;
+
+const logChai = function (): void {
+  console.log("Chai is ready");
+};</code></pre>
+          <p>A function with several <code>return</code> statements is fine as long as every path returns the promised type. And a union return type describes functions that legitimately produce different shapes on different paths — the caller is then forced to handle both:</p>
+          <pre><code class="language-typescript">function findChai(name: string): { name: string; price: number } | null {
+  const stock = [{ name: "Masala", price: 20 }];
+  return stock.find((c) =&gt; c.name === name) ?? null;
+}
+
+const found = findChai("Masala");
+if (found) {
+  console.log(found.price); // narrowed — 'found' is not null here
+}</code></pre>
+          <div class="callout"><p>Handling a <code>| null</code> return with an <code>if</code> check like above is called <em>narrowing</em> — it's the subject of the later lesson on type guards. Until then, remember the rule: a nullable promise means the caller must check.</p></div>
+        </article>
+      </section>
+
+      <section id="inference">
+        <h2>Inference vs. Explicit Declaration</h2>
+        <article>
+          <p>TypeScript infers return types from the <code>return</code> statements — <code>function add(a: number, b: number) { return a + b; }</code> is already typed <code>number</code>. So why write the annotation anyway?</p>
+          <p>Because inference is reactive: it reports whatever the body currently does. If the body changes, the inferred type changes with it — silently. An explicit annotation freezes the contract and makes any drift an error instead of a surprise.</p>
+          <pre><code class="language-typescript">// Inferred: (order: string) =&gt; string | null — fine today
+function makeOrder(order: string) {
+  if (!order) return null;
+  return order;
+}
+
+// Tomorrow someone adds a fallback:
+function makeOrder(order: string) {
+  if (!order) return null;
+  if (order === "today") return { express: true }; // inferred type silently widens!
+  return order;
+}
+
+// Explicit: the contract is pinned, the accident is caught
+function makeOrderExplicit(order: string): string | null {
+  if (!order) return null;
+  // return { express: true }; // ❌ compile error — the promise is broken</code></pre>
+          <p>The practical rule of thumb from the handbook: <strong>annotate at boundaries</strong> — exported functions, public APIs, library entry points — and let inference handle private locals where the body is right there next to the signature. The annotation doesn't change what the function does; it changes how much the compiler is allowed to watch.</p>
+        </article>
+      </section>
+
+      <section id="void">
+        <h2>The <code>void</code> Return Type</h2>
+        <article>
+          <p><code>void</code> marks a function that performs an action and hands nothing back — logging, saving, updating the DOM. It's the inferred type of any function with no <code>return</code> statements (or only bare <code>return;</code>), and it's good practice to write it explicitly:</p>
+          <pre><code class="language-typescript">function logChai(): void {
+  console.log("Chai is ready");
+  // no return — that's the point
+}
+
+function saveOrder(order: string): void {
+  console.log(`Saved ${order} to DB`);
+}</code></pre>
+          <p>Two benefits: readers don't have to scan the body to learn whether a value comes back, and the compiler will flag a stray <code>return 25;</code> inside a function that promised <code>void</code>.</p>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Returning a value from void</h4>
+              <pre><code class="language-typescript">function logChai(): void {
+  console.log("Chai is ready");
+  return 25;
+  // ❌ Type 'number' is not assignable to type 'void'
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ void for side-effect-only actions</h4>
+              <pre><code class="language-typescript">function logChai(): void {
+  console.log("Chai is ready");
+}
+
+function getChaiPrice(): number {
+  return 25; // returns a value → number, not void
+}</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="void-undefined">
+        <h2><code>void</code> Is Not <code>undefined</code></h2>
+        <article>
+          <p>This is the most-quoted subtlety in the whole functions chapter, so let's take it slowly.</p>
+          <p>At runtime, a function with no return statement evaluates to <code>undefined</code> — that's JavaScript. But <code>void</code> and <code>undefined</code> are different types in TypeScript. <code>void</code> means "no meaningful value comes back"; it's a statement about the <em>contract</em>, not about the value.</p>
+          <p>The difference becomes visible with callbacks. TypeScript deliberately allows a function that <em>does</em> return a value to be used where a <code>() =&gt; void</code> type is expected — because the caller promises to ignore the value anyway. This is what makes the most common callback pattern in JavaScript legal:</p>
+          <pre><code class="language-typescript">const src = [1, 2, 3];
+const dst = [0];
+
+// Array.prototype.push returns a number, but forEach expects a void callback.
+// Legal by design — forEach ignores the return value.
+src.forEach((el) =&gt; dst.push(el));
+// dst is now [0, 1, 2, 3]</code></pre>
+          <p>You can see the same rule from the other side: a function <em>typed</em> as <code>() =&gt; void</code> may legally have an implementation that returns a value — the value is simply discarded.</p>
+          <pre><code class="language-typescript">type voidFunc = () =&gt; void;
+
+const f1: voidFunc = () =&gt; { return true; }; // ✅ value ignored
+const f2: voidFunc = () =&gt; true;             // ✅ same thing, shorter
+
+const v = f1(); // v: void — the type system says "nothing usable came back"</code></pre>
+          <p>But there is one hard exception: a function <em>declared</em> with an explicit <code>: void</code> return type must not return a value. The rule exists so that reading the signature remains an honest promise:</p>
+          <pre><code class="language-typescript">function f(): void {
+  return true; // ❌ Type 'boolean' is not assignable to type 'void'
+}</code></pre>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"<code>() =&gt; void</code> is a promise from the <em>caller</em>: 'I won't look at what you return.' A <code>: void</code> declaration is a promise from the <em>function</em>: 'I return nothing on purpose.' The first promise tolerates sloppiness; the second doesn't."</p></div>
+          <p>As a footnote: a variable typed <code>void</code> is nearly useless — only <code>undefined</code> can be assigned to it (plus <code>null</code> without <code>strictNullChecks</code>). <code>void</code> earns its keep as a <em>return</em> type, nothing else.</p>
+        </article>
+      </section>
+
+      <section id="never">
+        <h2>A Quick Word About <code>never</code></h2>
+        <article>
+          <p>Some functions don't just return nothing — they never <em>finish</em>. A function that always throws, or loops forever, has the return type <code>never</code>:</p>
+          <pre><code class="language-typescript">function fail(message: string): never {
+  throw new Error(message);
+}
+
+function requireChai(type: string): string {
+  if (!type) fail("Chai type is required");
+  return type; // TypeScript knows this line is reachable only when type is a string
+}</code></pre>
+          <p><code>never</code> also appears at the end of exhaustive checks, where it proves a union was handled completely — that story belongs to the narrowing lesson. For now, just remember the family: <code>void</code> = "returns nothing usable", <code>undefined</code> = "returns the value undefined", <code>never</code> = "doesn't return at all".</p>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-label vue">🟢 Vue 3 — Typed Returns in a Composable</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref } from 'vue'
+
+// A data producer promises its shape explicitly
+function getChaiPrice(): number {
+  return 25
+}
+
+// A side-effect handler promises void
+function onServe(cups: number): void {
+  console.log(`Serving ${cups} cups`)
+}
+
+// Async producers promise a Promise of the shape
+async function fetchStock(): Promise&lt;{ name: string; price: number }[]&gt; {
+  const res = await fetch('/api/stock')
+  return res.json()
+}
+&lt;/script&gt;</code></pre>
+          <div class="framework-label react">⚛️ React — Handlers vs. Loaders</div>
+          <pre><code class="language-tsx">// Event handlers are void — React ignores their return value
+function ServeButton() {
+  const handleClick = (): void =&gt; {
+    console.log("Chai served!")
+  }
+  return &lt;button onClick={handleClick}&gt;Serve&lt;/button&gt;
+}
+
+// A loader returns a value — annotate the Promise
+async function loadChai(id: number): Promise&lt;{ name: string; price: number }&gt; {
+  const res = await fetch(`/api/chai/${id}`)
+  return res.json()
+}</code></pre>
+        </article>
+      </section>
+
+      <section id="mistakes">
+        <h2>Common Mistakes</h2>
+        <article>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ No return annotation, drifting body</h4>
+              <pre><code class="language-typescript">function getUser(id: number) {
+  return users.find(u =&gt; u.id === id)
+  // Inferred User | undefined — invisible to callers
+}
+
+function total(a, b) {
+  return a + b // implicit any params, inferred return
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Explicit contracts</h4>
+              <pre><code class="language-typescript">function getUser(id: number): User | undefined {
+  return users.find(u =&gt; u.id === id)
+}
+
+function total(a: number, b: number): number {
+  return a + b
+}</code></pre>
+            </div>
+          </div>
+          <p>Two more traps. First, a function annotated <code>: number</code> whose body forgets a <code>return</code> on some path produces <code>undefined</code> at runtime — TypeScript flags this as "not all code paths return a value" the moment the annotation exists, which is exactly why the annotation pays for itself. Second, don't confuse the two void behaviors: <em>implementations</em> of <code>() =&gt; void</code> may return values (ignored), but a function <em>declared</em> <code>: void</code> may not.</p>
+          <p><strong>Up next:</strong> inputs are labeled and outputs are promised — but real callers don't always supply every argument. The next note covers the three ways to build flexibility into a parameter list: optional, default, and rest parameters.</p>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="01-parameter-type-annotations.html">← Parameter Type Annotations</a></span>
+        <span><a href="03-optional-default-and-rest-parameters.html">Next: Optional, Default &amp; Rest →</a></span>
+      </div>
+
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>02 · Functions &amp; Type Annotations — Learning Guide</title>
+  <meta name="description" content="Learn TypeScript functions: parameter and return type annotations, void, optional and default parameters, and object parameters — with Vue 3 and React examples.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6a7282;
+      --code-bg: #f8f9fa;
+      --border: #e1e4e8;
+      --accent: #2b6cb0;
+      --accent-soft: #ebf4ff;
+      --success: #276749;
+      --success-soft: #f0fff4;
+      --warning: #b7791f;
+      --warning-soft: #fffaf0;
+      --error: #c53030;
+      --error-soft: #fff5f5;
+      --card-bg: #fafafa;
+      --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --code-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: #1a3a5c;
+      --success: #3fb950;
+      --success-soft: #0d2818;
+      --warning: #d29922;
+      --warning-soft: #2d2006;
+      --error: #f85149;
+      --error-soft: #2d1010;
+      --card-bg: #161b22;
+      --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+
+    /* Layout */
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+
+    /* Header */
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+
+    /* Progress bar */
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+
+    /* TOC */
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    .toc .toc-l2 { padding-left: 1rem; font-size: 0.82rem; }
+
+    /* Sections */
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+
+    /* Articles */
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+
+    /* Cards grid */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+    /* Mental model callout */
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+
+    /* Diagram */
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+
+    /* Code blocks */
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code[class*="language-"], :not(pre) > code {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.15em 0.4em; font-size: 0.9em;
+    }
+
+    /* Code annotations (CSS-only tooltips) */
+    .annotated { position: relative; cursor: help; }
+    .annotated::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 0.4rem 0.75rem; border-radius: 4px;
+      font-size: 0.78rem; white-space: nowrap; pointer-events: none; opacity: 0;
+      transition: opacity 0.2s; z-index: 10; font-style: normal;
+    }
+    .annotated:hover::after { opacity: 1; }
+
+    /* Framework examples */
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+
+    /* Comparison (wrong vs right) */
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+
+    /* Exercise accordions */
+    .exercise {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 1rem; overflow: hidden;
+    }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem;
+      list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty {
+      font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px;
+      font-weight: 500; text-transform: uppercase;
+    }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+
+    /* Noscript warning */
+.noscript-warning {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.noscript-warning a { color: var(--accent); font-weight: 600; }
+
+    /* Playground button */
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+
+    /* Next / Prev navigation */
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+
+    /* Print styles */
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .interactive,
+      .btn-show, .btn-hide, .exercise summary::before,
+      footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      .toc { display: block !important; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 50%; width: 44px; height: 44px;
+      font-size: 1.2rem; cursor: pointer; display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 100;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .scroll-top:hover { transform: scale(1.1); opacity: 0.9; }
+    .scroll-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+  </style>
+
+  <!-- Theme init (prevents flash) -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>02 · Functions &amp; Type Annotations</h1>
+      <p class="subtitle">A Beginner-Friendly Guide to Parameter Types, Return Types, <code>void</code>, and Optional/Default Parameters</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <!-- ===== TOC ===== -->
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+
+      <!-- ===== SECTION 1: Key Concepts ===== -->
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+
+        <!-- Concept 1: Parameter Annotations -->
+        <article id="concept-parameters">
+          <h3>Parameter Type Annotations</h3>
+          <p>In plain JavaScript, a parameter accepts <em>any</em> data type with no questions asked. In TypeScript you annotate each parameter with the type it expects using a colon (<code>:</code>). If someone passes the wrong type — like the string <code>"2"</code> where a <code>number</code> belongs — the compiler flags it immediately, before the code ever runs.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A function's inputs and outputs are its two doors. TypeScript stands at each door checking tickets. Parameter annotations tell the bouncer what belongs on the way in, so a stray string can't sneak into a spot reserved for a number."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="paramarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="150" y="30" width="200" height="70" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="52" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">makeChai(</text>
+              <text x="250" y="70" text-anchor="middle" font-size="10" fill="var(--text)">type: string,</text>
+              <text x="250" y="86" text-anchor="middle" font-size="10" fill="var(--text)">cups: number)</text>
+
+              <line x1="80" y1="65" x2="145" y2="65" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#paramarrow)"/>
+              <text x="70" y="55" text-anchor="middle" font-size="9" fill="var(--muted)">"masala", 2</text>
+              <text x="70" y="80" text-anchor="middle" font-size="9" fill="var(--success)">✅ valid</text>
+
+              <line x1="145" y1="110" x2="80" y2="110" stroke="var(--error)" stroke-width="1.5"/>
+              <text x="70" y="102" text-anchor="middle" font-size="9" fill="var(--muted)">"masala", "2"</text>
+              <text x="70" y="126" text-anchor="middle" font-size="9" fill="var(--error)">❌ string ≠ number</text>
+
+              <text x="250" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">Each annotation is a ticket check at the door</text>
+              <text x="250" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">Wrong type → immediate compiler error</text>
+            </svg>
+            <figcaption>Parameter annotations enforce what's allowed on the way in</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Basic Parameter Annotations</h4>
+            <pre><code class="language-typescript">// ✅ Annotate each parameter with its expected type
+function makeChai(type: string, cups: number) {
+  console.log(`Making ${cups} cups of ${type}`);
+}
+
+makeChai("masala chai", 2);   // ✅ valid call
+
+// ❌ TypeScript errors — "2" is a string, not a number
+// makeChai("masala chai", "2");
+//                 ↑ argument of type 'string' is not
+//                   assignable to parameter of type 'number'</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Typed Function in a Composable</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Parameters are annotated — Vue/TS enforce the types
+function makeChai(type: string, cups: number): string {
+  return `Making ${cups} cups of ${type}`
+}
+
+makeChai("masala chai", 2)  // ✅
+// makeChai("masala chai", "2") // ❌ cups must be a number
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Typed Event Handler</div>
+            <pre><code class="language-tsx">// Annotate parameters, including the event object
+function handleSubmit(e: React.FormEvent&lt;HTMLFormElement&gt;, cups: number) {
+  e.preventDefault()
+  console.log(`Submitting ${cups} cups`)
+}
+
+// In a component:
+// &lt;form onSubmit={(e) =&gt; handleSubmit(e, 2)} /&gt;  // ✅</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2: Return Type Annotations -->
+        <article id="concept-return-types">
+          <h3>Return Type Annotations</h3>
+          <p>Return types specify what a function must output. Place a colon and the type after the parameter parentheses (<code>(): number</code>). Declaring return types makes output predictable for callers, and lets you describe a function that returns different types on different paths — like a <code>string</code> or <code>null</code>.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"The return type is the promise about what comes back out the exit door. Writing <code>: number</code> promises a number every time. Writing <code>: string | null</code> promises 'a string if all goes well, null if something's missing' — so the caller is never surprised."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="retarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--success)"/>
+                </marker>
+              </defs>
+
+              <rect x="30" y="20" width="150" height="70" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="105" y="45" text-anchor="middle" font-size="10" fill="var(--muted)">getChaiPrice</text>
+              <text x="105" y="62" text-anchor="middle" font-size="9" fill="var(--text)">(): number</text>
+              <text x="105" y="78" text-anchor="middle" font-size="9" fill="var(--muted)">return 25</text>
+
+              <line x1="180" y1="55" x2="245" y2="55" stroke="var(--success)" stroke-width="1.5" marker-end="url(#retarrow)"/>
+              <text x="213" y="45" text-anchor="middle" font-size="9" fill="var(--success)">returns</text>
+
+              <rect x="250" y="20" width="150" height="70" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="325" y="52" text-anchor="middle" font-size="11" fill="var(--success)" font-weight="600">25: number</text>
+              <text x="325" y="72" text-anchor="middle" font-size="9" fill="var(--muted)">caller can trust it's a number</text>
+
+              <rect x="60" y="115" width="380" height="40" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="250" y="132" text-anchor="middle" font-size="10" fill="var(--text)">Nullable: makeOrder(): string | null</text>
+              <text x="250" y="147" text-anchor="middle" font-size="9" fill="var(--muted)">explicitly permits a null return on one path</text>
+            </svg>
+            <figcaption>The return type is a promise about what comes back out</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Explicit Returns &amp; Nullable Paths</h4>
+            <pre><code class="language-typescript">// ✅ Enforce a number return type
+function getChaiPrice(): number {
+  return 25; // Must return a number
+  // return "25"; // ❌ Error: string not assignable to number
+}
+
+// ✅ Conditional return with a nullable union
+function makeOrder(order: string): string | null {
+  if (!order) {
+    return null; // Allowed — return type permits null
+  }
+  return order;
+}
+
+makeOrder("masala"); // "masala"
+makeOrder("");       // null
+
+// 💡 Inference vs explicit: TS infers the return type,
+// but explicitly declaring it is the industry best practice.
+// It prevents implicit type leakage and documents the contract.
+function addCups(a: number, b: number) {
+  return a + b; // inferred: number
+}
+function addCupsExplicit(a: number, b: number): number {
+  return a + b; // explicit ✅ — self-documenting
+}</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Nullable Return in a Composable</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Nullable return — callers must handle the null case
+function findChai(name: string): { name: string; price: number } | null {
+  const stock = [{ name: "Masala", price: 20 }]
+  return stock.find(c =&gt; c.name === name) ?? null
+}
+
+const found = findChai("Masala")
+if (found) {
+  console.log(found.price) // ✅ narrowed — not null here
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Explicit Return on a Callback</div>
+            <pre><code class="language-tsx">// Explicit return types keep callbacks predictable
+function getPrice(cups: number): number {
+  return cups * 25
+}
+
+function OrderButton({ cups }: { cups: number }) {
+  // The handler returns void — it only logs
+  const handleClick = (): void =&gt; {
+    console.log(`Total: ₹${getPrice(cups)}`)
+  }
+  return &lt;button onClick={handleClick}&gt;Order&lt;/button&gt;
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3: void Return Type -->
+        <article id="concept-void">
+          <h3>The <code>void</code> Return Type</h3>
+          <p>When a function performs an action — logging, sending data to a database, updating the DOM — but returns <em>nothing</em>, its return type is <code>void</code>. Marking it <code>void</code> explicitly tells developers and the compiler that no data comes back.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"<code>void</code> means 'this function's exit door is locked.' It does its work — writes a log, saves to the database — and hands nothing back. It's not the same as <code>undefined</code> by accident; it's a deliberate 'I return no value on purpose.'"</p>
+          </div>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Returning a Value from a <code>void</code> Function</h4>
+              <pre><code class="language-typescript">function logChai(): void {
+  console.log("Chai is ready");
+  return 25; // ❌ Error: Type 'number'
+  // is not assignable to type 'void'
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ <code>void</code> for Side-Effect-Only Actions</h4>
+              <pre><code class="language-typescript">// Performs an action, returns nothing
+function logChai(): void {
+  console.log("Chai is ready");
+  // ✅ no return — that's the point
+}
+
+function saveOrder(order: string): void {
+  // e.g. write to a database
+  console.log(`Saved ${order} to DB`);
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — <code>void</code> Event Handler</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// A void function performs an action and returns nothing
+function onServe(): void {
+  console.log("Chai served!")
+}
+
+function onOrder(cups: number): void {
+  console.log(`Serving ${cups} cups`)
+}
+// &lt;button @click="onServe"&gt;Serve&lt;/button&gt;
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — <code>void</code> Callbacks</div>
+            <pre><code class="language-tsx">// void callbacks only perform actions
+function handleClick(): void {
+  console.log("Chai served!")
+}
+
+function handleOrder(cups: number): void {
+  console.log(`Serving ${cups} cups`)
+}
+
+function ServeButton() {
+  return &lt;button onClick={handleClick}&gt;Serve&lt;/button&gt;
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 4: Optional & Default Parameters -->
+        <article id="concept-optional-default">
+          <h3>Optional &amp; Default Parameters</h3>
+          <p>Functions often need inputs that can be skipped. An <strong>optional</strong> parameter uses <code>?</code> (the value may be <code>undefined</code>), while a <strong>default</strong> parameter uses <code>=</code> to fall back to a preset value. Either way, TypeScript's rule is the same: put optional and default parameters <em>at the end</em> of the list.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"An optional parameter is a blank you may leave empty — the answer becomes <code>undefined</code>. A default parameter is a blank with the answer already written in. Both go at the end of the form, because otherwise the required blanks would come after the optional ones and everything after them would be ambiguous."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="defarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="30" y="20" width="200" height="60" rx="8" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5"/>
+              <text x="130" y="42" text-anchor="middle" font-size="10" fill="var(--error)" font-weight="600">❌ Optional before required</text>
+              <text x="130" y="60" text-anchor="middle" font-size="9" fill="var(--text)">(type?: string, cups: number)</text>
+              <text x="130" y="73" text-anchor="middle" font-size="8" fill="var(--muted)">ambiguous — hard to call correctly</text>
+
+              <rect x="270" y="20" width="200" height="60" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="370" y="42" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">✅ Optional/default last</text>
+              <text x="370" y="60" text-anchor="middle" font-size="9" fill="var(--text)">(cups: number, type?: string)</text>
+              <text x="370" y="73" text-anchor="middle" font-size="8" fill="var(--muted)">clear — required first</text>
+
+              <line x1="130" y1="105" x2="130" y2="125" stroke="var(--error)" stroke-width="1.5" marker-end="url(#defarrow)"/>
+              <line x1="370" y1="105" x2="370" y2="125" stroke="var(--success)" stroke-width="1.5" marker-end="url(#defarrow)"/>
+
+              <text x="250" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">Ordering rule: required → optional (?) → default (=)</text>
+              <text x="250" y="170" text-anchor="middle" font-size="10" fill="var(--muted)">never place a skippable parameter before a required one</text>
+            </svg>
+            <figcaption>Optional and default parameters always go last</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Optional, Default, and the Ordering Rule</h4>
+            <pre><code class="language-typescript">// ✅ Optional parameter (?): value may be undefined
+function orderChai(type?: string) {
+  // type: string | undefined
+  console.log(type ?? "plain chai");
+}
+
+// ✅ Default parameter (=): falls back to a preset value
+function orderChaiWithDefault(type: string = "masala chai") {
+  console.log(type); // "masala chai" if no value given
+}
+
+orderChaiWithDefault();       // "masala chai"
+orderChaiWithDefault("ginger"); // "ginger"
+
+// ✅ Ordering rule: required first, then optional/default last
+function serve(cups: number, type: string = "masala", extra?: string) {
+  console.log(`${cups} cups of ${type}, extra: ${extra ?? "none"}`);
+}
+serve(2); // ✅
+serve(2, "ginger"); // ✅
+
+// ❌ Optional BEFORE required — a syntax/calling problem
+// function bad(type?: string, cups: number) { }</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Default &amp; Optional Props</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Default values make props skippable in the template
+const props = withDefaults(
+  defineProps&lt;{ cups?: number; type?: string }&gt;(),
+  { cups: 1, type: "masala chai" }
+)
+
+// A void handler with a defaulted parameter
+function onServe(cups: number = 1): void {
+  console.log(`Serving ${cups} cups`)
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Default Props &amp; Optional Params</div>
+            <pre><code class="language-tsx">// Default parameter value in the signature
+function ChaiBadge({ cups = 1, type = "masala chai" }: {
+  cups?: number
+  type?: string
+}) {
+  return &lt;span&gt;{cups} × {type}&lt;/span&gt;
+}
+
+// Optional param on a handler
+function handleServe(cups?: number): void {
+  console.log(`Serving ${cups ?? 1} cups`)
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <!-- ===== SECTION 2: Practical Workflow ===== -->
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">Follow these steps every time you write a function. They keep your inputs and outputs predictable and your contracts self-documenting.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Annotate Every Parameter</h3>
+          <p>Treat function boundaries as gates where data enters. Annotate each parameter's type explicitly so wrong data is caught at the door, not in production.</p>
+          <pre><code class="language-typescript">// ❌ Unvalidated — accepts anything
+function makeChai(type, cups) { /* ... */ }
+
+// ✅ Every parameter annotated — a contract
+function makeChai(type: string, cups: number) {
+  console.log(`Making ${cups} cups of ${type}`);
+}
+
+makeChai("masala chai", 2);   // ✅
+// makeChai("masala chai", "2"); // ❌ caught at compile time</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Annotated Composable Function</div>
+            <pre><code class="language-vue">// useChai.ts
+export function useChai() {
+  function makeChai(type: string, cups: number): string {
+    return `Making ${cups} cups of ${type}`
+  }
+  return { makeChai }
+}</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Annotated Hook Function</div>
+            <pre><code class="language-tsx">// useChai.ts
+export function useChai() {
+  const makeChai = (type: string, cups: number): string =&gt;
+    `Making ${cups} cups of ${type}`
+  return { makeChai }
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Declare the Return Type Explicitly</h3>
+          <p>Even though TypeScript infers return types, explicitly declaring them is the industry best practice. It documents the contract and prevents implicit type leakage from creeping in.</p>
+          <pre><code class="language-typescript">// ✅ Explicit return type — self-documenting
+function getChaiPrice(): number {
+  return 25;
+}
+
+// ✅ Nullable union describes both possible paths
+function makeOrder(order: string): string | null {
+  if (!order) return null;
+  return order;
+}
+
+// ✅ void documents "returns nothing"
+function logChai(): void {
+  console.log("Chai is ready");
+}</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Explicit Returns in Composables</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Explicit return types document each function's contract
+function getChaiPrice(): number {
+  return 25
+}
+
+function findChai(name: string): { name: string; price: number } | null {
+  return null
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Explicit Returns in Hooks</div>
+            <pre><code class="language-tsx">function getChaiPrice(): number {
+  return 25
+}
+
+// A void handler — returns nothing on purpose
+function handleServe(): void {
+  console.log("Chai served!")
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Order Parameters: Required → Optional → Default</h3>
+          <p>Put required parameters first, then optional (<code>?</code>), then default (<code>=</code>) ones. For object-shaped input, consider a single inline object parameter with each property typed.</p>
+          <pre><code class="language-typescript">// ✅ Correct ordering: required, then optional, then default
+function serve(cups: number, note?: string, type: string = "masala") {
+  console.log(`${cups} × ${type}, note: ${note ?? "none"}`);
+}
+
+// ✅ Inline object parameter — clear and extensible
+function createChai(order: {
+  type: string;
+  sugar: number;
+  size: "small" | "large";
+}): number {
+  console.log(`Preparing ${order.size} ${order.type} with ${order.sugar} tsp sugar.`);
+  return 4;
+}
+
+createChai({ type: "masala", sugar: 2, size: "large" }); // ✅</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Object Parameter</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// A single object param keeps the call readable
+function createChai(order: {
+  type: string
+  sugar: number
+  size: "small" | "large"
+}): number {
+  console.log(`${order.size} ${order.type}`)
+  return 4
+}
+createChai({ type: "masala", sugar: 2, size: "large" })
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Object Parameter for Props</div>
+            <pre><code class="language-tsx">// Object params mirror how React passes props
+function createChai(order: {
+  type: string
+  sugar: number
+  size: "small" | "large"
+}): number {
+  console.log(`Preparing ${order.size} ${order.type}`)
+  return 4
+}
+
+// &lt;ChaiOrder type="masala" sugar={2} size="large" /&gt;</code></pre>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <!-- ===== SECTION 3: Common Gotchas ===== -->
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">These are the traps that trip up anyone learning typed functions. Learn them now and save hours of debugging later.</p>
+
+        <!-- Gotcha 1 -->
+        <article class="gotcha">
+          <h3>⚠️ Passing <code>"2"</code> Instead of <code>2</code></h3>
+          <p>The classic string-versus-number mistake. Because JavaScript is loose about types, it's easy to pass <code>"2"</code> where a <code>number</code> belongs. TypeScript annotations catch this instantly — but only if you've annotated the parameter.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Unannotated — No Safety</h4>
+              <pre><code class="language-typescript">function makeChai(type, cups) {
+  console.log(cups * 2); // "2" * 2 = "22" (string repeat!)
+}
+makeChai("masala chai", "2"); // no error, wrong result</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Annotated — Caught at Compile Time</h4>
+              <pre><code class="language-typescript">function makeChai(type: string, cups: number) {
+  console.log(cups * 2); // 4 (real math)
+}
+makeChai("masala chai", 2);  // ✅
+// makeChai("masala chai", "2"); // ❌ caught immediately</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">Fix the untyped parameters</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This function has untyped parameters and a string slips in. Add annotations to catch the mistake:</p>
+              <pre><code class="language-typescript">// TODO: Annotate type as string and cups as number
+function makeChai(type, cups) {
+  console.log(`Making ${cups} cups of ${type}`);
+}
+
+makeChai("masala chai", 2);    // should be ✅
+makeChai("masala chai", "2");  // should be ❌ compile error</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Add <code>type: string, cups: number</code>. Then the second call errors because <code>"2"</code> is a string.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">function makeChai(type: string, cups: number) {
+  console.log(`Making ${cups} cups of ${type}`);
+}
+
+makeChai("masala chai", 2);    // ✅
+// makeChai("masala chai", "2"); // ❌ string not assignable to number</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 2 -->
+        <article class="gotcha">
+          <h3>⚠️ Returning the Wrong Type from a <code>void</code> Function</h3>
+          <p>A <code>void</code> function must not return a value. If you accidentally <code>return</code> something from a function typed <code>void</code>, TypeScript errors. Conversely, if a function genuinely produces a value, don't mark it <code>void</code>.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Returning from <code>void</code></h4>
+              <pre><code class="language-typescript">function logChai(): void {
+  console.log("Chai is ready");
+  return 25; // ❌ Error: Type 'number'
+  // is not assignable to type 'void'
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Match the Return to the Contract</h4>
+              <pre><code class="language-typescript">// If it returns nothing → void
+function logChai(): void {
+  console.log("Chai is ready");
+}
+
+// If it returns a price → number (not void!)
+function getChaiPrice(): number {
+  return 25;
+}</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Fix the mismatched return types</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Each function has a return type that doesn't match its body. Fix both:</p>
+              <pre><code class="language-typescript">// ❌ Returns a value but typed void
+function getPrice(): void {
+  return 25;
+}
+
+// ❌ Returns nothing but typed number
+function logChai(): number {
+  console.log("Chai is ready");
+}</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> A function that returns a number should be typed <code>: number</code>; one that returns nothing should be typed <code>: void</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// ✅ Returns a value → number
+function getPrice(): number {
+  return 25;
+}
+
+// ✅ Returns nothing → void
+function logChai(): void {
+  console.log("Chai is ready");
+}</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 3 -->
+        <article class="gotcha">
+          <h3>⚠️ Optional/Default Parameter Before a Required One</h3>
+          <p>TypeScript requires optional (<code>?</code>) and default (<code>=</code>) parameters to come <em>after</em> required ones. Placing a skippable parameter before a required one creates ambiguity — the compiler won't know how to match arguments to parameters.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Optional First</h4>
+              <pre><code class="language-typescript">// ❌ A required param can't follow an optional one
+// function serve(type?: string, cups: number) { }
+
+// Also invalid — default before required
+// function bad(type = "masala", cups: number) { }</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Required First, Skippable Last</h4>
+              <pre><code class="language-typescript">// ✅ Reorder: required → optional/default
+function serve(cups: number, type?: string) {
+  console.log(`${cups} cups of ${type ?? "plain"}`);
+}
+serve(2); // ✅
+
+function serve2(cups: number, type = "masala") {
+  console.log(`${cups} × ${type}`);
+}
+serve2(2); // ✅</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Reorder the parameters correctly</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This signature puts an optional parameter before a required one, which won't compile. Reorder it:</p>
+              <pre><code class="language-typescript">// ❌ Optional 'note' before required 'cups'
+// function serve(note?: string, cups: number) { }
+
+// TODO: Reorder so it compiles, then call it with just cups</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Required parameters go first. Put <code>cups: number</code> before <code>note?: string</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// ✅ Required first, optional last
+function serve(cups: number, note?: string) {
+  console.log(`${cups} cups, note: ${note ?? "none"}`);
+}
+
+serve(2);              // ✅ note omitted
+serve(2, "extra hot"); // ✅
+// serve("extra hot"); // ❌ would pass a string as cups</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#exercises">Next: Practice Exercises →</a></span>
+      </div>
+
+      <!-- ===== SECTION 4: Practice Exercises ===== -->
+      <section id="exercises">
+        <h2>Practice Exercises</h2>
+        <p class="section-intro">Try each exercise before revealing the answer. Struggling with a problem is how you build real understanding.</p>
+
+        <!-- Exercise 1 -->
+        <details class="exercise">
+          <summary><span class="ex-number">1</span> <span class="ex-title">Annotate parameters and a return type</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Add parameter types and an explicit return type to this function:</p>
+            <pre><code class="language-typescript">// TODO: type = string, cups = number, returns number
+function totalPrice(type, cups) {
+  return cups * 25;
+}
+
+// totalPrice("masala", 2) → 50
+// totalPrice("masala", "2") → ❌ compile error</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Annotate as <code>(type: string, cups: number): number</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">function totalPrice(type: string, cups: number): number {
+  return cups * 25;
+}
+
+console.log(totalPrice("masala", 2)); // 50 ✅
+// totalPrice("masala", "2");         // ❌ string not assignable to number</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 2 -->
+        <details class="exercise">
+          <summary><span class="ex-number">2</span> <span class="ex-title">Write a nullable-return function</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Write a <code>findChai</code> that returns a chai object or <code>null</code> if not found:</p>
+            <pre><code class="language-typescript">type Chai = { name: string; price: number };
+const stock: Chai[] = [{ name: "Masala", price: 20 }];
+
+// TODO: function findChai(name: string): Chai | null
+//   — return the matching chai, or null if none</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>Array.find</code>, which returns <code>Chai | undefined</code>, and convert <code>undefined</code> to <code>null</code> with <code>?? null</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">type Chai = { name: string; price: number };
+const stock: Chai[] = [{ name: "Masala", price: 20 }];
+
+function findChai(name: string): Chai | null {
+  return stock.find(c =&gt; c.name === name) ?? null;
+}
+
+console.log(findChai("Masala")); // { name: "Masala", price: 20 }
+console.log(findChai("Ginger")); // null
+
+// Callers must narrow before using:
+const found = findChai("Masala");
+if (found) console.log(found.price); // ✅ safe</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 3 -->
+        <details class="exercise">
+          <summary><span class="ex-number">3</span> <span class="ex-title">Annotate a <code>void</code> function</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>This function only logs and should return nothing. Mark it <code>void</code> and remove the stray return:</p>
+            <pre><code class="language-typescript">// TODO: Change the return type to void and fix the body
+function logChai(): number {
+  console.log("Chai is ready");
+  return 25; // this shouldn't be here
+}</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> A function that returns nothing is <code>void</code>. Remove the <code>return 25;</code> line.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">function logChai(): void {
+  console.log("Chai is ready");
+  // ✅ no return — void means nothing comes back
+}
+
+logChai(); // logs "Chai is ready", returns undefined</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 4 -->
+        <details class="exercise">
+          <summary><span class="ex-number">4</span> <span class="ex-title">Add optional and default parameters</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Give <code>serve</code> a required <code>cups</code>, an optional <code>note</code>, and a defaulted <code>type</code> — in the right order:</p>
+            <pre><code class="language-typescript">// TODO: cups (required number), note (optional string),
+//   type (default "masala chai")
+// function serve(...) { ... }
+
+serve(2);                       // cups=2, default type
+serve(2, "extra hot");          // note provided
+serve(2, "extra hot", "ginger");// all provided</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Order them required → optional → default: <code>cups: number, note?: string, type = "masala chai"</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">function serve(cups: number, note?: string, type: string = "masala chai") {
+  console.log(`${cups} × ${type}, note: ${note ?? "none"}`);
+}
+
+serve(2);                        // "2 × masala chai, note: none"
+serve(2, "extra hot");           // "2 × masala chai, note: extra hot"
+serve(2, "extra hot", "ginger"); // "2 × ginger, note: extra hot"</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 5 -->
+        <details class="exercise">
+          <summary><span class="ex-number">5</span> <span class="ex-title">Reorder a broken parameter list</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>This function won't compile because an optional parameter comes before a required one. Fix the order:</p>
+            <pre><code class="language-typescript">// ❌ 'sugar' optional before 'type' required
+// function makeChai(sugar?: number, type: string) { }
+
+// TODO: Reorder, then call it correctly</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Required parameters must come first. Put <code>type: string</code> before <code>sugar?: number</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">// ✅ Required first, optional last
+function makeChai(type: string, sugar?: number) {
+  console.log(`${type} with ${sugar ?? 0} spoons`);
+}
+
+makeChai("masala");            // ✅ sugar omitted
+makeChai("masala", 2);         // ✅
+// makeChai(2);                // ❌ would pass 2 as type (a number)</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 6 -->
+        <details class="exercise">
+          <summary><span class="ex-number">6</span> <span class="ex-title">Type an inline object parameter</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Type this function's object parameter with the shown shape and a <code>number</code> return:</p>
+            <pre><code class="language-typescript">// TODO: Annotate the 'order' parameter:
+//   type: string
+//   sugar: number
+//   size: "small" | "large"
+//   and the function returns a number
+
+function createChai(order) {
+  console.log(`Preparing ${order.size} ${order.type} with ${order.sugar} tsp sugar.`);
+  return 4;
+}
+
+createChai({ type: "masala", sugar: 2, size: "large" }); // ✅
+// createChai({ type: "masala", sugar: 2, size: "medium" }); // ❌</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Annotate <code>order: { type: string; sugar: number; size: "small" | "large" }</code> and the return as <code>: number</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">function createChai(order: {
+  type: string;
+  sugar: number;
+  size: "small" | "large";
+}): number {
+  console.log(`Preparing ${order.size} ${order.type} with ${order.sugar} tsp sugar.`);
+  return 4;
+}
+
+createChai({ type: "masala", sugar: 2, size: "large" }); // ✅
+// createChai({ type: "masala", sugar: 2, size: "medium" });
+// ❌ "medium" is not assignable to "small" | "large"</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 7 -->
+        <details class="exercise">
+          <summary><span class="ex-number">7</span> <span class="ex-title">Predict the inferred return type</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Without running the code, state the inferred return type of each function, then add explicit annotations:</p>
+            <pre><code class="language-typescript">function getPrice() {
+  return 25;
+}
+
+function findChai(name: string) {
+  const stock = [{ name: "Masala", price: 20 }];
+  return stock.find(c =&gt; c.name === name);
+}
+
+function logChai() {
+  console.log("ready");
+}</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> A number literal infers <code>number</code>; <code>find</code> returns <code>T | undefined</code>; a function with no return infers <code>void</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">function getPrice(): number {
+  return 25;
+}
+
+function findChai(name: string): { name: string; price: number } | undefined {
+  const stock = [{ name: "Masala", price: 20 }];
+  return stock.find(c =&gt; c.name === name);
+}
+
+function logChai(): void {
+  console.log("ready");
+}
+
+// Explicit annotations make each contract self-documenting.</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 8 -->
+        <details class="exercise">
+          <summary><span class="ex-number">8</span> <span class="ex-title">Fix the string-vs-number bug</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>This function multiplies wrongly because a string sneaks in. Add types and fix the call:</p>
+            <pre><code class="language-typescript">function doubleCups(cups) {
+  return cups * 2; // "2" * 2 gives "22", not 4
+}
+
+console.log(doubleCups("2")); // "22" — wrong!</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Annotate <code>cups: number</code> so <code>"2"</code> is rejected, then pass the number <code>2</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">function doubleCups(cups: number): number {
+  return cups * 2;
+}
+
+console.log(doubleCups(2));    // 4 ✅
+// console.log(doubleCups("2")); // ❌ string not assignable to number
+// The type annotation turns a silent runtime bug into a compile error.</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 9 -->
+        <details class="exercise">
+          <summary><span class="ex-number">9</span> <span class="ex-title">Choose <code>void</code> vs a return type</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Decide whether each function should be <code>void</code> or return a type, then annotate them:</p>
+            <pre><code class="language-typescript">// A: logs the order to the console
+function report(order: string) { console.log(order); }
+
+// B: computes the total price
+function total(cups: number) { return cups * 25; }
+
+// C: saves to a database (returns nothing)
+function save(order: string) { /* write to DB */ }</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Functions that only perform an action (log, save) are <code>void</code>. One that computes and returns a value needs that return type (<code>number</code>).</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">// A: performs an action → void
+function report(order: string): void { console.log(order); }
+
+// B: returns a computed value → number
+function total(cups: number): number { return cups * 25; }
+
+// C: performs an action (side effect) → void
+function save(order: string): void { /* write to DB */ }
+
+report("masala"); // ✅
+console.log(total(2)); // 50 ✅
+save("masala"); // ✅</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 10 -->
+        <details class="exercise">
+          <summary><span class="ex-number">10</span> <span class="ex-title">Build a fully-typed chai function</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Combine everything: annotate the parameters, add an explicit return type, and use an inline object parameter for the order:</p>
+            <pre><code class="language-typescript">// TODO: Annotate 'order' with this shape and return a number:
+//   type: string
+//   sugar: number
+//   size: "small" | "large"
+//   note?: string   (optional)
+
+function createChai(order) {
+  const label = `${order.size} ${order.type} (${order.sugar} tsp)`;
+  console.log(label);
+  return order.sugar * 4;
+}
+
+// Calls:
+// createChai({ type: "masala", sugar: 2, size: "large" });          // ✅
+// createChai({ type: "masala", sugar: 2, size: "large", note: "hot" }); // ✅ note optional
+// createChai({ type: "masala", sugar: 2, size: "medium" });         // ❌ "medium" invalid</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Annotate <code>order: { type: string; sugar: number; size: "small" | "large"; note?: string }</code> and the return as <code>: number</code>. The <code>note?</code> makes it skippable.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">function createChai(order: {
+  type: string;
+  sugar: number;
+  size: "small" | "large";
+  note?: string;
+}): number {
+  const label = `${order.size} ${order.type} (${order.sugar} tsp)`;
+  console.log(label);
+  return order.sugar * 4;
+}
+
+createChai({ type: "masala", sugar: 2, size: "large" });               // ✅ → 8
+createChai({ type: "masala", sugar: 2, size: "large", note: "hot" }); // ✅ note optional
+// createChai({ type: "masala", sugar: 2, size: "medium" });
+// ❌ "medium" is not assignable to "small" | "large"</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#exercises">← Practice Exercises</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <!-- ===== KEY TAKEAWAYS ===== -->
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>🚪 Inputs &amp; Outputs Are the Doors</h4>
+            <p>Function typing reduces to two points: parameters going in and the value coming out. Annotate both so mistakes are caught at compile time, not at runtime.</p>
+          </div>
+          <div class="card">
+            <h4>🏷️ Annotate Every Parameter</h4>
+            <p>Add <code>param: type</code> to each input. This stops bugs like passing <code>"2"</code> where a <code>number</code> belongs — a silent runtime error becomes a clear compile error.</p>
+          </div>
+          <div class="card">
+            <h4>📤 Declare Return Types Explicitly</h4>
+            <p>Use <code>(): number</code>, a nullable union like <code>: string | null</code>, or <code>: void</code> for no return. Explicit returns are best practice — they document the contract and prevent type leakage.</p>
+          </div>
+          <div class="card">
+            <h4>↕️ Order: Required → Optional → Default</h4>
+            <p>Put required parameters first, then optional (<code>?</code>), then defaults (<code>=</code>). For structured input, a single inline object parameter with typed properties stays clean.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDY NOTES & SOURCES ===== -->
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Quick-revision notes for this topic — five short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-parameter-type-annotations.html">01 · Parameter Type Annotations</a></h4><p>Labeling inputs: <code>name: type</code> syntax, function type expressions <code>(a: string) =&gt; void</code>, contextual typing of callbacks, call signatures.</p></div>
+          <div class="card"><h4><a href="notes/02-return-types-and-void.html">02 · Return Types &amp; <code>void</code></a></h4><p>Promising outputs: explicit returns, inference vs declaration, the <code>void</code> contract, <code>void</code> vs <code>undefined</code>, <code>never</code>.</p></div>
+          <div class="card"><h4><a href="notes/03-optional-default-and-rest-parameters.html">03 · Optional, Default &amp; Rest Parameters</a></h4><p>Flexible inputs: <code>?</code>, <code>=</code>, <code>...</code>, the ordering rules, <code>undefined</code> vs <code>null</code>, the callback optional-parameter trap.</p></div>
+          <div class="card"><h4><a href="notes/04-object-parameters-and-destructuring.html">04 · Object Parameters &amp; Destructuring</a></h4><p>Named arguments: inline shapes, named types, destructured parameters with defaults, the options-object pattern.</p></div>
+          <div class="card"><h4><a href="notes/05-cheatsheet.html">05 · Cheat Sheet</a></h4><p>Everything on one page — the four parameter kinds, return type families, function type syntax, error codes, gotchas.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <p>These notes are summaries in my own words — head to the originals for the full text and further reading.</p>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/functions.html" target="_blank" rel="noopener">TypeScript Handbook — More on Functions</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" target="_blank" rel="noopener">TypeScript Handbook — Everyday Types (return type inference)</a></li>
+          <li><a href="https://zetcode.com/typescript/functions/" target="_blank" rel="noopener">ZetCode — Mastering TypeScript Functions</a></li>
+          <li><a href="https://howtodoinjava.com/typescript/typescript-optional-and-default-parameters/" target="_blank" rel="noopener">HowToDoInJava — TypeScript Optional and Default Parameters</a></li>
+          <li><a href="https://ankurm.com/typescript-function-parameters-rest-optional-default/" target="_blank" rel="noopener">Ankur Mandal — TypeScript Function Parameters: Rest, Optional, and Default</a></li>
+          <li><a href="https://www.typescripttutorial.net/typescript-tutorial/typescript-void-type/" target="_blank" rel="noopener">TypeScriptTutorial — The void Type</a></li>
+          <li><a href="https://www.geeksforgeeks.org/typescript/typescript-functions-type/" target="_blank" rel="noopener">GeeksforGeeks — Function Types in TypeScript</a></li>
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/default_parameters" target="_blank" rel="noopener">MDN — Default parameters</a></li>
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/rest_parameters" target="_blank" rel="noopener">MDN — Rest parameters</a></li>
+        </ul>
+      </section>
+
+      <!-- ===== FOOTER ===== -->
+      <!-- ===== TOPIC NAVIGATION ===== -->
+      <div class="section-nav">
+        <span><a href="../01-type-annotations-and-inference/index.html">← 01 · Type Annotations &amp; Inference</a></span>
+        <span><a href="../03-arrays-tuples-and-enums/index.html">03 · Arrays, Tuples &amp; Enums →</a></span>
+      </div>
+
+      <footer>
+        <p>Reference: <a href="https://www.typescriptlang.org/docs/handbook/2/functions.html" target="_blank" rel="noopener">TypeScript Handbook — Functions</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/functions.html#void" target="_blank" rel="noopener"><code>void</code></a> · <a href="https://www.typescriptlang.org/docs/handbook/2/functions.html#optional-and-default-parameters" target="_blank" rel="noopener">Optional &amp; Default Parameters</a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+
+  <!-- Prism.js Core + Autoloader + Toolbar + Copy Button -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    // Configure Prism autoloader to find language grammars on CDN
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+
+  <!-- Custom JS -->
+  <script>
+    /* ─── Global Error Handler ─── */
+    window.addEventListener('error', function(e) {
+      console.warn('Non-critical error (interactive features may be limited):', e.message);
+    });
+
+    /* ─── Page Load Indicator ─── */
+    window.addEventListener('load', function() {
+      console.log('TypeScript Learning Guide loaded successfully');
+    });
+    (function themeManager() {
+      var toggle = document.getElementById('theme-toggle');
+      var prismLink = document.getElementById('prism-theme');
+      var root = document.documentElement;
+
+      function updatePrism(theme) {
+        prismLink.href = theme === 'dark'
+          ? 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css'
+          : 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';
+      }
+
+      // Init from storage or system preference
+      var current = root.getAttribute('data-theme');
+      toggle.textContent = current === 'dark' ? '☀️' : '🌙';
+      updatePrism(current);
+
+      toggle.addEventListener('click', function() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        updatePrism(next);
+      });
+
+      // React to system theme changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('theme')) {
+          var next = e.matches ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+          updatePrism(next);
+        }
+      });
+    })();
+
+    /* ─── TOC Builder ─── */
+    (function buildTOC() {
+      var tocList = document.getElementById('tocList');
+      var sections = document.querySelectorAll('section[id], article[id]');
+
+      sections.forEach(function(section) {
+        var heading = section.querySelector('h2, h3');
+        if (!heading) return;
+
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + section.id;
+        a.textContent = heading.textContent;
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+
+      // Active section highlighting
+      var tocLinks = tocList.querySelectorAll('a');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(function(link) { link.classList.remove('active'); });
+            var activeLink = document.querySelector('.toc a[href="#' + entry.target.id + '"]');
+            if (activeLink) activeLink.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-80px 0px -50% 0px' });
+
+      sections.forEach(function(section) { observer.observe(section); });
+    })();
+
+    /* ─── mobile TOC toggle ─── */
+    (function() {
+      var btn = document.getElementById('tocToggle');
+      var nav = document.getElementById('tocNav');
+      if (!btn || !nav) return;
+      btn.addEventListener('click', function() {
+        nav.classList.toggle('open');
+      });
+    })();
+
+    /* ─── Accordion: Show/Hide Solutions ─── */
+    function showSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = false;
+      if (showBtn) showBtn.style.display = 'none';
+      if (hint) hint.style.display = 'none';
+    }
+
+    function hideSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = true;
+      if (showBtn) showBtn.style.display = '';
+      if (hint) hint.style.display = '';
+    }
+
+    /* ─── Progress Bar ─── */
+    (function() {
+      var bar = document.getElementById('progressBar');
+      var sections = document.querySelectorAll('section');
+      window.addEventListener('scroll', function() {
+        var scrollTop = window.scrollY;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        bar.style.width = progress + '%';
+        // Show/hide scroll-to-top button
+        var scrollBtn = document.getElementById('scrollTop');
+        if (scrollBtn) {
+          if (scrollTop > 400) {
+            scrollBtn.classList.add('visible');
+          } else {
+            scrollBtn.classList.remove('visible');
+          }
+        }
+      });
+    })();
+  </script>
+  <!-- Scroll to top button -->
+  <button id="scrollTop" class="scroll-top" aria-label="Scroll to top" title="Back to top">↑</button>
+</body>
+</html>

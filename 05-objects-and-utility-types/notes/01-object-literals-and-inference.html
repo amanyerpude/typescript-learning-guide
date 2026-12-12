@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Object Literals &amp; Inference — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript object literals: what inference builds from a literal, excess property checks and when they don't apply, explicit annotations, nested objects, optional and readonly properties.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    td code,p code{white-space:nowrap}
+    .framework-label{font-size:.8rem;font-weight:600;margin:.5rem 0 .35rem}
+    .framework-label.vue{color:#41b883}
+    .framework-label.react{color:#61dafb}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 05 · Objects &amp; Utility Types</a> · Notes</p>
+      <h1>Object Literals &amp; Inference</h1>
+      <p class="subtitle">TypeScript photographs your data and writes the type for you</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">An object literal — <code>{ name: "Masala Chai", price: 20 }</code> — is how data actually appears in code: raw, unannotated, all at once. TypeScript reads each value and quietly builds a type for the whole object. This note looks at that moment in detail.</p>
+        <article>
+          <p>The guide opened this folder by showing a chai object inferring <code>{ name: string; price: number; isHot: boolean }</code> with nothing but its own values as evidence. This first note slows that moment down. It's for anyone who has been ambushed by an "excess property" error, wondered when an annotation is actually worth writing, or read <code>undefined</code> off a property they were sure existed.</p>
+          <p>Inference is the language's default mode, and objects are where it matters most: nearly every record in a real app — orders, props, API payloads — is an object literal first and a typed thing second.</p>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"An object literal is a filled-in order form. TypeScript photographs it, writes the shape on the back — one line per property — and files the photo as the variable's type. Extras stay in the photo… until someone holds the form against a template."</p></div>
+          <div class="card-grid">
+            <div class="card"><h4>Per-property inference</h4><p>Each property's type comes from its value; the object type is just those lines stapled together.</p></div>
+            <div class="card"><h4>Freshness is temporary</h4><p>The strict excess-property check applies only to literals written on the spot — objects stored in variables are exempt.</p></div>
+            <div class="card"><h4>Annotations check, they don't convert</h4><p>Writing <code>: Chai</code> promises the compiler will verify the value; it never coerces <code>"25"</code> into a number.</p></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="inference">
+        <h2>What Inference Actually Infers</h2>
+        <article>
+          <p>Follow the compiler's eye over a literal and you can predict its output — every property is inferred independently from its value:</p>
+          <pre><code class="language-typescript">const chai = {
+  name: "Masala Chai",     // string
+  price: 20,               // number
+  isHot: true,             // boolean
+  tags: ["spiced", "veg"], // string[]
+};
+
+const brewer = {
+  name: "Asha",
+  years: 12,                        // nested object → its own inferred shape
+  certifications: ["Hygiene"],      // nested array of strings
+};</code></pre>
+          <p>Three subtleties hide in that photo. First, <strong>literal values widen</strong>: <code>name</code> is inferred as <code>string</code>, not <code>"Masala Chai"</code>, because the property is mutable and the compiler assumes you may reassign it. Second, nesting is recursive — <code>brewer</code> gets a full inferred shape of its own. Third, an annotation on the variable doesn't re-shape the literal; it just checks the photo against a template.</p>
+          <table>
+            <thead><tr><th>Written in the literal</th><th>Inferred property type</th></tr></thead>
+            <tbody>
+              <tr><td><code>"Masala Chai"</code> (mutable property)</td><td><code>string</code> — the literal widens</td></tr>
+              <tr><td><code>20</code> / <code>true</code></td><td><code>number</code> / <code>boolean</code></td></tr>
+              <tr><td><code>["ginger"]</code></td><td><code>string[]</code></td></tr>
+              <tr><td><code>{ city: "Mumbai" }</code></td><td>a fresh inferred object type</td></tr>
+            </tbody>
+          </table>
+          <div class="callout"><p>Want the photo kept at full resolution? A <code>const</code> assertion — <code>as const</code> — makes every property <code>readonly</code> and keeps the narrow literal types: <code>name</code> becomes <code>"Masala Chai"</code> exactly as written, and any reassignment errors. You'll lean on this for discriminated unions in folder 06.</p></div>
+        </article>
+      </section>
+
+      <section id="excess">
+        <h2>Excess Property Checks — the One Strict Moment</h2>
+        <article>
+          <p>Pure structural typing (the next note) tolerates extra properties. But a <strong>fresh object literal</strong> written directly against a type is held to a stricter standard: every property in it must exist in the target type. The compiler assumes a typo — <code>suger</code> instead of <code>sugar</code> — and refuses the whole order.</p>
+          <pre><code class="language-typescript">type Recipe = { name: string; sugar: number };
+
+// ❌ Object literal may only specify known properties,
+//    but 'suger' does not exist in type 'Recipe'. Did you mean 'sugar'?
+const bad: Recipe = { name: "Masala", suger: 2 };
+
+// ✅ The typo fixed
+const good: Recipe = { name: "Masala", sugar: 2 };</code></pre>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Fresh literal + unknown property</h4>
+              <pre><code class="language-typescript">type Brew = { brewTime: number };
+
+// Fresh literal in assignment position — checked strictly
+const brew: Brew = { brewTime: 5, beans: "Arabica" };
+// Error: 'beans' does not exist in type 'Brew'</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Same object, one step removed</h4>
+              <pre><code class="language-typescript">type Brew = { brewTime: number };
+
+// Stored first → the photo is no longer "fresh"
+const coffee = { brewTime: 5, beans: "Arabica" };
+const brew: Brew = coffee; // ✅ structural fit, extras ignored</code></pre>
+            </div>
+          </div>
+          <p>When the check does <em>not</em> apply — memorize these four escapes:</p>
+          <ul>
+            <li><strong>Variable first:</strong> assign the literal to a variable, then assign the variable. Freshness wears off after one step.</li>
+            <li><strong>Index signature on the target:</strong> <code>[key: string]: unknown</code> makes extras part of the contract instead of an error.</li>
+            <li><strong>Type assertion:</strong> <code>{ … } as Brew</code> overrides the check — deliberate, and your responsibility.</li>
+            <li><strong>Spread:</strong> properties arriving via <code>...spread</code> are not flagged; only explicitly written ones are.</li>
+          </ul>
+          <div class="callout"><p>The mirror image of excess checking is the <strong>weak type</strong> check: assigning a non-empty object with <em>zero</em> properties in common to an all-optional type errors with "has no properties in common" (TS2559). The empty object literal <code>{}</code> is the one object allowed through.</p></div>
+          <p>Treat most excess property errors as the compiler catching a real typo. Fix the literal or widen the type — reach for an assertion only when the extra data is genuinely intentional.</p>
+        </article>
+      </section>
+
+      <section id="annotating">
+        <h2>Annotating Object Variables</h2>
+        <article>
+          <p>Two ways to write the template: inline on the declaration, or as a named type alias the moment a second variable needs the same shape. There is also a third pattern — the empty shell — where you declare the type first and assign later, useful when a value arrives from outside (an API, a form, a prop):</p>
+          <pre><code class="language-typescript">// Inline — fine for one-offs
+let tea: { name: string; price: number; isHot: boolean };
+
+// Named alias — reusable across the file
+type Tea = { name: string; price: number; isHot: boolean };
+
+// Empty shell: typed but unassigned — you can't read tea yet
+tea = { name: "Ginger Tea", price: 25, isHot: true }; // ✅
+// tea = { name: "Ginger Tea", price: 25 };            // ❌ missing isHot
+// tea.price = "25";                                   // ❌ string vs number</code></pre>
+          <p>What the annotation buys: member autocomplete in the editor, compile errors on missing or wrongly-typed properties, and a readable contract. What it does not buy: conversion or defaults. An annotation only judges the value you actually assign.</p>
+          <div class="callout"><p>Reach for an annotation at the <em>boundaries</em> — empty containers (<code>const cart: Item[] = []</code>, since an empty literal alone gives inference nothing to read), function parameters and returns, exported API surfaces. Let inference own the middle.</p></div>
+        </article>
+      </section>
+
+      <section id="modifiers">
+        <h2>Optional and Readonly Properties</h2>
+        <article>
+          <p>A <code>?</code> marks a property as skippable. The catch: under <code>strictNullChecks</code> its read type includes <code>undefined</code>, so the body must narrow before using it:</p>
+          <pre><code class="language-typescript">type Order = { name: string; quantity: number; note?: string };
+
+function summary(o: Order): string {
+  // o.note: string | undefined — narrow first
+  const line = o.note !== undefined ? ` (${o.note})` : "";
+  return `${o.quantity}× ${o.name}${line}`;
+}
+
+summary({ name: "Masala Chai", quantity: 2 });                    // ✅ note omitted
+summary({ name: "Masala Chai", quantity: 2, note: "extra hot" }); // ✅</code></pre>
+          <div class="callout"><p>With <code>exactOptionalPropertyTypes: true</code> in tsconfig, <code>note?: string</code> means "absent or a string" — explicitly writing <code>note: undefined</code> then errors. Rarely enabled, but good to recognize when you inherit a config.</p></div>
+          <p><code>readonly</code> is a compile-time promise not to reassign the property. Three finer rules: it is <strong>shallow</strong> (a readonly object's nested members stay mutable); it is <strong>ignored for assignability</strong> (a writable alias can mutate through another door — readonly is intent, not security); and it <strong>does bite on arrays</strong>, where <code>readonly string[]</code> refuses assignment to <code>string[]</code> (TS4104). For runtime immutability, pair it with <code>Object.freeze</code>.</p>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Reassigning a readonly property</h4>
+              <pre><code class="language-typescript">type Menu = { readonly item: string; price: number };
+
+const entry: Menu = { item: "Masala Chai", price: 20 };
+entry.item = "Ginger Tea";
+// ❌ Cannot assign to 'item' because it is a read-only
+//    property (TS2540)</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Read freely, replace the whole object</h4>
+              <pre><code class="language-typescript">type Menu = { readonly item: string; price: number };
+
+const entry: Menu = { item: "Masala Chai", price: 20 };
+console.log(entry.item);   // ✅ reading is fine
+
+// Replace, don't mutate — and remember: shallow only
+const next: Menu = { ...entry, price: 25 };
+next.price = 30;           // ✅ 'price' was never readonly</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Inferred Reactive State</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { reactive } from 'vue'
+
+// The photo is taken from the initial literal — every property inferred
+const chai = reactive({
+  name: "Masala Chai",
+  price: 20,
+  isHot: true,
+})
+
+chai.price = 25        // ✅ number
+// chai.price = "25"   // ❌ string not assignable to number
+// chai.isHot = "yes"  // ❌ boolean expected
+
+// Optional field on reactive state: narrow before use
+const order = reactive&lt;{ name: string; note?: string }&gt;({ name: "Ginger Tea" })
+if (order.note !== undefined) console.log(order.note.toUpperCase())
+&lt;/script&gt;</code></pre>
+          </div>
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Inferred State + the Fresh-Literal Rule</div>
+            <pre><code class="language-tsx">import { useState } from 'react'
+
+type Chai = { name: string; price: number; isHot: boolean }
+
+function ChaiCard() {
+  // State infers its shape from the initial object literal
+  const [chai, setChai] = useState({ name: "Masala", price: 20, isHot: true })
+
+  setChai({ ...chai, price: 25 })     // ✅ spread + explicit prop, both known
+  // setChai({ ...chai, suger: 2 })   // ❌ excess property — freshness still
+  //                                  //    applies to explicitly written keys
+  return &lt;p&gt;{chai.name} — ₹{chai.price}&lt;/p&gt;
+}
+
+// Props from a superset object stored in a variable: fine (not fresh)
+const full = { name: "Masala", price: 20, isHot: true, stock: 12 }
+function Badge({ chai }: { chai: Chai }) { return &lt;span&gt;{chai.name}&lt;/span&gt; }
+// &lt;Badge chai={full} /&gt;  ✅ structural fit — extras tolerated</code></pre>
+          </div>
+        </article>
+      </section>
+
+      <section id="mistakes">
+        <h2>Common Mistakes</h2>
+        <article>
+          <ul>
+            <li>Believing <code>readonly</code> freezes the object — it is shallow and compile-time only; nested members stay mutable.</li>
+            <li>Reading an optional property without narrowing — <code>order.note.length</code> is TS18048, "'note' is possibly 'undefined'".</li>
+            <li>Annotating every object "just in case" — inference already knows the shape; annotate at boundaries instead.</li>
+            <li>Silencing an excess property error with <code>as</code> when the real bug is a typo like <code>suger</code>.</li>
+            <li>Leaving an empty array or object literal to inference — it has no values to read; write <code>const cart: Item[] = []</code>.</li>
+          </ul>
+          <p><strong>Up next:</strong> inference gives every object a shape, but says nothing about when one shape may stand in for another. The next note opens that question — structural typing, duck typing, and why a cup with bonus features is still a Cup.</p>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="../index.html">← Guide</a></span>
+        <span><a href="02-structural-typing.html">Next: Structural Typing →</a></span>
+      </div>
+
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

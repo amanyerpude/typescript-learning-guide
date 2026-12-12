@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Optional, Default &amp; Rest Parameters — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript optional (?), default (=), and rest (...) parameters: ordering rules, undefined vs null, callbacks, and combining all three.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    .framework-label{font-size:.8rem;font-weight:600;margin:.5rem 0 .35rem}
+    .framework-label.vue{color:#41b883}
+    .framework-label.react{color:#61dafb}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 02 · Functions &amp; Type Annotations</a> · Notes</p>
+      <h1>Optional, Default &amp; Rest Parameters</h1>
+      <p class="subtitle">Three ways to make a parameter list flexible</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">So far every parameter was required. Real functions aren't: sometimes the caller knows the sugar level, sometimes they don't; sometimes they want to order one chai or twenty. TypeScript offers three tools — <code>?</code>, <code>=</code>, and <code>...</code> — and each has precise rules.</p>
+        <article>
+          <p>The last two notes labeled the inputs and promised the outputs. This note makes the input list itself flexible. Three features sound similar but solve different problems: an <strong>optional</strong> parameter may be left out (it becomes <code>undefined</code>), a <strong>default</strong> parameter fills in a value when left out, and a <strong>rest</strong> parameter collects any number of trailing arguments into an array.</p>
+          <p>Keep one sentence in mind for the whole note: <em>optional and default parameters answer "what if the caller doesn't pass this?", and they answer it differently — one hands you <code>undefined</code>, the other hands you a fallback.</em></p>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"A form with three kinds of blanks. An optional blank may be left empty — the office receives 'no answer'. A default blank comes pre-filled — leave it and the pre-filled answer is used. A rest blank is a comments box at the end that swallows everything left over."</p></div>
+          <p>Recap of where we are: note 01 labeled each parameter; note 02 promised the output, including the special <code>void</code> promise. Both assumed a fixed number of arguments. Flexibility is what this note adds.</p>
+        </article>
+      </section>
+
+      <section id="optional">
+        <h2>Optional Parameters — <code>?</code></h2>
+        <article>
+          <p>A question mark after the parameter name tells the compiler the caller may omit the argument. Inside the function, the parameter's type is automatically widened to <code>T | undefined</code> — and under <code>strict</code> mode you must narrow it before use.</p>
+          <pre><code class="language-typescript">function describeAge(age?: number): string {
+  if (age === undefined) {
+    return "age unknown";
+  }
+  return `${age} years old`; // age: number here — narrowed
+}
+
+describeAge();        // "age unknown"
+describeAge(37);      // "37 years old"
+describeAge(0);       // "0 years old" — 0 is a valid value!</code></pre>
+          <p>Two rules about the caller. First, omitting the argument and explicitly passing <code>undefined</code> are the same thing — both simulate "missing". Second, <code>null</code> is <em>not</em> missing; it's a real value and needs the type to allow it.</p>
+          <h3>The truthiness trap</h3>
+          <p>The classic bug is checking an optional parameter with <code>if (age)</code>. Zero, empty strings, and <code>false</code> are all falsy — perfectly valid values that the check silently discards:</p>
+          <pre><code class="language-typescript">function describeAge(age?: number): string {
+  if (!age) {
+    return "age unknown"; // ❌ describeAge(0) also lands here!
+  }
+  return `${age} years old`;
+}
+
+// ✅ Compare against undefined, or use nullish coalescing
+function describeAgeFixed(age?: number): string {
+  return `Age: ${age ?? "unknown"}`; // 0 passes through correctly
+}</code></pre>
+          <p>Rule: when <code>0</code>, <code>""</code>, or <code>false</code> are meaningful values, check <code>=== undefined</code> or use <code>??</code> — never a bare truthiness test.</p>
+          <h3>Optional parameters in callbacks — the trap</h3>
+          <p>It's tempting to mark callback parameters optional "just in case". The handbook warns against it: if the type says the callback <em>might</em> be invoked with one argument, TypeScript believes it and forces you to handle <code>undefined</code> — even though your actual implementation always passes both.</p>
+          <pre><code class="language-typescript">// ❌ Tempting, but wrong: says "I might call you without the index"
+function myForEach(arr: any[], callback: (arg: any, index?: number) =&gt; void) {
+  for (let i = 0; i &lt; arr.length; i++) {
+    callback(arr[i], i); // we always pass i...
+  }
+}
+
+myForEach([1, 2, 3], (a, i) =&gt; {
+  console.log(i.toFixed()); // ❌ 'i' is possibly 'undefined'
+});
+
+// ✅ The implementation always passes both — declare both required
+function myForEachFixed(arr: any[], callback: (arg: any, index: number) =&gt; void) {
+  for (let i = 0; i &lt; arr.length; i++) {
+    callback(arr[i], i);
+  }
+}</code></pre>
+          <p>The flip side is liberating: a callback that <em>declares fewer</em> parameters than the caller passes is always legal. <code>ages.map((age) =&gt; age * 2)</code> works even though <code>map</code> calls back with three arguments — JavaScript ignores extras, and TypeScript models that. So never add <code>?</code> to a callback parameter just because some callbacks ignore it.</p>
+          <div class="callout"><p>Handbook rule: <strong>when writing a function type for a callback, never mark a parameter optional unless you genuinely intend to call the function without that argument.</strong></p></div>
+        </article>
+      </section>
+
+      <section id="default">
+        <h2>Default Parameters — <code>=</code></h2>
+        <article>
+          <p>A default parameter carries its fallback in the signature. When the argument is omitted, the body receives the default — it never sees <code>undefined</code>, so no check is needed inside.</p>
+          <pre><code class="language-typescript">function greet(name: string, greeting = "Hello"): string {
+  return `${greeting}, ${name}!`;
+}
+
+greet("Ada");           // "Hello, Ada!" — default used
+greet("Ada", "Namaste"); // "Namaste, Ada!" — default overridden</code></pre>
+          <p>TypeScript infers the parameter's type from the default value, so <code>greeting</code> is a <code>string</code> without any annotation — and <code>greet("Ada", 42)</code> is a compile error.</p>
+          <h3>When does the default kick in?</h3>
+          <p>Exactly two situations trigger a default: the argument is omitted, or the caller explicitly passes <code>undefined</code>. Crucially, <code>null</code> does <em>not</em> trigger it — <code>null</code> is a real value, not a missing one. This bites people reading data from JSON or databases, where "absent" often arrives as <code>null</code>:</p>
+          <pre><code class="language-typescript">function city(name: string, home = "Delhi"): string {
+  return `${name} lives in ${home}`;
+}
+
+city("Ada");            // "Ada lives in Delhi" ✅
+city("Ada", undefined); // "Ada lives in Delhi" ✅ undefined triggers the default
+city("Ada", null);      // "Ada lives in null"  ⚠️ null is a value — default skipped
+
+// When both null and undefined should mean "use the fallback":
+function citySafe(name: string, home?: string | null): string {
+  return `${name} lives in ${home ?? "Delhi"}`;
+}</code></pre>
+          <p>If both <code>null</code> and <code>undefined</code> should mean "use the fallback", make the parameter optional with a <code>| null</code> type and apply the fallback yourself with <code>??</code> — which, unlike a truthiness check, lets <code>0</code> and <code>""</code> through untouched.</p>
+          <h3>Two behaviors worth knowing</h3>
+          <p>First, a default expression may reference parameters declared <em>before</em> it: <code>function box(width: number, height = width)</code> makes a square when only one argument arrives. Second, the default expression is evaluated on <em>every</em> call that omits the argument — a default of <code>[]</code> creates a fresh array each time, which is usually what you want:</p>
+          <pre><code class="language-typescript">function addFruit(fruit: string, basket: string[] = []): string[] {
+  basket.push(fruit);
+  return basket;
+}
+
+addFruit("apple");  // ["apple"]     — a brand-new array
+addFruit("banana"); // ["banana"]   — not ["apple", "banana"]</code></pre>
+        </article>
+      </section>
+
+      <section id="ordering">
+        <h2>Ordering Rules &amp; Compiler Errors</h2>
+        <article>
+          <p>TypeScript enforces where flexible parameters may sit. The canonical order is <strong>required → optional/default → rest</strong>, and the compiler backs it up with specific error codes:</p>
+          <table>
+            <thead><tr><th>Mistake</th><th>Error</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>Optional before required</td><td>TS1016</td><td>"A required parameter cannot follow an optional parameter" — the caller couldn't skip the middle argument and still pass the last one.</td></tr>
+              <tr><td><code>?</code> combined with a default</td><td>TS1015</td><td>"Parameter cannot have question mark and initializer" — a default already makes it optional; <code>?</code> is redundant.</td></tr>
+              <tr><td>Omitting a required <code>T | undefined</code> parameter</td><td>TS2554</td><td>"Expected 2 arguments, but got 1" — see the distinction below.</td></tr>
+            </tbody>
+          </table>
+          <pre><code class="language-typescript">// ❌ TS1016 — required 'last' after optional 'middle'
+function fullName(first: string, middle?: string, last: string) { }
+
+// ❌ TS1015 — both ? and = on the same parameter
+function greet(name: string, greeting?: string = "Hello") { }
+
+// ✅ Required first, flexible last
+function fullName(first: string, last: string, middle?: string) { }</code></pre>
+          <p>Default parameters are slightly less strict than optional ones — a default <em>may</em> technically appear before a required parameter. But then the only way to reach the required one is to pass <code>undefined</code> explicitly for the defaulted parameter, which is unreadable. Treat "defaults go last" as a hard rule in practice.</p>
+          <h3><code>param?: T</code> vs <code>param: T | undefined</code></h3>
+          <p>These look similar and are not the same. The optional form lets the caller <em>omit</em> the argument. The union form still requires <em>something</em> to be passed — even if that something is <code>undefined</code> — and it forces every caller to make the decision consciously:</p>
+          <pre><code class="language-typescript">function optional(age?: number): string { return `age ${age}`; }
+function explicit(age: number | undefined): string { return `age ${age}`; }
+
+optional();        // ✅ omission allowed
+explicit();        // ❌ TS2554 — Expected 1 argument, but got 0
+explicit(undefined); // ✅ caller had to say it out loud</code></pre>
+          <p>Reach for the second form when "I thought about it and there is no value" is itself meaningful information.</p>
+        </article>
+      </section>
+
+      <section id="rest">
+        <h2>Rest Parameters — <code>...</code></h2>
+        <article>
+          <p>Optional and default parameters handle a fixed list with skippable slots. When the <em>number</em> of arguments is genuinely unbounded — a sum function, a logger, a list of tags — use a rest parameter: three dots before the name, and the type is always an array.</p>
+          <pre><code class="language-typescript">function sumAll(...numbers: number[]): number {
+  return numbers.reduce((total, n) =&gt; total + n, 0);
+}
+
+sumAll();           // 0 — numbers is [], never undefined
+sumAll(1, 2);       // 3
+sumAll(10, 20, 30); // 60
+
+function logChai(level: string, ...messages: string[]): void {
+  console.log(`[${level.toUpperCase()}] ${messages.join(" | ")}`);
+}
+
+logChai("info", "Server started", "Port 3000");</code></pre>
+          <p>The rules are short. There can be at most one rest parameter, it must come last, its annotation must be an array or tuple type, and inside the body it is an ordinary array — empty, but never <code>undefined</code>, when no extra arguments are passed.</p>
+          <h3>Rest parameters vs. spread arguments</h3>
+          <p>Same three dots, opposite direction. A rest parameter <em>collects</em> arguments into an array; the spread syntax <em>expands</em> an array into arguments. TypeScript is strict about spreading into functions with a fixed number of parameters, because a plain <code>number[]</code> has no known length:</p>
+          <pre><code class="language-typescript">const args = [8, 5];
+const angle = Math.atan2(...args);
+// ❌ TS2556 — A spread argument must either have a tuple type
+//    or be passed to a rest parameter
+
+const args2 = [8, 5] as const; // readonly [8, 5] — a 2-tuple
+const angle2 = Math.atan2(...args2); // ✅ exactly two known values</code></pre>
+          <p>The fix pattern — <code>as const</code> — comes from lesson 01's notes on literal types; the key idea is that spreading needs to know the arity, and only tuples promise that.</p>
+        </article>
+      </section>
+
+      <section id="combining">
+        <h2>Combining All Three</h2>
+        <article>
+          <p>One signature can mix required, default, optional, and rest parameters. The full ordering rule in one line: <strong>required first, then default/optional, rest always last.</strong></p>
+          <pre><code class="language-typescript">function buildChaiOrder(
+  type: string,            // required
+  cups: number = 2,        // default — overridable
+  note?: string,           // optional — undefined inside if skipped
+  ...tags: string[]        // rest — collects the remainder
+): string {
+  const lines = [
+    `${cups} × ${type}`,
+    `note: ${note ?? "none"}`,
+  ];
+  if (tags.length &gt; 0) lines.push(`tags: ${tags.join(", ")}`);
+  return lines.join(" | ");
+}
+
+buildChaiOrder("masala");
+// "2 × masala | note: none"
+
+buildChaiOrder("masala", 4);
+// "4 × masala | note: none"
+
+buildChaiOrder("ginger", 1, "extra hot");
+// "1 × ginger | note: extra hot"
+
+buildChaiOrder("masala", 2, "for two", "morning", "office");
+// "2 × masala | note: for two | tags: morning, office"</code></pre>
+          <p>Notice the cost of positional flexibility: to skip <code>cups</code> but supply <code>note</code>, the caller must write <code>buildChaiOrder("masala", undefined, "extra hot")</code>. That awkwardness is the tell that an options object would serve better — which is exactly where the next note begins.</p>
+        </article>
+      </section>
+
+      <section id="overloads">
+        <h2>When Flexibility Isn't Enough — Overloads</h2>
+        <article>
+          <p>Optional and default parameters cover "some arguments may be missing". They can't express "with one argument it returns <code>Date</code>, with three arguments it returns <code>Date</code> but built differently — and two arguments is illegal". That's the job of <strong>function overloads</strong>: several signatures on top of one implementation.</p>
+          <pre><code class="language-typescript">function makeDate(timestamp: number): Date;
+function makeDate(month: number, day: number, year: number): Date;
+function makeDate(mOrTimestamp: number, d?: number, y?: number): Date {
+  if (d !== undefined &amp;&amp; y !== undefined) {
+    return new Date(y, mOrTimestamp, d);
+  }
+  return new Date(mOrTimestamp);
+}
+
+makeDate(12345678);   // ✅ matches overload 1
+makeDate(5, 5, 2025); // ✅ matches overload 2
+makeDate(1, 3);       // ❌ TS2575 — no overload expects 2 arguments</code></pre>
+          <p>Three things to notice. The overload signatures are declarations only — the implementation signature sits below and is invisible to callers. The implementation must be compatible with all overloads. And the handbook's own advice: <strong>prefer a parameter with a union type over overloads when possible</strong>, because a function like <code>function len(x: string | any[]): number</code> accepts a value that might be either, while two overloads reject it.</p>
+          <p>Overloads are a powerful but advanced tool; this lesson's scope is the flexible-but-single signature. Keep them on the radar for when argument count genuinely changes behavior.</p>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-label vue">🟢 Vue 3 — Flexible Composable Parameters</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Optional + default + rest in one composable helper
+function formatBrew(
+  type: string,
+  cups: number = 1,
+  note?: string,
+  ...steps: string[]
+): string {
+  const parts = [`${cups} × ${type}`]
+  if (note) parts.push(`note: ${note}`)
+  if (steps.length) parts.push(`steps: ${steps.join(" → ")}`)
+  return parts.join(" | ")
+}
+
+formatBrew("masala chai")                          // "1 × masala chai"
+formatBrew("masala chai", 2, "extra hot", "boil", "strain")
+// "2 × masala chai | note: extra hot | steps: boil → strain"
+&lt;/script&gt;</code></pre>
+          <div class="framework-label react">⚛️ React — Optional Props in Handlers</div>
+          <pre><code class="language-tsx">// A handler with an optional second argument
+function useBrewTimer(onDone: (cups: number, note?: string) =&gt; void) {
+  return (cups: number) =&gt; onDone(cups); // legal — caller may omit note
+}
+
+// Careful: don't mark callback params optional just because
+// some callbacks ignore them. map always passes (value, index, array)
+// but this is still valid:
+const labels = [1, 2, 3].map((n) =&gt; `cup ${n}`); // fewer params = fine</code></pre>
+        </article>
+      </section>
+
+      <section id="recap">
+        <h2>Recap &amp; Bridge</h2>
+        <article>
+          <p>Optional (<code>?</code>) means "may be omitted, becomes <code>T | undefined</code>, check before use". Default (<code>=</code>) means "omitted or <code>undefined</code> becomes this value — and watch out for <code>null</code>". Rest (<code>...</code>) means "collect the tail into an array". Order them required → flexible → rest, and the compiler stays happy.</p>
+          <p>But notice what all three still share: they are <em>positional</em>. <code>buildChaiOrder("masala", undefined, "extra hot")</code> works, yet nobody can read it. When flexibility grows, the answer isn't more modifiers on a positional list — it's one labeled object. The next note covers object parameters and parameter destructuring, the pattern React props and Vue composables use everywhere.</p>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="02-return-types-and-void.html">← Return Types &amp; void</a></span>
+        <span><a href="04-object-parameters-and-destructuring.html">Next: Object Parameters &amp; Destructuring →</a></span>
+      </div>
+
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

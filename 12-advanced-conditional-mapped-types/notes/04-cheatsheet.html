@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Cheat Sheet — Advanced Types</title>
+  <meta name="description" content="One-page TypeScript advanced types cheat sheet: conditional types, infer, mapped types, key remapping, template literals, satisfies, brands, and wrapper patterns.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 12 · Advanced Types</a> · Notes</p>
+      <h1>Cheat Sheet</h1>
+      <p class="subtitle">Advanced types on one page</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+      <section id="operators">
+        <h2>Operators</h2>
+        <article>
+          <table>
+            <thead><tr><th>Syntax</th><th>Meaning</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><code>T extends U ? X : Y</code></td><td>Conditional: X if T is assignable to U</td><td><code>T extends string ? "s" : "n"</code></td></tr>
+              <tr><td><code>[T] extends [U]</code></td><td>Same, without distributing over unions</td><td><code>[string | 1] extends [string]</code> → false</td></tr>
+              <tr><td><code>infer R</code></td><td>Capture a part of a matched type (conditional only)</td><td><code>T extends Promise&lt;infer R&gt; ? R : T</code></td></tr>
+              <tr><td><code>infer S extends string</code></td><td>Constrained capture (TS 4.7+)</td><td><code>[infer S extends string, ...unknown[]]</code></td></tr>
+              <tr><td><code>{ [K in keyof T]: ... }</code></td><td>Mapped type: loop over keys</td><td><code>{ [K in keyof T]?: T[K] }</code></td></tr>
+              <tr><td><code>as</code> in mapped type</td><td>Rename or drop (<code>never</code>) keys</td><td><code>[K in keyof T as `get${Capitalize&lt;string &amp; K&gt;}`]</code></td></tr>
+              <tr><td><code>?</code> / <code>-?</code></td><td>Add / remove optional</td><td><code>{ [K in keyof T]-?: T[K] }</code></td></tr>
+              <tr><td><code>readonly</code> / <code>-readonly</code></td><td>Add / remove readonly</td><td><code>{ -readonly [K in keyof T]: T[K] }</code></td></tr>
+              <tr><td><code>keyof T</code></td><td>Union of keys</td><td><code>keyof { a: 1 }</code> → "a"</td></tr>
+              <tr><td><code>T[K]</code></td><td>Value type at key K (distributes over K unions)</td><td><code>Chai["name" | "price"]</code></td></tr>
+              <tr><td><code>typeof v</code></td><td>Type of a value (type position)</td><td><code>typeof config</code></td></tr>
+              <tr><td><code>`a${T}b`</code></td><td>Template literal type</td><td><code>`on${"Click" | "Focus"}`</code></td></tr>
+              <tr><td><code>value satisfies T</code></td><td>Check value against T, keep precise type</td><td><code>{ port: 3000 } satisfies { port: number }</code></td></tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+
+      <section id="utilities">
+        <h2>Built-in Utilities</h2>
+        <article>
+          <table>
+            <thead><tr><th>Utility</th><th>Definition (rough)</th><th>Result on <code>"a" | "b" | null</code></th></tr></thead>
+            <tbody>
+              <tr><td><code>Exclude&lt;T, U&gt;</code></td><td><code>T extends U ? never : T</code></td><td><code>Exclude&lt;X, "a"&gt;</code> → <code>"b" | null</code></td></tr>
+              <tr><td><code>Extract&lt;T, U&gt;</code></td><td><code>T extends U ? T : never</code></td><td><code>Extract&lt;X, "a"&gt;</code> → <code>"a"</code></td></tr>
+              <tr><td><code>NonNullable&lt;T&gt;</code></td><td>drop null/undefined</td><td><code>"a" | "b"</code></td></tr>
+              <tr><td><code>ReturnType&lt;F&gt;</code></td><td>infer function result</td><td><code>ReturnType&lt;() =&gt; X&gt;</code> → X</td></tr>
+              <tr><td><code>Parameters&lt;F&gt;</code></td><td>infer parameter tuple</td><td><code>[x: string]</code></td></tr>
+              <tr><td><code>Awaited&lt;T&gt;</code></td><td>recursively unwrap promise</td><td><code>Awaited&lt;Promise&lt;X&gt;&gt;</code> → X</td></tr>
+              <tr><td><code>Partial&lt;T&gt;</code></td><td>all optional</td><td>mapped <code>?:</code></td></tr>
+              <tr><td><code>Required&lt;T&gt;</code></td><td>all required</td><td>mapped <code>-?:</code></td></tr>
+              <tr><td><code>Readonly&lt;T&gt;</code></td><td>all readonly</td><td>mapped <code>readonly</code></td></tr>
+              <tr><td><code>Pick&lt;T, K&gt;</code> / <code>Omit&lt;T, K&gt;</code></td><td>select / remove keys</td><td><code>{ [P in K]: T[P] }</code></td></tr>
+              <tr><td><code>Record&lt;K, V&gt;</code></td><td>dictionary</td><td><code>{ [P in K]: V }</code></td></tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+
+      <section id="recipes">
+        <h2>Recipes</h2>
+        <article>
+          <pre><code class="language-typescript">// Union → tuple-able array of all values
+type Values&lt;T&gt; = T[keyof T];
+
+// Keys whose value is a string
+type StringKeys&lt;T&gt; = { [K in keyof T]: T[K] extends string ? K : never }[keyof T];
+
+// Function-only keys
+type FunctionKeys&lt;T&gt; = { [K in keyof T]: T[K] extends (...a: never[]) =&gt; unknown ? K : never }[keyof T];
+
+// Getters object
+type Getters&lt;T&gt; = { [K in keyof T as `get${Capitalize&lt;string &amp; K&gt;}`]: () =&gt; T[K] };
+
+// Deep partial
+type DeepPartial&lt;T&gt; = T extends (infer U)[] ? DeepPartial&lt;U&gt;[] : T extends object ? { [K in keyof T]?: DeepPartial&lt;T[K]&gt; } : T;
+
+// Awaited, by hand
+type Unwrap&lt;T&gt; = T extends Promise&lt;infer U&gt; ? Unwrap&lt;U&gt; : T;
+
+// Route params
+type Params<S extends string&gt; = S extends `${string}:${infer P}/${infer Rest}` ? P | Params&lt;Rest&gt; : S extends `${string}:${infer P}` ? P : never;
+
+// Event handler names
+type Handlers&lt;E extends string&gt; = `on${Capitalize&lt;E&gt;}`;
+
+// Brand
+type Brand&lt;T, B&gt; = T &amp; { readonly __brand: B };
+type UserId = Brand&lt;string, "UserId"&gt;;
+
+// Result wrapper
+type Result&lt;T, E = Error&gt; = { ok: true; value: T } | { ok: false; error: E };
+
+// Async state
+type AsyncState&lt;T&gt; = { status: "idle" } | { status: "loading" } | { status: "success"; data: T } | { status: "error"; error: string };
+
+// Type-level equality assertion
+type Equal&lt;A, B&gt; = (&lt;T&gt;() =&gt; T extends A ? 1 : 2) extends (&lt;T&gt;() =&gt; T extends B ? 1 : 2) ? true : false;
+type Expect&lt;T extends true&gt; = T;</code></pre>
+        </article>
+      </section>
+
+      <section id="gotchas">
+        <h2>Gotchas</h2>
+        <article>
+          <ul>
+            <li><strong>Naked type parameter distributes.</strong> <code>T extends U ? X : Y</code> runs per union member; wrap <code>[T] extends [U]</code> to compare the whole union.</li>
+            <li><strong><code>infer</code> only in conditionals.</strong> And <code>(infer E)[]</code> misses <code>readonly</code> arrays and tuples differ: use <code>readonly (infer E)[]</code>.</li>
+            <li><strong>Mapped types are shallow.</strong> <code>Partial&lt;T&gt;</code> doesn't touch nested objects; recursion may hit <code>TS2589</code>.</li>
+            <li><strong>Homomorphic maps copy modifiers.</strong> <code>[K in keyof T]</code> keeps <code>?</code> and <code>readonly</code> unless you use <code>-?</code> / <code>-readonly</code>.</li>
+            <li><strong><code>never</code> vanishes from unions</strong> — the basis of <code>Exclude</code> and key filtering via <code>as never</code>.</li>
+            <li><strong><code>Capitalize&lt;K&gt;</code> needs a string.</strong> Use <code>string &amp; K</code> in key remaps.</li>
+            <li><strong><code>satisfies</code> ≠ <code>as</code>.</strong> <code>satisfies</code> checks and keeps the precise type; <code>as</code> asserts and can lie.</li>
+            <li><strong>Brands are compile-time only.</strong> Validate before casting; the tag doesn't exist at runtime.</li>
+          </ul>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"Derive, don't duplicate. Name intermediate types. Prove with assertions. Stop when an interface would do."</p></div>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="03-branded-types-and-wrappers.html">← Branded Types &amp; Wrappers</a></span>
+        <span><a href="../index.html">Back to 12 · Advanced Types →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>14 · Modules &amp; Project Organization — Learning Guide</title>
+  <meta name="description" content="Learn how TypeScript modules work: import/export, type-only imports, ESM vs CommonJS, dynamic imports, barrel files, path aliases, global declarations, and module augmentation for Vue and React projects.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff; --text: #1a1a2e; --muted: #6a7282; --code-bg: #f8f9fa;
+      --border: #e1e4e8; --accent: #2b6cb0; --accent-soft: #ebf4ff;
+      --success: #276749; --success-soft: #f0fff4;
+      --warning: #b7791f; --warning-soft: #fffaf0;
+      --error: #c53030; --error-soft: #fff5f5;
+      --card-bg: #fafafa; --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117; --text: #e6edf3; --muted: #8b949e; --code-bg: #161b22;
+      --border: #30363d; --accent: #58a6ff; --accent-soft: #1a3a5c;
+      --success: #3fb950; --success-soft: #0d2818;
+      --warning: #d29922; --warning-soft: #2d2006;
+      --error: #f85149; --error-soft: #2d1010;
+      --card-bg: #161b22; --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+    .callout { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 0.85rem 1.15rem; border-radius: 0 6px 6px 0; margin: 1rem 0; }
+    .callout p { margin: 0; }
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.15em 0.4em; font-size: 0.9em; }
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+    .exercise { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1rem; overflow: hidden; }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem; list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px; font-weight: 500; text-transform: uppercase; }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; }
+    th { background: var(--card-bg); }
+    .noscript-warning { background: var(--warning-soft); border: 1px solid var(--warning); border-radius: 8px; padding: 0.75rem 1rem; margin: 0.5rem 0 1rem; font-size: 0.9rem; color: var(--text); }
+    .noscript-warning a { color: var(--accent); font-weight: 600; }
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .btn-show, .btn-hide, .exercise summary::before, footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+  </style>
+
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>14 · Modules &amp; Project Organization</h1>
+      <p class="subtitle">Splitting types and code across files without losing your mind</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <main class="content">
+
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+        <p class="section-intro">Until now every example fit in one file. Real projects spread types across dozens. Modules decide what's visible where, and type-only imports decide what survives to runtime.</p>
+
+        <!-- Concept 1: import/export & type-only -->
+        <article id="concept-import-export">
+          <h3><code>import</code> / <code>export</code> and Type-Only Imports</h3>
+          <p>Any file with a top-level <code>import</code> or <code>export</code> is a <strong>module</strong> with its own scope. Named exports are the default choice; type-only imports (<code>import type</code> / <code>export type</code>) tell the compiler something is erased at runtime, so bundlers can drop it entirely.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"<code>import type</code> is a sticky note that gets shredded before shipping. <code>import</code> is a real parcel loaded onto the truck. If only the compiler needs it, use a sticky note; if the browser needs it at runtime, ship the parcel."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 165" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <rect x="20" y="25" width="210" height="105" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="125" y="47" text-anchor="middle" font-size="10" fill="var(--muted)">types.ts</text>
+              <text x="125" y="67" text-anchor="middle" font-size="10" fill="var(--text)">export interface Chai { ... }</text>
+              <text x="125" y="85" text-anchor="middle" font-size="10" fill="var(--text)">export const brew = ...</text>
+              <text x="125" y="103" text-anchor="middle" font-size="9" fill="var(--warning)">one type + one value</text>
+              <text x="125" y="119" text-anchor="middle" font-size="9" fill="var(--muted)">same module, different kinds</text>
+
+              <line x1="230" y1="55" x2="285" y2="48" stroke="var(--accent)" stroke-width="1.5"/>
+              <line x1="230" y1="100" x2="285" y2="112" stroke="var(--success)" stroke-width="1.5"/>
+
+              <rect x="290" y="20" width="190" height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="385" y="42" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">import type { Chai }</text>
+              <text x="385" y="60" text-anchor="middle" font-size="9" fill="var(--muted)">erased at compile time</text>
+
+              <rect x="290" y="90" width="190" height="55" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="385" y="112" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">import { brew }</text>
+              <text x="385" y="130" text-anchor="middle" font-size="9" fill="var(--muted)">kept in the bundle</text>
+
+              <text x="250" y="158" text-anchor="middle" font-size="10" fill="var(--muted)">Types vanish; values ship. Marking which is which keeps bundles honest</text>
+            </svg>
+            <figcaption><code>import type</code> is erased; a value import is emitted</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Export Forms and Type-Only Variants</h4>
+            <pre><code class="language-typescript">// Named exports (preferred)
+export interface Chai { flavor: string; price: number }
+export function brew(c: Chai) { return `Brewing ${c.flavor}`; }
+
+// Type-only export/import
+export type ChaiKey = keyof Chai;
+import type { Chai } from "./types";          // erased
+import { brew, type ChaiKey } from "./chai";  // mixed: value + type
+
+// Re-export (barrel)
+export { brew } from "./chai";
+export type { Chai } from "./types";
+export type * from "./types";                 // TS 5.0: all types
+// export * from "./types";                   // ⚠️ can pull values too
+
+// Default export (one per module)
+export default function main() {}
+
+// Dynamic import returns a promise of the module
+const mod = await import("./chai");
+type ChaiModule = typeof import("./chai");   // the whole module's type</code></pre>
+          </div>
+
+          <div class="callout">
+            <p><strong>Why it matters:</strong> with <code>verbatimModuleSyntax</code> (or <code>isolatedModules</code> + a bundler), a plain <code>import { Chai }</code> where <code>Chai</code> is only a type can fail at runtime or bloat the bundle. Type-only imports make the intent explicit and let tooling delete them safely.</p>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Splitting a Component's Types</div>
+            <pre><code class="language-vue">// types/chai.ts
+export interface Chai { flavor: string; price: number }
+export type ChaiId = Chai["flavor"];
+
+// components/ChaiCard.vue
+&lt;script setup lang="ts"&gt;
+import type { Chai } from '@/types/chai';
+import { formatPrice } from '@/utils/price';
+
+const props = defineProps&lt;{ chai: Chai }&gt;();
+// formatPrice is a VALUE import; Chai is erased.
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Mixed Import in a Hook</div>
+            <pre><code class="language-tsx">import { useState, type Dispatch, type SetStateAction } from "react";
+import type { Chai } from "../types/chai";
+import { brew } from "../lib/brew";
+
+export function useChai(initial: Chai) {
+  const [chai, setChai]: [Chai, Dispatch&lt;SetStateAction&lt;Chai&gt;&gt;] =
+    useState(initial);
+  const serve = () =&gt; brew(chai);
+  return { chai, setChai, serve };
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2: ESM vs CJS -->
+        <article id="concept-esm-cjs">
+          <h3>ESM vs CommonJS (and Why Your Import Fails)</h3>
+          <p>Two module systems coexist. <strong>ESM</strong> (<code>import</code>/<code>export</code>) is the standard for browsers, bundlers and modern Node. <strong>CommonJS</strong> (<code>require</code>/<code>module.exports</code>) is the older Node format. TypeScript compiles to whichever your <code>module</code> setting says, and interop between the two is the source of most "works in my editor, fails when run" bugs.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"ESM is a postal service: you declare what you send (<code>export</code>) and what you want delivered (<code>import</code>) up front. CommonJS is a vending machine: you <code>require("drink")</code> at the moment you want it and get a whole slot back. A package written for one system doesn't always fit the other's slot."</p>
+          </div>
+
+          <table>
+            <thead><tr><th></th><th>ESM</th><th>CommonJS</th></tr></thead>
+            <tbody>
+              <tr><td>Syntax</td><td><code>import</code> / <code>export</code></td><td><code>require</code> / <code>module.exports</code></td></tr>
+              <tr><td>Load timing</td><td>Static, top of file, hoisted</td><td>Runtime, wherever called</td></tr>
+              <tr><td>File ext (Node)</td><td><code>.mjs</code> / <code>.mts</code>, or <code>"type": "module"</code></td><td><code>.cjs</code> / <code>.cts</code>, or default</td></tr>
+              <tr><td>Tree-shaking</td><td>Yes (static analysis)</td><td>Poor</td></tr>
+              <tr><td>Default in modern frontends</td><td>✅</td><td>Legacy / some npm packages</td></tr>
+            </tbody>
+          </table>
+
+          <div class="code-example">
+            <h4>The Interop Rules in Practice</h4>
+            <pre><code class="language-typescript">// --- ESM (modern) ---
+import { brew } from "./brew.js";       // note the .js extension in Node ESM!
+import chai from "./chai.js";           // default import
+const mod = await import("./chai.js");  // dynamic
+
+// --- CommonJS (legacy) ---
+const { brew } = require("./brew");
+const chai = require("./chai");
+module.exports = { brew };
+
+// --- Interop: importing a CJS package from ESM ---
+// With esModuleInterop (default under many presets):
+import express from "express";         // ✅ default import works
+// Without it:
+// import express from "express";      // ❌ maybe undefined
+import * as expressNS from "express";  // ✅ namespace import
+
+// --- TS-specific escape hatches ---
+import fs = require("fs");              // import-equals (CJS style)
+export = brew;                         // export-equals (CJS style)
+
+// --- File extensions matter in Node ESM ---
+// import { brew } from "./brew";       // ❌ ERR_MODULE_NOT_FOUND
+import { brew } from "./brew.js";       // ✅ even in .ts source</code></pre>
+          </div>
+
+          <div class="callout">
+            <p><strong>Two settings to know:</strong> <code>moduleResolution</code> (<code>"bundler"</code> for Vite/webpack apps, <code>"node16"</code>/<code>"nodenext"</code> for Node) decides how imports are looked up; <code>esModuleInterop</code> makes <code>import x from "cjs-package"</code> behave the way people expect. You rarely change <code>module</code> itself in an app.</p>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Vite Resolves It for You</div>
+            <pre><code class="language-typescript">// In a Vite app, moduleResolution "bundler" lets you
+// omit extensions and use aliases:
+import { brew } from "@/lib/brew";
+import ChaiCard from "@/components/ChaiCard.vue";
+// No .js extension needed in app code.</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — CJS Package Interop</div>
+            <pre><code class="language-tsx">// Some React ecosystem packages are still CJS.
+// With esModuleInterop on (typical):
+import lodash from "lodash";           // ✅
+// Without it, the classic error:
+// "Module can only be default-imported using esModuleInterop"</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3: organizing -->
+        <article id="concept-organizing">
+          <h3>Organizing Types: Colocate, Barrels, Aliases</h3>
+          <p>Three patterns cover most projects. <strong>Colocate</strong> types next to the code that owns them (a feature folder with its own <code>types.ts</code>). <strong>Barrels</strong> (<code>index.ts</code> re-exports) give a folder a single public entry. <strong>Path aliases</strong> (<code>@/types</code>) remove <code>../../..</code> noise. Each has a failure mode you should know before adopting it.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A barrel file is a shop front: customers walk up to <code>@/features/chai</code> and don't need to know which aisle the product is in. An alias is a nickname for an address. Colocation is keeping the recipe in the same kitchen that cooks it."</p>
+          </div>
+
+          <div class="code-example">
+            <h4>A Scalable Layout</h4>
+            <pre><code class="language-typescript">// src/
+// ├── types/                 ← shared, cross-feature types
+// │   ├── api.ts
+// │   └── index.ts           ← barrel: export * from "./api";
+// ├── features/
+// │   └── chai/
+// │       ├── types.ts       ← colocated: only this feature uses them
+// │       ├── useChai.ts
+// │       └── index.ts       ← public surface of the feature
+// └── utils/
+//     └── price.ts
+
+// features/chai/index.ts (barrel)
+export type { Chai, ChaiOrder } from "./types";
+export { useChai } from "./useChai";
+
+// Consumers import from the front door:
+import { useChai, type Chai } from "@/features/chai";
+
+// tsconfig.json (paths) + vite/webpack config:
+// "baseUrl": ".",
+// "paths": { "@/*": ["src/*"] }</code></pre>
+          </div>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Deep relative paths</h4>
+              <pre><code class="language-typescript">import { Chai } from "../../../../types/api";
+import { useChai } from "../../../features/chai/useChai";
+// breaks when you move a file</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Aliases + barrel</h4>
+              <pre><code class="language-typescript">import { useChai, type Chai } from "@/features/chai";
+// stable public surface; internals can move freely</code></pre>
+            </div>
+          </div>
+
+          <div class="callout">
+            <p><strong>Barrel pitfalls:</strong> a barrel that re-exports everything can create circular imports (<code>a/index → b → a/index</code>) and defeat tree-shaking if it pulls in side-effectful modules. Prefer direct imports for hot paths, or keep barrels thin and type-only where possible.</p>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Feature-Folder Composable</div>
+            <pre><code class="language-vue">// features/chai/index.ts
+export type { Chai } from "./types";
+export { useChai } from "./useChai";
+
+// components/ChaiView.vue
+&lt;script setup lang="ts"&gt;
+import { useChai, type Chai } from '@/features/chai';
+const { chai }: { chai: Chai } = useChai();
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Shared Types Module</div>
+            <pre><code class="language-tsx">// src/types/index.ts
+export type { User } from "./user";
+export type { ApiResponse } from "./api";
+
+// anywhere
+import type { User, ApiResponse } from "@/types";</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 4: globals & augmentation -->
+        <article id="concept-globals-augmentation">
+          <h3>Global Declarations &amp; Module Augmentation</h3>
+          <p>Sometimes a type must live <em>outside</em> any module: extending <code>Window</code>, adding a property to Vue's component instance, or telling <code>declare module</code> that a JS-only library exists. The key distinction: a <code>.d.ts</code> with <strong>no imports/exports</strong> is a global script; one with a top-level <code>import</code> or <code>export {}</code> is a module whose declarations are local unless wrapped in <code>declare global</code>.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A global script file is graffiti on the city wall: everyone sees it. A module file is a note inside your apartment: private unless you explicitly forward it with <code>declare global</code>. Module augmentation is knocking on a library's door and adding a room to <em>their</em> house from your side."</p>
+          </div>
+
+          <div class="code-example">
+            <h4>Extending the World, Carefully</h4>
+            <pre><code class="language-typescript">// window.d.ts (global script: no imports)
+interface Window {
+  chai: { version: string; brew(): void };
+}
+
+// OR inside a module file (needs declare global + export {})
+import type { ChaiApi } from "./api";
+declare global {
+  interface Window { chai: ChaiApi }
+}
+export {}; // makes this file a module
+
+// Module augmentation: add to a library's types
+import "vue";
+declare module "@vue/runtime-core" {
+  interface ComponentCustomProperties {
+    $http: ChaiApi; // this.$http is typed in every component
+  }
+}
+
+// React: extend JSX attributes
+import "react";
+declare module "react" {
+  interface HTMLAttributes&lt;T&gt; { "data-chai"?: string }
+}
+
+// Third-party JS without types
+declare module "untyped-lib" {
+  export function brew(name: string): number;
+  export interface Options { strong?: boolean }
+}
+
+// Environment variables
+declare namespace NodeJS {
+  interface ProcessEnv { CHAI_API_URL: string }
+}</code></pre>
+          </div>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Global by accident</h4>
+              <pre><code class="language-typescript">// augment.d.ts
+import type { Chai } from "./chai";
+
+declare module "@vue/runtime-core" {
+  interface ComponentCustomProperties { $chai: Chai }
+}
+// ⚠️ Without export {}, some tooling treats
+// this file oddly; always end with export {}.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Explicit module + global block</h4>
+              <pre><code class="language-typescript">import type { Chai } from "./chai";
+
+declare module "@vue/runtime-core" {
+  interface ComponentCustomProperties { $chai: Chai }
+}
+export {}; // unambiguous module file</code></pre>
+            </div>
+          </div>
+
+          <div class="callout">
+            <p><strong>Prefer avoiding globals.</strong> They're invisible dependencies. Reach for augmentation only when a library's design demands it (Vue's <code>ComponentCustomProperties</code>, React's JSX namespace, Express's <code>Request</code>). For your own code, pass values through props or context instead.</p>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">A repeatable way to split a growing codebase without creating a tangle.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Colocate First, Share Later</h3>
+          <p>Keep a type next to the code that owns it. Move it to a shared folder only when a second feature needs it.</p>
+          <pre><code class="language-typescript">// ✅ start here: features/chai/types.ts
+export interface Chai { flavor: string; price: number }
+
+// later, when orders also need Chai: move to src/types/chai.ts
+// and re-export from the feature for compatibility:
+// features/chai/types.ts → export type { Chai } from "@/types/chai";</code></pre>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Export Types Explicitly</h3>
+          <p>Decide what a module's public surface is. Prefer named exports and <code>export type</code> for types.</p>
+          <pre><code class="language-typescript">// features/chai/index.ts
+export type { Chai, ChaiOrder } from "./types"; // types
+export { useChai } from "./useChai";            // values
+// Everything else stays private to the folder.</code></pre>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Use Aliases for Anything Deeper Than Two Levels</h3>
+          <p><code>../../</code> is a countdown to a rename. Add a single alias and use it for every cross-folder import.</p>
+          <pre><code class="language-json">// tsconfig.json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "@/*": ["src/*"] }
+  }
+}
+// Then mirror it in the bundler (Vite resolve.alias / webpack).</code></pre>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">Each of these produces a confusing error. Exercises follow each one.</p>
+
+        <article class="gotcha">
+          <h3>⚠️ Importing a Type Without <code>type</code></h3>
+          <p>If <code>Chai</code> is only an interface, <code>import { Chai } from "./types"</code> creates a runtime import that has no runtime binding. Bundlers may warn, or with <code>verbatimModuleSyntax</code> the compiler errors: "'Chai' is a type and must be imported using a type-only import."</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Value import of a type</h4>
+              <pre><code class="language-typescript">import { Chai } from "./types";
+// ⚠️ no runtime export named Chai
+function brew(c: Chai) {}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Type-only import</h4>
+              <pre><code class="language-typescript">import type { Chai } from "./types";
+function brew(c: Chai) {}</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">Fix the type import</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Make this valid with <code>verbatimModuleSyntax</code>:</p>
+              <pre><code class="language-typescript">import { Chai, brew } from "./chai"; // Chai is a type, brew is a value</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Inline type modifiers work inside a mixed import.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">import { brew, type Chai } from "./chai"; // ✅ mixed
+// or two lines:
+// import type { Chai } from "./chai";
+// import { brew } from "./chai";</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Re-export only types</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>In a barrel file, re-export every type from <code>./types</code> without pulling in values.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>export type *</code> is available from TS 5.0.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">export type * from "./types";
+// older TS:
+// export type { Chai, ChaiOrder } from "./types";</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ Barrel Files Creating Circular Imports</h3>
+          <p>A barrel that re-exports values can make <code>a</code> import <code>b</code> through <code>index</code>, while <code>b</code> imports <code>a</code> through the same <code>index</code> — a cycle whose symptom is <code>undefined</code> at import time.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Cycle through the barrel</h4>
+              <pre><code class="language-typescript">// features/index.ts
+export * from "./a";
+export * from "./b";
+
+// a.ts
+import { fromB } from "./"; // pulls the barrel → b → a
+
+// b.ts
+import { fromA } from "./"; // cycle!</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Import the file directly</h4>
+              <pre><code class="language-typescript">// a.ts
+import { fromB } from "./b"; // direct, no barrel
+
+// b.ts
+import { fromA } from "./a";
+// Keep the barrel for OUTSIDE consumers only.</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Break the cycle</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p><code>useChai.ts</code> imports from <code>index.ts</code>, which re-exports <code>useChai.ts</code>. Rewrite the import.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Inside the folder, import siblings directly, never through its own barrel.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// ❌ import { Chai } from "./index";
+// ✅ import type { Chai } from "./types";</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">4</span> <span class="ex-title">Type a dynamic import</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Write a function that lazily loads <code>./heavy</code> and returns its default export, fully typed.</p>
+              <pre><code class="language-typescript">// heavy.ts
+export default function compute(n: number): number { return n * 2; }</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>typeof import("./heavy")</code> is the module's type; the default export is <code>.default</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">async function loadCompute() {
+  const mod = await import("./heavy");
+  return mod.default; // (n: number) => number
+}
+type HeavyModule = typeof import("./heavy"); // whole module type</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ Augmentation File That Isn't a Module</h3>
+          <p><code>declare module "x"</code> inside a file with no top-level imports/exports is treated differently (it can become an ambient module declaration of a whole module, or pollute the global scope). End augmentation files with <code>export {}</code> and import the module you're augmenting.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ No import, no export</h4>
+              <pre><code class="language-typescript">// augment.d.ts
+declare module "@vue/runtime-core" {
+  interface ComponentCustomProperties { $chai: string }
+}
+// can shadow the real module types unexpectedly</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Import + export {}</h4>
+              <pre><code class="language-typescript">// augment.d.ts
+import "@vue/runtime-core";
+declare module "@vue/runtime-core" {
+  interface ComponentCustomProperties { $chai: string }
+}
+export {};</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">5</span> <span class="ex-title">Augment Window correctly</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>In a file that also imports <code>ChaiApi</code>, add <code>window.chai</code> typed as <code>ChaiApi</code>.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Wrap in <code>declare global</code> and finish with <code>export {}</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">import type { ChaiApi } from "./api";
+declare global {
+  interface Window { chai: ChaiApi }
+}
+export {};</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">6</span> <span class="ex-title">Extend Vue's component instance</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Make <code>this.$http</code> available and typed as <code>AxiosInstance</code> in every Vue component.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Augment <code>@vue/runtime-core</code> → <code>ComponentCustomProperties</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">import type { AxiosInstance } from "axios";
+
+declare module "@vue/runtime-core" {
+  interface ComponentCustomProperties {
+    $http: AxiosInstance;
+  }
+}
+export {};</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ CJS / ESM Interop Errors</h3>
+          <p>"Module can only be default-imported using esModuleInterop" or "ERR_REQUIRE_ESM" are interop mismatches, not type errors. The fix is usually a setting or an import form, not a cast.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Fighting the interop</h4>
+              <pre><code class="language-typescript">import express = require("express"); // old style
+const app: any = express();          // losing types to "fix" it</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Work with the settings</h4>
+              <pre><code class="language-typescript">import express from "express"; // with esModuleInterop
+// or, without it:
+import * as express from "express";
+const app = express();</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">7</span> <span class="ex-title">Explain the error</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Why does <code>import fs from "fs"</code> error without <code>esModuleInterop</code>?</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>fs</code> is CommonJS with no real default export; interop synthesizes one.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// CommonJS modules have no `default` property.
+// esModuleInterop (with allowSyntheticDefaultImports) tells TS
+// to treat module.exports itself as the default:
+import fs from "fs";       // with interop ✅
+import * as fs from "fs";   // works either way ✅</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">8</span> <span class="ex-title">Node ESM extension</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>This fails with <code>ERR_MODULE_NOT_FOUND</code> in Node ESM. Why, and how do you fix it?</p>
+              <pre><code class="language-typescript">// brew.ts
+export const brew = () =&gt; {};
+// app.ts
+import { brew } from "./brew";</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Node ESM requires explicit file extensions in relative imports.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// Node ESM does not guess extensions:
+import { brew } from "./brew.js"; // ✅ even though the source is brew.ts
+// (tsc emits brew.js next to the source; "bundler"
+//  resolution lets Vite/webpack omit it.)</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">9</span> <span class="ex-title">Split the monolith</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Split <code>types.ts</code> (Chai, User, Order, ApiResponse) into a folder where <code>@/types</code> still imports everything.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> One file per domain + an <code>index.ts</code> barrel.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// types/chai.ts   → export interface Chai { ... }
+// types/user.ts   → export interface User { ... }
+// types/order.ts  → export interface Order { ... }
+// types/api.ts    → export interface ApiResponse&lt;T&gt; { ... }
+
+// types/index.ts (barrel keeps the old import path working)
+export type * from "./chai";
+export type * from "./user";
+export type * from "./order";
+export type * from "./api";
+// import type { Chai } from "@/types"; still works ✅</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">10</span> <span class="ex-title">Where does this type belong?</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Classify: (a) <code>Chai</code> used by chai and orders, (b) <code>ChaiFormErrors</code> used only by the chai form, (c) <code>ApiResponse&lt;T&gt;</code> used everywhere.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Rule of thumb: one owner → colocate; two or more → shared; generic infrastructure → <code>src/types</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">// (a) Chai → src/types/chai.ts (shared by 2+ features)
+// (b) ChaiFormErrors → features/chai/types.ts (colocated)
+// (c) ApiResponse&lt;T&gt; → src/types/api.ts (infrastructure)</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>🧾 Types vanish, values ship</h4>
+            <p><code>import type</code> / <code>export type</code> mark what's erased. Use them whenever an import is only needed by the compiler.</p>
+          </div>
+          <div class="card">
+            <h4>📮 ESM is the standard, CJS is legacy</h4>
+            <p>Modern code is ESM. Interop errors are settings-shaped (<code>esModuleInterop</code>, <code>moduleResolution</code>), not cast-shaped.</p>
+          </div>
+          <div class="card">
+            <h4>🏠 Colocate first</h4>
+            <p>A type lives next to its owner until a second feature needs it. Then it moves to shared.</p>
+          </div>
+          <div class="card">
+            <h4>🚪 Barrels are front doors</h4>
+            <p>Give folders a public surface, but never import through your own barrel from inside — that's how cycles start.</p>
+          </div>
+          <div class="card">
+            <h4>🏷️ Aliases beat ../../..</h4>
+            <p>One <code>@/</code> alias, mirrored in tsconfig and the bundler, removes a whole class of fragile paths.</p>
+          </div>
+          <div class="card">
+            <h4>🌍 Globals are a last resort</h4>
+            <p>Augment libraries (Vue, React, Express) deliberately; avoid your own globals. Always <code>export {}</code> in augmentation files.</p>
+          </div>
+        </div>
+        <div class="mental-model">
+          <h4>💡 Mental Model</h4>
+          <p>"A module is a room with a door. Decide what's visible through the door (exports), keep the rest private, and don't build doors that lead into each other in a circle."</p>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#takeaways">← Key Takeaways</a></span>
+        <span><a href="#study-notes">Next: Study Notes &amp; Sources →</a></span>
+      </div>
+
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Pair this guide with the per-topic notes, then go deeper with these references.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-import-export-and-type-only.html">01 · Import/Export &amp; Type-Only</a></h4><p>Named vs default vs type-only, re-exports, dynamic import.</p></div>
+          <div class="card"><h4><a href="notes/02-esm-vs-commonjs.html">02 · ESM vs CommonJS</a></h4><p>Two module systems, interop, and why extension/setting errors happen.</p></div>
+          <div class="card"><h4><a href="notes/03-organizing-types.html">03 · Organizing Types</a></h4><p>Colocation, barrels, path aliases, global declarations, augmentation.</p></div>
+          <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Import/export forms and layout patterns on one page.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/modules.html" target="_blank" rel="noopener">TypeScript Handbook — Modules</a> (type-only imports, resolution)</li>
+          <li><a href="https://www.typescriptlang.org/tsconfig/" target="_blank" rel="noopener">TSConfig Reference</a> (<code>module</code>, <code>moduleResolution</code>, <code>esModuleInterop</code>, <code>verbatimModuleSyntax</code>, <code>paths</code>)</li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/declaration-files/library-structures.html" target="_blank" rel="noopener">TypeScript Handbook — Library Structures</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html" target="_blank" rel="noopener">TypeScript 5.0 Release Notes</a> (<code>export type *</code>, <code>bundler</code> resolution)</li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/modules/theory.html" target="_blank" rel="noopener">TypeScript Handbook — Modules Theory</a> (ESM vs CJS in depth)</li>
+          <li><a href="https://nodejs.org/api/packages.html" target="_blank" rel="noopener">Node.js Docs — Packages</a> (<code>"type": "module"</code>, exports)</li>
+          <li><a href="https://vite.dev/guide/features.html" target="_blank" rel="noopener">Vite Docs</a> (resolve aliases, TS handling)</li>
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules" target="_blank" rel="noopener">MDN — JavaScript Modules</a></li>
+          <li><a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener">TypeScript Playground</a> — experiment with every snippet</li>
+        </ul>
+
+        <div class="callout">
+          <p>Previous: <a href="../13-async-errors-and-validation/index.html">13 · Async, Errors &amp; Validation</a> · Next: <a href="../15-framework-typing-vue-react/index.html">15 · Framework Typing: Vue &amp; React</a></p>
+        </div>
+      </section>
+
+      <footer>
+        <p>Part of the <a href="../index.html">TypeScript Learning Guide</a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    function showSolution(btn){
+      var details=btn.closest('details');
+      var sol=details.querySelector('.exercise-solution');
+      sol.hidden=false; btn.style.display='none';
+    }
+    function hideSolution(btn){
+      var details=btn.closest('details');
+      var sol=details.querySelector('.exercise-solution');
+      sol.hidden=true;
+      var show=details.querySelector('.btn-show'); if(show) show.style.display='inline-flex';
+    }
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Errors, unknown, never &amp; zod — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript error handling: catch variables are unknown, narrowing with instanceof and custom guards, exhaustiveness with never, and runtime validation with zod schemas and z.infer.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    .framework-label{font-size:.8rem;font-weight:600;margin:.5rem 0 .35rem}
+    .framework-label.vue{color:#41b883}
+    .framework-label.react{color:#61dafb}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 13 · Async, Errors &amp; Validation</a> · Notes</p>
+      <h1>Errors, <code>unknown</code>, <code>never</code> &amp; zod</h1>
+      <p class="subtitle">Narrow what you catch, verify what you receive</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">JavaScript can throw <em>anything</em> — an <code>Error</code>, a string, an object, even <code>undefined</code>. Modern TypeScript reflects that reality: under <code>strict</code>, a catch variable is <code>unknown</code> (via <code>useUnknownInCatchVariables</code>), so you must narrow before use. And at the network boundary, a generic like <code>axios.get&lt;Todo&gt;()</code> is only a label — <code>zod</code> schemas are what actually inspect the data.</p>
+        <article>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"<code>unknown</code> is a sealed box: something is inside, but you can't touch it until you check what it is. A schema is the inspection certificate: it opens the package, verifies the contents, and only then prints the label (<code>z.infer</code>) that everyone else trusts."</p></div>
+        </article>
+      </section>
+
+      <section id="unknown">
+        <h2>Why <code>unknown</code> (not <code>any</code>)</h2>
+        <article>
+          <table>
+            <thead><tr><th>Type</th><th>Can read it?</th><th>Can assign to anything?</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr><td><code>any</code></td><td>Yes, anything</td><td>Yes</td><td>Escape hatch — disables checking</td></tr>
+              <tr><td><code>unknown</code></td><td>No — must narrow first</td><td>No</td><td>Safe "something" for untrusted input</td></tr>
+              <tr><td><code>never</code></td><td>No value exists</td><td>Yes (bottom type)</td><td>Unreachable code / exhaustiveness</td></tr>
+            </tbody>
+          </table>
+          <pre><code class="language-typescript">let a: any = "x";     a.toFixed(); // ⚠️ compiles, crashes
+let u: unknown = "x"; // u.toFixed(); // ❌ must narrow
+if (typeof u === "number") u.toFixed(2); // ✅ now number
+
+// never is assignable to everything, nothing is assignable to never:
+function fail(): never { throw new Error("boom"); }</code></pre>
+        </article>
+      </section>
+
+      <section id="narrowing-errors">
+        <h2>Narrowing Errors</h2>
+        <article>
+          <pre><code class="language-typescript">try { await risky(); }
+catch (e) { // e: unknown
+  if (e instanceof Error) console.log(e.message);
+  else if (typeof e === "string") console.log(e);
+  else console.log("Unexpected", e);
+}
+
+// Reusable normalizer
+function toError(e: unknown): Error {
+  if (e instanceof Error) return e;
+  if (typeof e === "string") return new Error(e);
+  return new Error(`Unknown error: ${String(e)}`);
+}
+
+// Custom error class + guard
+class HttpError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+function isHttpError(e: unknown): e is HttpError {
+  return e instanceof HttpError;
+}
+
+try { await request("/api/user", UserSchema); }
+catch (e) {
+  if (isHttpError(e) &amp;&amp; e.status === 404) showNotFound();
+  else if (e instanceof ZodError) showFieldErrors(e.issues);
+  else throw e;
+}</code></pre>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Assume Error</h4>
+              <pre><code class="language-typescript">try { JSON.parse("nope"); }
+catch (e) { console.log(e.message); }
+// ❌ e is unknown (strict)</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Normalize</h4>
+              <pre><code class="language-typescript">try { JSON.parse("nope"); }
+catch (e) { console.log(toError(e).message); }</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="never">
+        <h2><code>never</code> &amp; Exhaustiveness</h2>
+        <article>
+          <p>In a switch over a discriminated union, the <code>default</code> branch receives <code>never</code> once every case is handled. Assigning to a <code>never</code>-typed variable turns "forgot a case" into a compile error.</p>
+          <pre><code class="language-typescript">type State =
+  | { status: "idle" } | { status: "loading" }
+  | { status: "success"; data: string } | { status: "error"; error: Error };
+
+function render(s: State): string {
+  switch (s.status) {
+    case "idle": return "";
+    case "loading": return "…";
+    case "success": return s.data;
+    case "error": return s.error.message;
+    default: {
+      const _exhaustive: never = s; // error if a case is missing
+      return _exhaustive;
+    }
+  }
+}</code></pre>
+        </article>
+      </section>
+
+      <section id="zod">
+        <h2>zod: Runtime Validation</h2>
+        <article>
+          <p>A generic is a label; a schema is an inspection. Define the schema once and derive the type from it, so the two can never drift apart.</p>
+          <pre><code class="language-typescript">import { z } from "zod";
+
+const ChaiSchema = z.object({
+  id: z.number().int().positive(),
+  flavor: z.string().min(1),
+  price: z.number().nonnegative(),
+  isHot: z.boolean().default(true),
+  tags: z.array(z.string()).optional(),
+});
+
+type Chai = z.infer&lt;typeof ChaiSchema&gt;;
+// { id: number; flavor: string; price: number; isHot: boolean; tags?: string[] }
+
+// parse throws; safeParse returns a result
+const chai = ChaiSchema.parse(await res.json()); // ✅ Chai
+const r = ChaiSchema.safeParse(raw);
+if (r.success) r.data.flavor; else r.error.issues;
+
+// Compose
+const ApiSchema = z.object({ status: z.number(), data: ChaiSchema });
+
+// Discriminated unions
+const StateSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("loading") }),
+  z.object({ status: z.literal("success"), data: ChaiSchema }),
+  z.object({ status: z.literal("error"), message: z.string() }),
+]);
+
+// Transform
+const PriceSchema = z.string().transform(Number).pipe(z.number().positive());
+type Price = z.infer&lt;typeof PriceSchema&gt;; // number</code></pre>
+          <div class="callout"><p><code>z.infer&lt;typeof Schema&gt;</code>: <code>typeof</code> moves the schema value into type position, <code>infer</code> extracts its output type. Schemas are values; types are derived.</p></div>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-label vue">🟢 Vue 3 — Validated Form</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { z } from 'zod';
+const FormSchema = z.object({ flavor: z.string().min(1), price: z.coerce.number().positive() });
+type Form = z.infer&lt;typeof FormSchema&gt;;
+
+function submit(raw: unknown) {
+  const parsed = FormSchema.safeParse(raw);
+  if (!parsed.success) return parsed.error.flatten().fieldErrors;
+  // parsed.data: Form
+}
+&lt;/script&gt;</code></pre>
+          <div class="framework-label react">⚛️ React — Validated Hook</div>
+          <pre><code class="language-tsx">const ChaiSchema = z.object({ flavor: z.string(), price: z.number() });
+type Chai = z.infer&lt;typeof ChaiSchema&gt;;
+
+function useChai(url: string) {
+  const [chai, setChai] = useState&lt;Chai | null&gt;(null);
+  useEffect(() =&gt; {
+    fetch(url).then((r) =&gt; r.json())
+      .then((raw) =&gt; setChai(ChaiSchema.parse(raw)))
+      .catch((e) =&gt; console.error(toError(e)));
+  }, [url]);
+  return chai;
+}</code></pre>
+        </article>
+      </section>
+
+      <section id="when">
+        <h2>When to Reach for These</h2>
+        <ul>
+          <li><code>unknown</code> + narrowing in every catch; <code>toError</code> for reusable normalization.</li>
+          <li>Custom guards (<code>e is HttpError</code>) for expected, actionable failures.</li>
+          <li><code>never</code> in exhaustive switches and <code>assertNever</code> helpers.</li>
+          <li>zod at every boundary: HTTP responses, form input, localStorage, env vars.</li>
+          <li>Not everywhere: inside the app, once data is validated, plain types suffice.</li>
+        </ul>
+        <div class="mental-model"><h4>💡 Mental Model</h4><p>"Validate at the edge, trust inside. Narrow what you catch, exhaust what you switch."</p></div>
+        <p>Next: <a href="03-cheatsheet.html">03 · Cheat Sheet</a>.</p>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="01-promises-async-awaited.html">← Promises &amp; Awaited</a></span>
+        <span><a href="03-cheatsheet.html">Next: Cheat Sheet →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

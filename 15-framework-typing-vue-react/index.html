@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>15 · Framework Typing in Depth: Vue &amp; React — Learning Guide</title>
+  <meta name="description" content="Learn deep framework typing in TypeScript: Vue 3 defineProps/defineEmits/withDefaults/slots/provide-inject, React props/children/events/hooks/generic components, and shared patterns like discriminated props and typed context.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff; --text: #1a1a2e; --muted: #6a7282; --code-bg: #f8f9fa;
+      --border: #e1e4e8; --accent: #2b6cb0; --accent-soft: #ebf4ff;
+      --success: #276749; --success-soft: #f0fff4;
+      --warning: #b7791f; --warning-soft: #fffaf0;
+      --error: #c53030; --error-soft: #fff5f5;
+      --card-bg: #fafafa; --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117; --text: #e6edf3; --muted: #8b949e; --code-bg: #161b22;
+      --border: #30363d; --accent: #58a6ff; --accent-soft: #1a3a5c;
+      --success: #3fb950; --success-soft: #0d2818;
+      --warning: #d29922; --warning-soft: #2d2006;
+      --error: #f85149; --error-soft: #2d1010;
+      --card-bg: #161b22; --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+    .callout { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 0.85rem 1.15rem; border-radius: 0 6px 6px 0; margin: 1rem 0; }
+    .callout p { margin: 0; }
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.15em 0.4em; font-size: 0.9em; }
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+    .exercise { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1rem; overflow: hidden; }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem; list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px; font-weight: 500; text-transform: uppercase; }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; }
+    th { background: var(--card-bg); }
+    .noscript-warning { background: var(--warning-soft); border: 1px solid var(--warning); border-radius: 8px; padding: 0.75rem 1rem; margin: 0.5rem 0 1rem; font-size: 0.9rem; color: var(--text); }
+    .noscript-warning a { color: var(--accent); font-weight: 600; }
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .btn-show, .btn-hide, .exercise summary::before, footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+  </style>
+
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>15 · Framework Typing in Depth</h1>
+      <p class="subtitle">Vue 3 &amp; React: props, emits, slots, hooks, events, and shared component patterns</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <main class="content">
+
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+        <p class="section-intro">You've seen Vue and React examples throughout the series. This chapter makes the framework layer itself the topic: what each API accepts, what it infers, and where the types leak.</p>
+
+        <!-- Concept 1: Vue -->
+        <article id="concept-vue">
+          <h3>Vue 3: <code>defineProps</code>, <code>defineEmits</code>, Slots &amp; <code>provide/inject</code></h3>
+          <p>In <code>&lt;script setup lang="ts"&gt;</code>, Vue's compiler macros are fully generic. Pass a type parameter and you get typed props, emits, slots, and template refs with no runtime schema needed. <code>withDefaults</code> adds defaults while keeping the type, and <code>InjectionKey&lt;T&gt;</code> types <code>provide/inject</code> pairs.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"<code>defineProps&lt;T&gt;()</code> is a function call where <code>T</code> is the contract: the template is checked against it, and inside the script <code>props</code> is exactly <code>T</code>. Emits are the outbox: you declare the envelope shape per event, and sending a malformed one is a type error."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 175" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="flowarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+              <rect x="25" y="55" width="120" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="85" y="80" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">Parent</text>
+              <text x="85" y="98" text-anchor="middle" font-size="9" fill="var(--muted)">&lt;ChaiCard :chai="c" /&gt;</text>
+
+              <line x1="145" y1="75" x2="205" y2="75" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#flowarrow)"/>
+              <text x="175" y="65" text-anchor="middle" font-size="8" fill="var(--accent)">props ↓</text>
+
+              <rect x="210" y="45" width="130" height="80" rx="8" fill="var(--card-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="275" y="70" text-anchor="middle" font-size="10" fill="var(--text)" font-weight="600">ChaiCard.vue</text>
+              <text x="275" y="87" text-anchor="middle" font-size="8" fill="var(--muted)">defineProps&lt;{ chai: Chai }&gt;</text>
+              <text x="275" y="102" text-anchor="middle" font-size="8" fill="var(--muted)">defineEmits&lt;{ serve: [id] }&gt;</text>
+              <text x="275" y="117" text-anchor="middle" font-size="8" fill="var(--muted)">&lt;slot /&gt;</text>
+
+              <line x1="340" y1="65" x2="400" y2="50" stroke="var(--success)" stroke-width="1.5" marker-end="url(#flowarrow)"/>
+              <line x1="340" y1="85" x2="400" y2="100" stroke="var(--warning)" stroke-width="1.5" marker-end="url(#flowarrow)"/>
+              <text x="370" y="42" text-anchor="middle" font-size="8" fill="var(--success)">emits ↑</text>
+
+              <rect x="405" y="30" width="80" height="35" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.2"/>
+              <text x="445" y="52" text-anchor="middle" font-size="9" fill="var(--success)">@serve</text>
+              <rect x="405" y="90" width="80" height="35" rx="6" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.2"/>
+              <text x="445" y="112" text-anchor="middle" font-size="9" fill="var(--warning)">#header slot</text>
+
+              <text x="250" y="158" text-anchor="middle" font-size="10" fill="var(--muted)">Props flow down, emits and slots flow up and in</text>
+            </svg>
+            <figcaption>The component boundary: props in, emits out, slots back in</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>The Four Macros</h4>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+interface Chai { id: number; flavor: string; price: number }
+
+// 1) Props + defaults
+const props = withDefaults(
+  defineProps&lt;{ chai: Chai; hot?: boolean; size?: 'sm' | 'md' }&gt;(),
+  { hot: true, size: 'md' }
+);
+
+// 2) Emits: tuple = argument list per event
+const emit = defineEmits&lt;{
+  serve: [id: number, cups: number];
+  pay: [amount: number];
+  cancel: [];
+}&gt;();
+emit('serve', props.chai.id, 2); // ✅
+// emit('serve', "1");           // ❌ must be number
+// emit('refund', 10);           // ❌ unknown event
+
+// 3) Slots: named slots with their own props
+defineSlots&lt;{
+  default: (props: { chai: Chai }) =&gt; any;
+  header?: () =&gt; any;
+}&gt;();
+
+// 4) Exposed API (for template refs)
+defineExpose({ double: () =&gt; props.chai.price * 2 });
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="code-example">
+            <h4>Typed <code>provide/inject</code> and Template Refs</h4>
+            <pre><code class="language-typescript">// keys.ts
+import type { InjectionKey } from "vue";
+export interface Cart { items: string[]; total(): number }
+export const cartKey: InjectionKey&lt;Cart&gt; = Symbol("cart");
+
+// provider component
+import { provide } from "vue";
+provide(cartKey, { items: [], total: () =&gt; 0 });
+
+// consumer component
+import { inject } from "vue";
+const cart = inject(cartKey); // Cart | undefined
+// const cart = inject(cartKey, { items: [], total: () =&gt; 0 }); // with default → Cart
+if (cart) cart.total();
+
+// template ref to a component instance
+import { ref } from "vue";
+const cardRef = ref&lt;InstanceType&lt;typeof ChaiCard&gt; | null&gt;(null);</code></pre>
+          </div>
+
+          <div class="callout">
+            <p><strong><code>defineProps</code> is compiled, not a normal function.</strong> That's why it can't be assigned to a variable or called conditionally. In Vue 3.5+, props destructuring is reactive (<code>const { chai } = defineProps&lt;...&gt;()</code>); before that, destructuring lost reactivity.</p>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2: React -->
+        <article id="concept-react">
+          <h3>React: Props, <code>children</code>, Hooks &amp; Events</h3>
+          <p>React components are functions whose parameter type is the props contract. Beyond your own fields, you'll type <code>children</code>, event handlers, and the hooks' generics: <code>useState&lt;T&gt;</code>, <code>useRef&lt;T&gt;</code>, <code>useReducer&lt;S, A&gt;</code>. When a component wraps a DOM element, extend its native props with <code>ComponentProps</code>.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A React component is a function with one parameter object. Typing it is just typing that parameter: what's required, what's optional, what events it accepts. Hooks are generic functions returning tuples, so you supply the type parameter once and the setter follows."</p>
+          </div>
+
+          <div class="code-example">
+            <h4>The Daily React Type Surface</h4>
+            <pre><code class="language-tsx">import type { ReactNode, ChangeEvent, MouseEvent, ComponentProps } from "react";
+import { useState, useRef } from "react";
+
+// Props with children
+interface CardProps { title: string; children: ReactNode }
+function Card({ title, children }: CardProps) {
+  return &lt;section&gt;&lt;h2&gt;{title}&lt;/h2&gt;{children}&lt;/section&gt;;
+}
+
+// Discriminated props: exactly one of the two shapes
+type BadgeProps =
+  | { kind: "count"; count: number }
+  | { kind: "label"; label: string };
+function Badge(props: BadgeProps) {
+  return props.kind === "count" ? &lt;b&gt;{props.count}&lt;/b&gt; : &lt;i&gt;{props.label}&lt;/i&gt;;
+}
+
+// Events: parameter types you get for free on inline handlers
+function Form() {
+  const [value, setValue] = useState("");
+  const onChange = (e: ChangeEvent&lt;HTMLInputElement&gt;) =&gt; setValue(e.target.value);
+  const onClick = (e: MouseEvent&lt;HTMLButtonElement&gt;) =&gt; e.currentTarget.disabled = true;
+  return &lt;&gt;&lt;input value={value} onChange={onChange} /&gt;&lt;button onClick={onClick}&gt;go&lt;/button&gt;&lt;/&gt;;
+}
+
+// Hooks are generic
+const [chai, setChai] = useState&lt;{ flavor: string } | null&gt;(null);
+const inputRef = useRef&lt;HTMLInputElement&gt;(null); // inputRef.current: HTMLInputElement | null
+
+// Wrapping a native element: inherit its props
+type ButtonProps = ComponentProps&lt;"button"&gt; &amp; { variant?: "solid" | "ghost" };
+function Button({ variant = "solid", ...rest }: ButtonProps) {
+  return &lt;button data-variant={variant} {...rest} /&gt;;
+}
+// &lt;Button type="submit" onClick={...} /&gt; ✅ native props included</code></pre>
+          </div>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Hand-typed event</h4>
+              <pre><code class="language-tsx">// Guessing the event shape
+function onChange(e: { target: { value: string } }) {
+  setValue(e.target.value);
+}
+// misses currentTarget, preventDefault, ...
+// and breaks on real DOM events</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Use React's event types</h4>
+              <pre><code class="language-tsx">import type { ChangeEvent } from "react";
+function onChange(e: ChangeEvent&lt;HTMLInputElement&gt;) {
+  setValue(e.target.value); // target &amp; currentTarget typed
+}</code></pre>
+            </div>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3: shared patterns -->
+        <article id="concept-shared-patterns">
+          <h3>Shared Patterns: Generic Components, Render Props &amp; Context</h3>
+          <p>The same design problems appear in both frameworks, expressed with different syntax. A <strong>generic component</strong> (<code>List&lt;T&gt;</code>) stays type-safe for any item type. <strong>Discriminated props</strong> encode "exactly one of these shapes". <strong>Typed context</strong> shares state without <code>any</code>. Learn the pattern once; the framework syntax is the wallpaper.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"Framework APIs are dialects; the design patterns are the language. Generic component = a function that takes a type; discriminated props = a union parameter; context = a typed global variable with a scope."</p>
+          </div>
+
+          <div class="code-example">
+            <h4>Generic List, Typed Context</h4>
+            <pre><code class="language-typescript">// The core pattern: keep T flowing through props and callbacks
+interface ListProps&lt;T&gt; {
+  items: T[];
+  renderItem: (item: T) =&gt; string;
+  keyOf: (item: T) =&gt; string | number;
+}
+
+// Vue: &lt;script setup lang="ts" generic="T extends { id: number }"&gt;
+// React: function List&lt;T&gt;({ items }: ListProps&lt;T&gt;) { ... }
+
+// Typed context (React)
+import { createContext, useContext } from "react";
+interface AuthState { user: { name: string } | null; login(): void }
+const AuthContext = createContext&lt;AuthState | null&gt;(null);
+
+function useAuth(): AuthState {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be inside AuthProvider");
+  return ctx; // narrowed: AuthState, never null
+}
+
+// Typed provide/inject (Vue)
+import type { InjectionKey } from "vue";
+export const authKey: InjectionKey&lt;AuthState&gt; = Symbol("auth");
+</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Generic Component via <code>generic</code></div>
+            <pre><code class="language-vue">&lt;script setup lang="ts" generic="T extends { id: number }"&gt;
+defineProps&lt;{ items: T[]; renderItem: (item: T) =&gt; string }&gt;();
+defineSlots&lt;{ default: (props: { item: T }) =&gt; any }&gt;();
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;ul&gt;
+    &lt;li v-for="item in items" :key="item.id"&gt;
+      &lt;slot :item="item" /&gt;{{ renderItem(item) }}
+    &lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/template&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Generic Component</div>
+            <pre><code class="language-tsx">function List&lt;T extends { id: number }&gt;({ items, renderItem }: ListProps&lt;T&gt;) {
+  return (
+    &lt;ul&gt;
+      {items.map((item) =&gt; (
+        &lt;li key={item.id}&gt;{renderItem(item)}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}
+// &lt;List items={chais} renderItem={(c) =&gt; c.flavor} keyOf={(c) =&gt; c.id} /&gt;
+// T inferred as Chai — c is fully typed ✅</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 4: events -->
+        <article id="concept-events">
+          <h3>Event Typing Across the Framework Boundary</h3>
+          <p>Events are where framework types meet DOM types. Each framework has its own wrapper: Vue uses native DOM events (plus component emits), React uses <code>SyntheticEvent</code> wrappers with generic targets. Knowing which type to reach for is 90% of the battle.</p>
+
+          <div class="code-example">
+            <h4>Cheat Sheet of Event Types</h4>
+            <pre><code class="language-typescript">// --- React (synthetic events) ---
+import type {
+  ChangeEvent, MouseEvent, KeyboardEvent, FormEvent, FocusEvent,
+} from "react";
+// ChangeEvent&lt;HTMLInputElement&gt;      input/textarea/select
+// MouseEvent&lt;HTMLButtonElement&gt;     click, mouseenter
+// KeyboardEvent&lt;HTMLInputElement&gt;   keydown
+// FormEvent&lt;HTMLFormElement&gt;        submit
+// FocusEvent&lt;HTMLInputElement&gt;      blur, focus
+
+// --- Vue (native DOM events) ---
+// @input="(e: Event) =&gt; ..."  ← e is Event; narrow it:
+function onInput(e: Event) {
+  const target = e.target as HTMLInputElement; // or e.target instanceof HTMLInputElement
+  console.log(target.value);
+}
+// In templates, inline handlers infer the element:
+// &lt;input @input="(e) =&gt; console.log(e.target.value)" /&gt; ✅ input handler
+
+// --- Both: custom event maps ---
+// Vue: defineEmits&lt;{ serve: [id: number] }&gt;()
+// React: interface Props { onServe: (id: number) =&gt; void }</code></pre>
+          </div>
+
+          <div class="callout">
+            <p><strong>Event vs EventHandler vs Emit</strong>: DOM event types describe what the browser hands you; handler prop types describe what <em>your component</em> accepts. Don't leak <code>ChangeEvent</code> into a component's public API unless the component really is an input.</p>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">How to type a component API without overdoing it.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Type the Boundary, Not the Inside</h3>
+          <p>A component's props, emits, slots and return values are its boundary. Local variables and helper functions usually infer fine.</p>
+          <pre><code class="language-typescript">// ✅ boundary types
+interface ChaiCardProps { chai: Chai; hot?: boolean }
+// ❌ redundant internals
+// const label: string = props.chai.flavor.toUpperCase(); // inferred already</code></pre>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Derive From the Source of Truth</h3>
+          <p>Props from a domain type, event payloads from the emit map, native props via <code>ComponentProps</code>/<code>HTMLAttributes</code>.</p>
+          <pre><code class="language-typescript">interface Chai { id: number; flavor: string; price: number }
+type ChaiCardProps = Pick&lt;Chai, "flavor" | "price"&gt; &amp; { hot?: boolean };
+
+// React: inherit native button props
+type ButtonProps = ComponentProps&lt;"button"&gt; &amp; { variant?: "solid" | "ghost" };</code></pre>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Check Both Compiler and Template</h3>
+          <p>Vue checks templates (via <code>vue-tsc</code>) as well as scripts; React checks JSX against prop types. Errors in the template are real type errors, not editor noise.</p>
+          <pre><code class="language-bash"># Vue: type-check templates + scripts
+npx vue-tsc --noEmit
+
+# React / general
+npx tsc --noEmit</code></pre>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">The mistakes everyone makes at the framework boundary.</p>
+
+        <article class="gotcha">
+          <h3>⚠️ Overusing <code>any</code> at the Component Boundary</h3>
+          <p>An <code>any</code> prop silently disables all checking for everything passed through it, including the framework's own internals.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ any props</h4>
+              <pre><code class="language-tsx">function Card(props: any) {
+  return &lt;h2&gt;{props.title.toUpperCase()}&lt;/h2&gt;; // no check
+}
+// &lt;Card title={42} /&gt; compiles 😱</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Explicit props</h4>
+              <pre><code class="language-tsx">interface CardProps { title: string }
+function Card({ title }: CardProps) {
+  return &lt;h2&gt;{title.toUpperCase()}&lt;/h2&gt;;
+}
+// &lt;Card title={42} /&gt; ❌ error</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">Fix the props type</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Replace <code>any</code> so that <code>count</code> is a number and <code>onChange</code> receives a number:</p>
+              <pre><code class="language-tsx">function Counter(props: any) {
+  return &lt;button onClick={() =&gt; props.onChange(props.count + 1)}&gt;{props.count}&lt;/button&gt;;
+}</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Two fields, one number and one callback.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-tsx">interface CounterProps { count: number; onChange: (next: number) =&gt; void }
+function Counter({ count, onChange }: CounterProps) {
+  return &lt;button onClick={() =&gt; onChange(count + 1)}&gt;{count}&lt;/button&gt;;
+}</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Children type</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>What's the right type for a <code>children</code> prop that accepts elements, strings, and <code>null</code>?</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> React exports a ready-made type for exactly this.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-tsx">import type { ReactNode } from "react";
+interface Props { children: ReactNode }
+// ReactNode = ReactElement | string | number | boolean | null | undefined | ...
+// ReactNode is the widest "renderable" type; use it unless you need to restrict.</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ Vue: Destructuring Props Broke Reactivity</h3>
+          <p>Before Vue 3.5, destructuring <code>defineProps</code> produced plain values that no longer tracked updates. Keep <code>props.x</code> in the template/script, or use <code>toRefs</code>.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Losing reactivity (Vue &lt; 3.5)</h4>
+              <pre><code class="language-vue">const { chai } = defineProps&lt;{ chai: Chai }&gt;();
+// chai is a snapshot; parent updates don't reach it</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Keep the props object (or toRefs)</h4>
+              <pre><code class="language-vue">const props = defineProps&lt;{ chai: Chai }&gt;();
+// use props.chai
+// or: const { chai } = toRefs(props); // chai.value tracks</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Fix the emit payload</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>The emit call errors. Fix it.</p>
+              <pre><code class="language-vue">const emit = defineEmits&lt;{ pay: [amount: number] }&gt;();
+emit('pay', "20");</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> The tuple declares the argument types per event.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-vue">emit('pay', 20);         // ✅ number
+// emit('pay', "20");    // ❌ string
+// emit('pay', 20, '₹');  // ❌ too many args</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">4</span> <span class="ex-title">Typed inject with default</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Make <code>inject(cartKey)</code> return <code>Cart</code> (not <code>Cart | undefined</code>) without a null check at every call site.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Provide a default value or wrap in a helper that throws.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">const fallback: Cart = { items: [], total: () =&gt; 0 };
+const cart = inject(cartKey, fallback); // Cart
+
+// or a throwing helper:
+function useCart(): Cart {
+  const c = inject(cartKey);
+  if (!c) throw new Error("Cart provider missing");
+  return c;
+}</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ React: Stale Types in <code>useState</code> and <code>useRef</code></h3>
+          <p><code>useState</code> infers from the initial value. Pass <code>null</code> and you get <code>null</code> forever; pass an object and later fields become errors. Supply the type parameter, not a cast.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Inferred too narrowly</h4>
+              <pre><code class="language-tsx">const [user, setUser] = useState(null);
+// user: null forever
+// setUser({ name: "x" }); ❌
+
+const ref = useRef(null); // RefObject&lt;null&gt;
+// ref.current.focus();   ❌</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Give the type parameter</h4>
+              <pre><code class="language-tsx">const [user, setUser] = useState&lt;User | null&gt;(null);
+setUser({ name: "x" }); // ✅
+
+const ref = useRef&lt;HTMLInputElement&gt;(null);
+ref.current?.focus();  // ✅ current: HTMLInputElement | null</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">5</span> <span class="ex-title">Fix useState narrowing</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This compiles — but so does a typo. Why, and how do you make invalid statuses a compile error?</p>
+              <pre><code class="language-tsx">const [status, setStatus] = useState("idle");
+setStatus("loading"); // ✅
+setStatus("loding");  // ✅ compiles too 😱</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>useState("idle")</code> infers <code>string</code> — the literal widens. Supply a union type parameter instead.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-tsx">type Status = "idle" | "loading" | "success" | "error";
+const [status, setStatus] = useState&lt;Status&gt;("idle");
+setStatus("loading"); // ✅ also rejects typos like "loding"</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">6</span> <span class="ex-title">Ref for an element</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Type a ref for an input so <code>ref.current.focus()</code> is allowed after a null check.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>useRef&lt;HTMLInputElement&gt;(null)</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-tsx">const ref = useRef&lt;HTMLInputElement&gt;(null);
+// ref.current: HTMLInputElement | null
+if (ref.current) ref.current.focus();
+// ref.current?.focus(); // also fine
+return &lt;input ref={ref} /&gt;;</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ Event Type Mismatches</h3>
+          <p>React's synthetic events aren't DOM events, and the target element matters. <code>ChangeEvent&lt;HTMLInputElement&gt;</code> is not assignable from a button event.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Wrong generic target</h4>
+              <pre><code class="language-tsx">const onBtn = (e: ChangeEvent&lt;HTMLButtonElement&gt;) =&gt; {};
+// &lt;button onClick={onBtn} /&gt; ❌ onClick gives MouseEvent</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Match the event and element</h4>
+              <pre><code class="language-tsx">const onBtn = (e: MouseEvent&lt;HTMLButtonElement&gt;) =&gt; {};
+// &lt;button onClick={onBtn} /&gt; ✅
+
+const onInput = (e: ChangeEvent&lt;HTMLInputElement&gt;) =&gt; {};
+// &lt;input onChange={onInput} /&gt; ✅</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">7</span> <span class="ex-title">Pick the event type</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Type a handler for form submission that prevents the default and reads the form element.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>FormEvent&lt;HTMLFormElement&gt;</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-tsx">import type { FormEvent } from "react";
+
+function onSubmit(e: FormEvent&lt;HTMLFormElement&gt;) {
+  e.preventDefault();
+  const form = e.currentTarget; // HTMLFormElement
+  const data = new FormData(form);
+}
+// &lt;form onSubmit={onSubmit} /&gt;</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">8</span> <span class="ex-title">Keyboard event</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>On an input, call <code>submit()</code> when Enter is pressed, with a correctly typed event.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>KeyboardEvent&lt;HTMLInputElement&gt;</code>, check <code>e.key</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-tsx">import type { KeyboardEvent } from "react";
+
+function onKeyDown(e: KeyboardEvent&lt;HTMLInputElement&gt;) {
+  if (e.key === "Enter") submit();
+}
+// &lt;input onKeyDown={onKeyDown} /&gt;</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ Generic Components That Lose Their Type</h3>
+          <p>A generic component must keep <code>T</code> in its parameter type, or inference collapses to the constraint (or <code>unknown</code>).</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ T unused in props</h4>
+              <pre><code class="language-tsx">function Bad&lt;T&gt;({ items }: { items: unknown[] }) {
+  // T can't be inferred from anything
+  return &lt;&gt;&lt;/&gt;;
+}
+// &lt;Bad items={chais} /&gt; → T = unknown</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ T appears in the parameter</h4>
+              <pre><code class="language-tsx">function Good&lt;T&gt;({ items }: { items: T[] }) {
+  return &lt;&gt;&lt;/&gt;;
+}
+// &lt;Good items={chais} /&gt; → T = Chai ✅</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">9</span> <span class="ex-title">Make Select generic</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Type a <code>Select</code> component that takes <code>options: T[]</code>, <code>getLabel: (t: T) =&gt; string</code>, <code>onSelect: (t: T) =&gt; void</code>.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Keep <code>T</code> in every field that mentions the item.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-tsx">interface SelectProps&lt;T&gt; {
+  options: T[];
+  getLabel: (t: T) =&gt; string;
+  onSelect: (t: T) =&gt; void;
+}
+function Select&lt;T&gt;({ options, getLabel, onSelect }: SelectProps&lt;T&gt;) {
+  return (
+    &lt;ul&gt;
+      {options.map((o, i) =&gt; (
+        &lt;li key={i} onClick={() =&gt; onSelect(o)}&gt;{getLabel(o)}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">10</span> <span class="ex-title">Discriminated props</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Type a <code>Toast</code> that requires <code>action</code> only when <code>type</code> is "error".</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> A union of two object types with a literal discriminant.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-tsx">type ToastProps =
+  | { type: "error"; action: () =&gt; void }
+  | { type: "info" | "success" };
+
+function Toast(props: ToastProps) {
+  if (props.type === "error") props.action(); // ✅ action exists here
+  return &lt;&gt;&lt;/&gt;;
+}</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>📦 Type the boundary</h4>
+            <p>Props, emits, slots, hook generics and events are the API. Internal variables infer fine.</p>
+          </div>
+          <div class="card">
+            <h4>🧬 Keep T in the parameter</h4>
+            <p>Generic components only infer when the type parameter appears in the props type.</p>
+          </div>
+          <div class="card">
+            <h4>🎯 Use the framework's event types</h4>
+            <p>React: synthetic events with element generics. Vue: native DOM events + typed emits.</p>
+          </div>
+          <div class="card">
+            <h4>🪝 Hooks are generic functions</h4>
+            <p><code>useState&lt;T&gt;</code>, <code>useRef&lt;T&gt;</code> - supply the parameter instead of casting.</p>
+          </div>
+          <div class="card">
+            <h4>🏷️ Discriminated props encode "exactly one"</h4>
+            <p>A union with a literal discriminant replaces impossible prop combinations.</p>
+          </div>
+          <div class="card">
+            <h4>🔑 Context/inject need a key type</h4>
+            <p><code>createContext&lt;T | null&gt;(null)</code> + a throwing hook, or <code>InjectionKey&lt;T&gt;</code> in Vue.</p>
+          </div>
+        </div>
+        <div class="mental-model">
+          <h4>💡 Mental Model</h4>
+          <p>"The framework is just a function call with a props object. Type that object well, keep your generics flowing through it, and the rest of the component follows."</p>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#takeaways">← Key Takeaways</a></span>
+        <span><a href="#study-notes">Next: Study Notes &amp; Sources →</a></span>
+      </div>
+
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Pair this guide with the per-topic notes, then go deeper with these references.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-vue-props-emits-slots.html">01 · Vue: Props, Emits, Slots</a></h4><p>The compiler macros and typed provide/inject.</p></div>
+          <div class="card"><h4><a href="notes/02-react-props-hooks-events.html">02 · React: Props, Hooks, Events</a></h4><p>children, hook generics, event types, native prop inheritance.</p></div>
+          <div class="card"><h4><a href="notes/03-shared-component-patterns.html">03 · Shared Patterns</a></h4><p>Generic components, discriminated props, typed context.</p></div>
+          <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Vue and React type maps on one page.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <ul>
+          <li><a href="https://vuejs.org/guide/typescript/composition-api.html" target="_blank" rel="noopener">Vue Docs — TypeScript with Composition API</a> (<code>defineProps</code>, <code>defineEmits</code>, <code>defineSlots</code>, <code>InjectionKey</code>)</li>
+          <li><a href="https://vuejs.org/api/sfc-script-setup.html" target="_blank" rel="noopener">Vue Docs — <code>&lt;script setup&gt;</code></a> (macros, <code>generic</code> attribute)</li>
+          <li><a href="https://react.dev/learn/typescript" target="_blank" rel="noopener">React Docs — TypeScript</a></li>
+          <li><a href="https://react-typescript-cheatsheet.netlify.app" target="_blank" rel="noopener">React TypeScript Cheatsheet</a> (community, very thorough)</li>
+          <li><a href="https://github.com/DefinitelyTyped/DefinitelyTyped" target="_blank" rel="noopener">DefinitelyTyped</a> (source of @types packages)</li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/generics.html" target="_blank" rel="noopener">TS Handbook — Generics</a> (generic components build on this)</li>
+          <li><a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener">TypeScript Playground</a> — experiment with every snippet</li>
+        </ul>
+
+        <div class="callout">
+          <p>Previous: <a href="../14-modules-and-project-organization/index.html">14 · Modules &amp; Project Organization</a> · Next: <a href="../16-testing-typed-code/index.html">16 · Testing Typed Code</a></p>
+        </div>
+      </section>
+
+      <footer>
+        <p>Part of the <a href="../index.html">TypeScript Learning Guide</a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    function showSolution(btn){
+      var details=btn.closest('details');
+      var sol=details.querySelector('.exercise-solution');
+      sol.hidden=false; btn.style.display='none';
+    }
+    function hideSolution(btn){
+      var details=btn.closest('details');
+      var sol=details.querySelector('.exercise-solution');
+      sol.hidden=true;
+      var show=details.querySelector('.btn-show'); if(show) show.style.display='inline-flex';
+    }
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

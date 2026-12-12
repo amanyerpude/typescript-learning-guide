@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Fixing Common Errors — Learning Guide</title>
+  <meta name="description" content="Study notes on the most common TypeScript migration errors under strict mode: implicit any, possibly null/undefined, dynamic indexing, missing declarations, and this typing.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 17 · Migrating JavaScript to TypeScript</a> · Notes</p>
+      <h1>Fixing Common Errors</h1>
+      <p class="subtitle">The red squiggles of migration, decoded</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">Turning on <code>strict</code> in a JS codebase produces a flood of errors that boil down to a handful of categories. Learn each category's honest fix and the flood becomes a checklist.</p>
+        <article>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"A migration error is a question the compiler is asking about code that was written without types. Answer the question - don't shush it with <code>any</code>."</p></div>
+        </article>
+      </section>
+
+      <section id="table">
+        <h2>The Error Table</h2>
+        <article>
+          <table>
+            <thead><tr><th>Error</th><th>Cause</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Parameter implicitly has 'any'</td><td><code>noImplicitAny</code></td><td>Annotate, or rely on contextual typing from the caller</td></tr>
+              <tr><td>Object is possibly 'null'/'undefined'</td><td><code>strictNullChecks</code></td><td><code>if</code> guard, <code>??</code>, <code>?.</code>; type honestly as <code>T | null</code></td></tr>
+              <tr><td>Property does not exist on type</td><td>Shape mismatch</td><td>Fix the type or the value; <code>in</code> for unions</td></tr>
+              <tr><td>Element implicitly has 'any' because expression of type 'string' can't index</td><td>Dynamic access</td><td><code>Record&lt;string, T&gt;</code>, index signature, or <code>keyof</code> + guard</td></tr>
+              <tr><td>Could not find declaration file for module</td><td>Untyped package</td><td><code>@types/x</code> or <code>declare module "x"</code></td></tr>
+              <tr><td>'this' implicitly has type 'any'</td><td>Loose callback</td><td>Arrow function or annotate <code>this</code> as first param</td></tr>
+              <tr><td>Cannot find module</td><td>ESM/CJS mismatch</td><td><code>esModuleInterop</code>, fix import form</td></tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+
+      <section id="implicit-any">
+        <h2>Implicit any</h2>
+        <article>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Before</h4>
+              <pre><code class="language-typescript">function total(items) {
+  return items.reduce((s, i) =&gt; s + i.price, 0);
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ After</h4>
+              <pre><code class="language-typescript">function total(items: { price: number }[]): number {
+  return items.reduce((s, i) =&gt; s + i.price, 0);
+}
+// Callbacks usually need NO annotation:
+// [1,2,3].map((n) =&gt; n * 2) ← n inferred from the array</code></pre>
+            </div>
+          </div>
+          <div class="callout"><p>Annotate parameters, not local variables. <code>const x: number = 5</code> is noise; <code>function f(x: number)</code> is the boundary.</p></div>
+        </article>
+      </section>
+
+      <section id="null">
+        <h2>Possibly null / undefined</h2>
+        <article>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Before</h4>
+              <pre><code class="language-typescript">function getName(user) {
+  return user.name.toUpperCase();
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ After</h4>
+              <pre><code class="language-typescript">function getName(user: { name?: string } | null): string {
+  return user?.name?.toUpperCase() ?? "";
+}
+// Alternative when null is a bug:
+// if (!user) throw new Error("user required");
+// return user.name.toUpperCase();</code></pre>
+            </div>
+          </div>
+          <div class="callout"><p>Don't widen to satisfy the compiler: if a value can be null at runtime, type it <code>T | null</code> and handle it. Using <code>!</code> (non-null assertion) is a promise you may not keep.</p></div>
+        </article>
+      </section>
+
+      <section id="indexing">
+        <h2>Dynamic indexing</h2>
+        <article>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Before</h4>
+              <pre><code class="language-typescript">function get(cfg, key) {
+  return cfg[key];
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ After</h4>
+              <pre><code class="language-typescript">// keys are known: keep the value type precise
+function get&lt;T, K extends keyof T&gt;(cfg: T, key: K): T[K] {
+  return cfg[key];
+}
+
+// keys are dynamic strings: be explicit about the shape
+function get2(cfg: Record&lt;string, unknown&gt;, key: string): unknown {
+  return cfg[key];
+}</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="modules">
+        <h2>Missing declarations &amp; module errors</h2>
+        <article>
+          <pre><code class="language-typescript">// Untyped package:
+// npm i -D @types/lodash            ← if it exists on DefinitelyTyped
+declare module "some-js-lib" {       // otherwise
+  export function doThing(input: string): number;
+}
+
+// CJS interop:
+import express from "express";       // esModuleInterop: true
+import * as express from "express";  // works either way
+
+// this in callbacks:
+const obj = {
+  value: 1,
+  bad() { [1].forEach(function () { /* this: any */ }); },
+  good() { [1].forEach(() =&gt; { this.value; }); }, // arrow keeps this
+  annotated() { [1].forEach(function (this: typeof obj) { this.value; }); },
+};</code></pre>
+        </article>
+      </section>
+
+      <section id="when">
+        <h2>Rules of Thumb</h2>
+        <ul>
+          <li>Fix the type, not the symptom: no bare <code>as any</code>.</li>
+          <li><code>@ts-expect-error</code> (with reason) only when truly blocked.</li>
+          <li>Annotate boundaries (params, public APIs), let internals infer.</li>
+          <li>When in doubt, narrow with <code>if</code>/<code>in</code>/<code>instanceof</code> - the compiler is asking a real question.</li>
+        </ul>
+        <p>Next: <a href="04-cheatsheet.html">04 · Cheat Sheet</a>.</p>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="02-jsdoc-and-any-debt.html">← JSDoc &amp; any Debt</a></span>
+        <span><a href="04-cheatsheet.html">Next: Cheat Sheet →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

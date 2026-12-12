@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Cheat Sheet — Learning Guide</title>
+  <meta name="description" content="One-page cheat sheet for TypeScript functions: parameter kinds, return types, function type syntax, common compiler errors, and rules of thumb.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    td code,p code{white-space:nowrap}
+    .framework-label{font-size:.8rem;font-weight:600;margin:.5rem 0 .35rem}
+    .framework-label.vue{color:#41b883}
+    .framework-label.react{color:#61dafb}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 02 · Functions &amp; Type Annotations</a> · Notes</p>
+      <h1>Cheat Sheet</h1>
+      <p class="subtitle">Functions &amp; type annotations on one page</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <section id="rules">
+        <h2>The Rules of Thumb</h2>
+        <div class="card-grid">
+          <div class="card"><h4>Annotate the boundaries</h4><p>Every function parameter and every public return type. Contextually typed callbacks are the only exception.</p></div>
+          <div class="card"><h4>Let inference handle the middle</h4><p>Local variables and contextually typed callback params don't need labels — TypeScript sees the value or the expected type.</p></div>
+          <div class="card"><h4>Flexible params go last</h4><p>Required → default/optional → rest. A skippable slot before a required one is a compile error.</p></div>
+          <div class="card"><h4>Prefer defaults over <code>?</code></h4><p>If a sensible fallback exists, <code>=</code> removes the <code>undefined</code> check from the body entirely.</p></div>
+          <div class="card"><h4>Many knobs? One object</h4><p>More than two or three optional inputs → a destructured options object with <code>= {}</code> as the whole-object default.</p></div>
+          <div class="card"><h4><code>void</code> is a promise</h4><p><code>: void</code> means "nothing usable comes back" — not the same as <code>undefined</code>, and not the same as <code>never</code>.</p></div>
+        </div>
+        <div class="mental-model"><h4>💡 Mental Model</h4><p>"Label the doors in, promise the door out, keep the middle flexible — and when the positional list becomes unreadable, hand the caller an order form instead."</p></div>
+      </section>
+
+      <section id="syntax">
+        <h2>Annotation Syntax</h2>
+        <table>
+          <thead><tr><th>Target</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Parameter</td><td><code>function add(a: number, b: number)</code></td></tr>
+            <tr><td>Return type</td><td><code>function add(): number</code></td></tr>
+            <tr><td>Arrow function</td><td><code>const add = (a: number, b: number): number =&gt; a + b</code></td></tr>
+            <tr><td>Function variable</td><td><code>const add: (a: number, b: number) =&gt; number = (a, b) =&gt; a + b</code></td></tr>
+            <tr><td>Function type alias</td><td><code>type Adder = (a: number, b: number) =&gt; number</code></td></tr>
+            <tr><td>Object parameter</td><td><code>function brew(order: { type: string; cups: number })</code></td></tr>
+            <tr><td>Destructured parameter</td><td><code>function brew({ type, cups }: BrewOrder)</code></td></tr>
+            <tr><td>Callback parameter</td><td><code>function run(cb: (rating: number) =&gt; void)</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="params">
+        <h2>The Four Parameter Kinds</h2>
+        <table>
+          <thead><tr><th>Kind</th><th>Syntax</th><th>Position</th><th>Type inside the body</th><th>Triggered by</th></tr></thead>
+          <tbody>
+            <tr><td>Required</td><td><code>p: T</code></td><td>First</td><td><code>T</code></td><td>Any value</td></tr>
+            <tr><td>Default</td><td><code>p: T = v</code></td><td>After required (best practice)</td><td><code>T</code> — never <code>undefined</code></td><td>Omitted, or explicit <code>undefined</code></td></tr>
+            <tr><td>Optional</td><td><code>p?: T</code></td><td>After required</td><td><code>T | undefined</code> — narrow first</td><td>Omitted (or explicit <code>undefined</code>)</td></tr>
+            <tr><td>Rest</td><td><code>...ps: T[]</code></td><td>Last, only one</td><td><code>T[]</code> — an array, possibly empty</td><td>Any remaining arguments</td></tr>
+          </tbody>
+        </table>
+        <div class="callout"><p><code>null</code> does <em>not</em> trigger a default — it's a real value. To treat both <code>null</code> and <code>undefined</code> as "missing", use an optional parameter plus <code>??</code>: <code>function f(p?: string | null) { const v = p ?? "fallback"; }</code></p></div>
+      </section>
+
+      <section id="returns">
+        <h2>Return Type Families</h2>
+        <table>
+          <thead><tr><th>Annotation</th><th>Meaning</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><code>: number</code> (etc.)</td><td>Predictable output; every return path must match</td><td><code>function price(): number { return 25; }</code></td></tr>
+            <tr><td><code>: string | null</code></td><td>Nullable union — caller must handle the nothing case</td><td><code>findChai(name): Chai | null</code></td></tr>
+            <tr><td><code>: void</code></td><td>Side-effect only; no usable value comes back</td><td><code>function log(msg: string): void</code></td></tr>
+            <tr><td><code>: never</code></td><td>Never finishes — always throws or loops forever</td><td><code>function fail(msg: string): never { throw new Error(msg); }</code></td></tr>
+            <tr><td><code>: Promise&lt;T&gt;</code></td><td>Async function — promises a <code>T</code> when it settles</td><td><code>async function load(id: number): Promise&lt;User&gt;</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="void-undefined-never">
+        <h2><code>void</code> vs <code>undefined</code> vs <code>never</code></h2>
+        <table>
+          <thead><tr><th>Type</th><th>What it says</th><th>Remember</th></tr></thead>
+          <tbody>
+            <tr><td><code>void</code></td><td>The function returns nothing usable</td><td>A <code>() =&gt; void</code> callback may still return a value — the caller ignores it (that's why <code>forEach(el =&gt; dst.push(el))</code> is legal)</td></tr>
+            <tr><td><code>undefined</code></td><td>An actual value — the absence-of-value value</td><td>What a void function evaluates to at runtime; what an omitted optional parameter becomes</td></tr>
+            <tr><td><code>never</code></td><td>No value is ever produced</td><td>Used for functions that throw or run forever; also appears in exhaustive checks</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="errors">
+        <h2>Compiler Errors You'll Meet</h2>
+        <table>
+          <thead><tr><th>Code</th><th>Message (shortened)</th><th>Meaning &amp; fix</th></tr></thead>
+          <tbody>
+            <tr><td>TS2345</td><td>Argument of type 'X' is not assignable to parameter of type 'Y'</td><td>Wrong type at the call site — the bouncer refused the coin. Fix the argument or the annotation.</td></tr>
+            <tr><td>TS18048</td><td>'x' is possibly 'undefined'</td><td>Optional parameter used without narrowing. Check <code>=== undefined</code> or use <code>??</code> first.</td></tr>
+            <tr><td>TS1016</td><td>A required parameter cannot follow an optional parameter</td><td>Reorder: required first, optional/default last.</td></tr>
+            <tr><td>TS1015</td><td>Parameter cannot have question mark and initializer</td><td><code>?</code> and <code>=</code> on the same parameter — pick one. A default already makes it optional.</td></tr>
+            <tr><td>TS2554</td><td>Expected N arguments, but got M</td><td>Arity mismatch — often from treating <code>p: T | undefined</code> as skippable. Omission is only allowed with <code>?</code> or a default.</td></tr>
+            <tr><td>TS2371</td><td>A parameter initializer is only allowed in a function implementation</td><td>Default values can't live inside a function <em>type</em> or overload signature — put them in the implementation.</td></tr>
+            <tr><td>TS2322</td><td>Type 'X' is not assignable to type 'Y'</td><td>Assignment mismatch — e.g. a callback whose parameter is required assigned where the type says optional.</td></tr>
+            <tr><td>TS2556</td><td>A spread argument must either have a tuple type or be passed to a rest parameter</td><td>Spreading a plain array into a fixed-arity function. Use <code>as const</code> (or a tuple annotation) so arity is known.</td></tr>
+            <tr><td>TS2366</td><td>Function lacks ending return statement and return type does not include 'undefined'</td><td>A path falls off the end of a function that promised a value. Add a return or widen the type.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="gotchas">
+        <h2>Gotchas</h2>
+        <ul>
+          <li><code>"2"</code> vs <code>2</code> — annotate parameters and the compiler catches it; without annotations the string slips through and <code>"2" * 2</code> becomes <code>"22"</code>.</li>
+          <li>Truthy checks on optional parameters eat valid <code>0</code>, <code>""</code>, and <code>false</code> — compare with <code>=== undefined</code> or use <code>??</code>.</li>
+          <li>Defaults fire on omission and on explicit <code>undefined</code> — but <strong>not</strong> on <code>null</code>.</li>
+          <li>Default expressions run on <em>every</em> call that omits the argument; a default <code>[]</code> is a fresh array each time.</li>
+          <li>Callback types should not mark parameters optional just because some callbacks ignore them — mark <code>?</code> only when the function may genuinely be called without that argument. Fewer declared parameters than the caller passes is always fine.</li>
+          <li><code>(): void</code> declarations must not return a value, but <code>() =&gt; void</code> <em>types</em> accept implementations that do (the value is ignored) — that's the <code>forEach</code>/<code>push</code> trick.</li>
+          <li>In a function type expression the parameter name is mandatory: <code>(string) =&gt; void</code> declares a parameter <em>named</em> <code>string</code> of type <code>any</code>.</li>
+          <li>Destructured parameters need their own annotation — <code>{ a, b }: Shape</code> — or they're implicit <code>any</code>.</li>
+          <li>An options object without <code>= {}</code> throws a <code>TypeError</code> when the caller omits it.</li>
+          <li>Excess property checks protect fresh object literals at call sites, not objects stored in variables first.</li>
+        </ul>
+      </section>
+
+      <section id="next">
+        <h2>Where to Go Next</h2>
+        <article>
+          <p>Functions are done: labels on the inputs, promises on the outputs, and every shape of flexible parameter list. The next lesson in this series — <strong>03 · Arrays, Tuples &amp; Enums</strong> — builds on two things you used here: array types like <code>number[]</code> (the shape of every rest parameter) and literal unions like <code>"small" | "large"</code> (the shape of every <code>size</code> property). Go in with those already familiar and the next lesson moves fast.</p>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="04-object-parameters-and-destructuring.html">← Object Parameters &amp; Destructuring</a></span>
+        <span><a href="../../03-arrays-tuples-and-enums/index.html">03 · Arrays, Tuples &amp; Enums →</a></span>
+      </div>
+
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

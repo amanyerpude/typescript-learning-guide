@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · keyof, typeof &amp; Advanced Utilities — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript's keyof and typeof operators, indexed access types, and the extended utility toolkit: Readonly, NonNullable, Exclude, Extract, ReturnType, Parameters, and Awaited.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 05 · Objects &amp; Utility Types</a> · Notes</p>
+      <h1><code>keyof</code>, <code>typeof</code> &amp; Advanced Utilities</h1>
+      <p class="subtitle">Reading types from types and values</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">So far you've transformed object shapes with <code>Partial</code>, <code>Pick</code>, and friends. But two questions sit underneath all of that: <em>what keys does this type have?</em> and <em>what type lives under each key?</em> The <code>keyof</code> and <code>typeof</code> operators answer them, and indexed access (<code>T[K]</code>) lets you read a single property's type. Master these three and the rest of the utility toolkit stops looking like magic.</p>
+        <article>
+          <p>These operators are the "getters" of the type world:</p>
+          <table>
+            <thead><tr><th>Expression</th><th>Reads as</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><code>keyof T</code></td><td>Union of <code>T</code>'s keys</td><td><code>"name" | "price" | "isHot"</code></td></tr>
+              <tr><td><code>typeof v</code></td><td>Type of the <em>value</em> <code>v</code> (type position only)</td><td><code>{ name: string; price: number }</code></td></tr>
+              <tr><td><code>T[K]</code></td><td>The value type at key <code>K</code></td><td><code>Chai["price"]</code> → <code>number</code></td></tr>
+              <tr><td><code>T[keyof T]</code></td><td>Union of all value types</td><td><code>string | number | boolean</code></td></tr>
+            </tbody>
+          </table>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"An object type is a menu. <code>keyof</code> prints the list of dish names. <code>T[K]</code> orders one dish and returns exactly its ingredients. <code>typeof</code> photocopies the menu from the real restaurant instead of retyping it."</p></div>
+        </article>
+      </section>
+
+      <section id="keyof-typeof-indexed">
+        <h2><code>keyof</code>, <code>typeof</code> &amp; Indexed Access</h2>
+        <article>
+          <p><code>keyof T</code> produces a union of the keys of <code>T</code>. On an object with an index signature it is wider than you might expect: <code>keyof { [k: string]: number }</code> is <code>string | number</code>, because numeric keys are allowed too. <code>typeof</code> in a <em>type</em> position copies the type of a value; in an expression position it is JavaScript's runtime operator. Same keyword, different world.</p>
+          <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean };
+
+// keyof T → union of keys
+type ChaiKey = keyof Chai;          // "name" | "price" | "isHot"
+
+// T[K] → indexed access
+type PriceType = Chai["price"];     // number
+type NameOrPrice = Chai["name" | "price"]; // string | number  (distributes)
+type ChaiValues = Chai[keyof Chai]; // string | number | boolean
+
+// typeof in TYPE position copies from a value
+const chai = { name: "Masala", price: 20, isHot: true };
+type ChaiFromValue = typeof chai;   // { name: string; price: number; isHot: boolean }
+
+// but in an EXPRESSION it's the JS runtime check
+if (typeof chai.price === "number") { /* runtime, not a type */ }</code></pre>
+          <div class="callout"><p>Two rules that trip people up: <code>keyof</code> a <strong>union</strong> is the <em>intersection</em> of the members' keys (only keys common to all), while <code>keyof</code> an <strong>intersection</strong> is the <em>union</em> of keys. And <code>T[K]</code> is only meaningful when <code>K extends keyof T</code>.</p></div>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Loose getter</h4>
+              <pre><code class="language-typescript">function get(obj: any, key: string) {
+  return obj[key]; // returns any
+}
+get(chai, "prcie"); // typo compiles!
+const x = get(chai, "price");
+// x is any → no checking downstream</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Key-constrained getter</h4>
+              <pre><code class="language-typescript">function get&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] {
+  return obj[key];
+}
+get(chai, "price");  // number
+// get(chai, "prcie"); // ❌ not a key of Chai
+// The return type follows the key you pass.</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="advanced-utilities">
+        <h2>The Extended Utility Toolkit</h2>
+        <article>
+          <h3>Shape modifiers and union filters</h3>
+          <p>The standard library utilities fall into three families. <strong>Shape modifiers</strong> (<code>Readonly</code>, <code>NonNullable</code>) adjust an existing type. <strong>Union filters</strong> (<code>Exclude</code>, <code>Extract</code>) keep or drop members of a union. <strong>Introspection</strong> (<code>ReturnType</code>, <code>Parameters</code>, <code>Awaited</code>) reads the result type out of a function or promise without calling it.</p>
+          <pre><code class="language-typescript">type Status = "loading" | "success" | "error" | "idle";
+
+// Union filters
+type DoneStatus = Exclude&lt;Status, "loading" | "idle"&gt;;  // "success" | "error"
+type ProblemStatus = Extract&lt;Status, "error" | "idle"&gt;; // "error" | "idle"
+
+// Shape modifiers
+type MaybeChai = Chai | null | undefined;
+type AlwaysChai = NonNullable&lt;MaybeChai&gt;; // Chai
+const frozen: Readonly&lt;Chai&gt; = { name: "Plain", price: 10, isHot: true };
+// frozen.price = 15; // ❌ read-only
+
+// Introspection
+function brewChai(name: string, strong: boolean): Chai {
+  return { name, price: strong ? 25 : 20, isHot: true };
+}
+type BrewResult = ReturnType&lt;typeof brewChai&gt;; // Chai
+type BrewArgs = Parameters&lt;typeof brewChai&gt;;   // [string, boolean]
+
+// Promise peeling
+type Fetched = Awaited&lt;Promise&lt;Chai&gt;&gt;;           // Chai
+type Nested = Awaited&lt;Promise&lt;Promise&lt;number&gt;&gt;&gt;; // number</code></pre>
+          <p>The full list worth memorizing:</p>
+          <table>
+            <thead><tr><th>Utility</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>Readonly&lt;T&gt;</code></td><td>All properties become read-only</td></tr>
+              <tr><td><code>Required&lt;T&gt;</code></td><td>All <code>?</code> marks removed</td></tr>
+              <tr><td><code>NonNullable&lt;T&gt;</code></td><td>Removes <code>null</code> and <code>undefined</code></td></tr>
+              <tr><td><code>Exclude&lt;T, U&gt;</code></td><td>Drops members assignable to <code>U</code></td></tr>
+              <tr><td><code>Extract&lt;T, U&gt;</code></td><td>Keeps only members assignable to <code>U</code></td></tr>
+              <tr><td><code>Record&lt;K, V&gt;</code></td><td>Object with keys <code>K</code> and values <code>V</code></td></tr>
+              <tr><td><code>ReturnType&lt;F&gt;</code></td><td>The return type of function <code>F</code></td></tr>
+              <tr><td><code>Parameters&lt;F&gt;</code></td><td>Tuple of <code>F</code>'s parameter types</td></tr>
+              <tr><td><code>Awaited&lt;T&gt;</code></td><td>Unwraps <code>Promise</code>s recursively</td></tr>
+            </tbody>
+          </table>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"<code>Exclude</code> is a sieve that drops what you name; <code>Extract</code> keeps only what you name. <code>ReturnType</code> asks a function 'what will you hand back?' without running it. <code>Awaited</code> peels the <code>Promise</code> wrapper like an onion until the real value shows."</p></div>
+          <div class="callout"><p><code>ReturnType</code> and <code>Parameters</code> need <code>typeof fn</code> when you pass a function <em>value</em> (not a type): <code>ReturnType&lt;typeof brewChai&gt;</code>. Forgetting <code>typeof</code> is the most common mistake.</p></div>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-label vue">🟢 Vue 3 — Derive State Types from the Loader</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+async function loadChai(): Promise&lt;{ name: string; price: number }&gt; {
+  return { name: "Masala", price: 20 }
+}
+
+// No retyping — derive the state type from the loader
+type ChaiState = Awaited&lt;ReturnType&lt;typeof loadChai&gt;&gt;;
+
+const chai = ref&lt;ChaiState | null&gt;(null)
+chai.value = await loadChai()
+&lt;/script&gt;</code></pre>
+          <div class="framework-label react">⚛️ React — Generic Column Access</div>
+          <pre><code class="language-tsx">type Chai = { name: string; price: number; isHot: boolean };
+
+function Cell&lt;T, K extends keyof T&gt;({ row, field }: { row: T; field: K }) {
+  return &lt;td&gt;{String(row[field])}&lt;/td&gt;;
+}
+
+// &lt;Cell row={chai} field="price" /&gt;  // ✅ typed number
+// &lt;Cell row={chai} field="size" /&gt;   // ❌ not a key of Chai</code></pre>
+        </article>
+      </section>
+
+      <section id="when">
+        <h2>When to Reach for These</h2>
+        <ul>
+          <li><code>keyof</code> + <code>T[K]</code> — safe getters, table columns, form field accessors, any function that takes "an object and one of its keys".</li>
+          <li><code>typeof value</code> — turn a config object or default state into a type instead of retyping it (<code>type Config = typeof config</code>, often with <code>as const</code>).</li>
+          <li><code>Exclude</code>/<code>Extract</code> — filtering event or status unions.</li>
+          <li><code>ReturnType</code>/<code>Parameters</code> — deriving API handler and callback types.</li>
+          <li><code>Awaited</code> — unwrapping async results, especially with <code>Awaited&lt;ReturnType&lt;typeof fn&gt;&gt;</code>.</li>
+          <li><code>NonNullable</code> + <code>Readonly</code> — after a null check, and for constants that must not change.</li>
+        </ul>
+        <div class="mental-model"><h4>💡 Mental Model</h4><p>"Derive, don't duplicate. If the type already exists somewhere — in a value, a function, or a key set — read it out with an operator instead of writing it again."</p></div>
+        <p>Next: <a href="05-cheatsheet.html">05 · Cheat Sheet</a> for a one-page reference.</p>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="03-utility-types.html">← Utility Types</a></span>
+        <span><a href="05-cheatsheet.html">Next: Cheat Sheet →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

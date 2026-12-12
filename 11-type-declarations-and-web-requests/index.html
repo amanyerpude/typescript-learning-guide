@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11 · Type Declarations &amp; Web Requests — Learning Guide</title>
+  <meta name="description" content="Learn TypeScript .d.ts declaration files, third-party type definitions and @types, then make typed web requests with Axios generics, type-only imports, error type guards, and native fetch — with interactive examples for Vue 3 and React.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6a7282;
+      --code-bg: #f8f9fa;
+      --border: #e1e4e8;
+      --accent: #2b6cb0;
+      --accent-soft: #ebf4ff;
+      --success: #276749;
+      --success-soft: #f0fff4;
+      --warning: #b7791f;
+      --warning-soft: #fffaf0;
+      --error: #c53030;
+      --error-soft: #fff5f5;
+      --card-bg: #fafafa;
+      --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --code-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: #1a3a5c;
+      --success: #3fb950;
+      --success-soft: #0d2818;
+      --warning: #d29922;
+      --warning-soft: #2d2006;
+      --error: #f85149;
+      --error-soft: #2d1010;
+      --card-bg: #161b22;
+      --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+
+    /* Layout */
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+
+    /* Header */
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+
+    /* Progress bar */
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+
+    /* TOC */
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    .toc .toc-l2 { padding-left: 1rem; font-size: 0.82rem; }
+
+    /* Sections */
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+
+    /* Articles */
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+
+    /* Cards grid */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+    /* Mental model callout */
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+
+    /* Diagram */
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+
+    /* Code blocks */
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code[class*="language-"], :not(pre) > code {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.15em 0.4em; font-size: 0.9em;
+    }
+
+    /* Code annotations (CSS-only tooltips) */
+    .annotated { position: relative; cursor: help; }
+    .annotated::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 0.4rem 0.75rem; border-radius: 4px;
+      font-size: 0.78rem; white-space: nowrap; pointer-events: none; opacity: 0;
+      transition: opacity 0.2s; z-index: 10; font-style: normal;
+    }
+    .annotated:hover::after { opacity: 1; }
+
+    /* Framework examples */
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+
+    /* Comparison (wrong vs right) */
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+
+    /* Exercise accordions */
+    .exercise {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 1rem; overflow: hidden;
+    }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem;
+      list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty {
+      font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px;
+      font-weight: 500; text-transform: uppercase;
+    }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+
+    /* Noscript warning */
+.noscript-warning {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.noscript-warning a { color: var(--accent); font-weight: 600; }
+
+    /* Playground button */
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+
+    /* Next / Prev navigation */
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+
+    /* Print styles */
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .interactive,
+      .btn-show, .btn-hide, .exercise summary::before,
+      footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      .toc { display: block !important; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 50%; width: 44px; height: 44px;
+      font-size: 1.2rem; cursor: pointer; display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 100;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .scroll-top:hover { transform: scale(1.1); opacity: 0.9; }
+    .scroll-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+  </style>
+
+  <!-- Theme init (prevents flash) -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>11 · Type Declarations &amp; Web Requests</h1>
+      <p class="subtitle">A Beginner-Friendly Guide to <code>.d.ts</code> Files, Axios, and Typed <code>fetch</code></p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <!-- ===== TOC ===== -->
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+
+      <!-- ===== SECTION 1: Key Concepts ===== -->
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+
+        <!-- Concept 1: Declaration files -->
+        <article id="concept-declaration-files">
+          <h3>Type Declaration Files (<code>.d.ts</code>)</h3>
+          <p>A <strong>declaration file</strong> is a file ending in <code>.d.ts</code> that describes types — nothing else. It contains <em>no runtime code</em>: no function bodies, no logic, only the shapes of things. Every autocomplete hint and every compile-time error TypeScript gives you comes from a declaration file somewhere. Nothing is magic.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A <code>.d.ts</code> file is the menu, not the kitchen. It tells you the dish names, what goes into them, and what comes back — but it never cooks. The actual cooking (JavaScript) lives elsewhere. TypeScript reads the menu to check your order."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <rect x="30" y="15" width="200" height="150" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="130" y="38" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">TypeScript compiler</text>
+              <text x="130" y="60" text-anchor="middle" font-size="9" fill="var(--muted)">reads types from…</text>
+              <text x="130" y="84" text-anchor="middle" font-size="10" fill="var(--text)">node_modules/typescript/lib/</text>
+              <text x="130" y="106" text-anchor="middle" font-size="10" fill="var(--text)">dom.d.ts</text>
+              <text x="130" y="124" text-anchor="middle" font-size="10" fill="var(--text)">es2015.d.ts · es2020.d.ts</text>
+              <text x="130" y="142" text-anchor="middle" font-size="10" fill="var(--text)">…up to es2024.d.ts</text>
+
+              <rect x="290" y="35" width="180" height="110" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="380" y="60" text-anchor="middle" font-size="11" fill="var(--success)" font-weight="600">What you get</text>
+              <text x="380" y="86" text-anchor="middle" font-size="10" fill="var(--text)">✓ autocomplete / hints</text>
+              <text x="380" y="108" text-anchor="middle" font-size="10" fill="var(--text)">✓ compile-time errors</text>
+              <text x="380" y="130" text-anchor="middle" font-size="9" fill="var(--muted)">zero runtime output</text>
+            </svg>
+            <figcaption>Standard-library <code>.d.ts</code> files power hints and errors — they emit no JavaScript</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>What Lives Inside a <code>.d.ts</code></h4>
+            <pre><code class="language-typescript">// From TypeScript's own lib (simplified)
+// dom.d.ts — the DOM's method signatures
+interface EventTarget {
+  addEventListener(
+    type: string,
+    callback: EventListenerOrEventListenerObject | null,
+    options?: AddEventListenerOptions | boolean,
+  ): void;
+}
+
+// lib.es2019.array.d.ts — array methods
+interface Array&lt;T&gt; {
+  flat&lt;A, D extends number = 1&gt;(depth?: D): FlatArray&lt;A, D&gt;[];
+}
+
+// lib.es5.d.ts — string methods
+interface String {
+  trim(): string;
+  trimLeft(): string;
+}
+
+// Notice: ONLY signatures — no function bodies anywhere.
+// delete this if you like; nothing runs from a .d.ts.
+
+// You rarely hand-write these. You *consume* them,
+// or ship them for your own library for consumers to consume.</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Ambient Types for SFCs</div>
+            <pre><code class="language-typescript">// env.d.ts — a common Vue project declaration file
+/// &lt;reference types="vite/client" /&gt;
+
+declare module '*.vue' {
+  import type { DefineComponent } from 'vue';
+  const component: DefineComponent&lt;{}, {}, any&gt;;
+  export default component;
+}
+// Types only — tells TS how to understand .vue imports.</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Where JSX Types Come From</div>
+            <pre><code class="language-typescript">// @types/react ships React's declaration files.
+// They define what JSX elements and hooks look like:
+
+import type { FC } from 'react';
+
+const Badge: FC&lt;{ label: string }&gt; = ({ label }) =&gt; &lt;span&gt;{label}&lt;/span&gt;;
+
+// The &lt;span&gt; props, onClick types, etc. all come from
+// declaration files in node_modules/@types/react.</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2: Package types -->
+        <article id="concept-package-types">
+          <h3>Third-Party Packages &amp; Type Definitions</h3>
+          <p>Libraries get their types one of three ways. Many modern packages <strong>bundle</strong> their own <code>.d.ts</code> files automatically (Axios does). Others ship none, so you install types from the <code>@types</code> scope as a dev dependency. If neither exists, you write a small local declaration file yourself.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"Think of it as three shelves: packages that bring their own manual (bundled), packages where you download the manual separately (<code>@types</code>), and packages with no manual at all — where you write a sticky note (custom <code>.d.ts</code>) just enough to get on with your day."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 175" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <rect x="15" y="30" width="150" height="115" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="90" y="55" text-anchor="middle" font-size="11" fill="var(--success)" font-weight="600">Bundled</text>
+              <text x="90" y="78" text-anchor="middle" font-size="9" fill="var(--text)">ships its own</text>
+              <text x="90" y="94" text-anchor="middle" font-size="9" fill="var(--text)">.d.ts files</text>
+              <text x="90" y="120" text-anchor="middle" font-size="9" fill="var(--muted)">e.g. axios</text>
+
+              <rect x="175" y="30" width="150" height="115" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="55" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">@types</text>
+              <text x="250" y="78" text-anchor="middle" font-size="9" fill="var(--text)">install separately</text>
+              <text x="250" y="94" text-anchor="middle" font-size="9" fill="var(--muted)">npm i -D @types/x</text>
+              <text x="250" y="120" text-anchor="middle" font-size="9" fill="var(--muted)">DefinitelyTyped</text>
+
+              <rect x="335" y="30" width="150" height="115" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="410" y="55" text-anchor="middle" font-size="11" fill="var(--warning)" font-weight="600">Custom</text>
+              <text x="410" y="78" text-anchor="middle" font-size="9" fill="var(--text)">you write a local</text>
+              <text x="410" y="94" text-anchor="middle" font-size="9" fill="var(--text)">x.d.ts</text>
+              <text x="410" y="120" text-anchor="middle" font-size="9" fill="var(--muted)">last resort</text>
+            </svg>
+            <figcaption>Bundled → <code>@types</code> → custom declaration: the three sources of types</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Installing and Writing Types</h4>
+            <pre><code class="language-bash"># 1) Many packages bundle types — nothing to do:
+#    axios, zod, and others ship their own .d.ts files.
+
+# 2) No bundled types? Install from the @types scope (dev dep):
+npm install -D @types/&lt;library-name&gt;
+
+# e.g. for the lodash library:
+npm install -D @types/lodash</code></pre>
+            <pre><code class="language-typescript">// 3) No package or @types available? Write a local declaration:
+//    my-lib.d.ts  (place it where tsconfig "include" can see it)
+
+declare module "my-lib" {
+  export function doThing(input: string): number;
+  export interface Options {
+    verbose?: boolean;
+  }
+}
+
+// Now "import { doThing } from 'my-lib'" is typed,
+// even though the library ships no definitions of its own.</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Extending a Global Type</div>
+            <pre><code class="language-typescript">// shims.d.ts — extend types globally (types only, no code)
+import type { AxiosInstance } from 'axios';
+
+declare module '@vue/runtime-core' {
+  interface ComponentCustomProperties {
+    $http: AxiosInstance; // typed global property
+  }
+}
+
+export {}; // makes this file a module</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — React Types Come via @types</div>
+            <pre><code class="language-bash"># React itself ships no types; you install them:
+npm install -D @types/react @types/react-dom
+
+# Then these become fully typed and autocompleted:
+#   useState, useRef, FC, JSX.IntrinsicElements, etc.</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3: Axios generics -->
+        <article id="concept-axios-generics">
+          <h3>Typed Requests with Axios &amp; Generics</h3>
+          <p>The everyday pattern: <strong>define an interface</strong> that matches the incoming data, then hand it to Axios as a <strong>generic</strong> (<code>axios.get&lt;Todo&gt;()</code>). The response is then typed as <code>AxiosResponse&lt;Todo&gt;</code>, so <code>response.data</code> is a <code>Todo</code> and you get autocomplete on every property.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"The <code>&lt;Todo&gt;</code> in <code>axios.get&lt;Todo&gt;()</code> is you telling TypeScript what will come back through the window. It doesn't change what the server sends — it tells the compiler how to label it, so <code>response.data.title</code> autocompletes and typos get caught."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 185" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="reqarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="20" y="60" width="150" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="95" y="84" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">axios.get&lt;Todo&gt;(url)</text>
+              <text x="95" y="102" text-anchor="middle" font-size="9" fill="var(--muted)">generic = expected type</text>
+
+              <line x1="172" y1="90" x2="235" y2="90" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#reqarrow)"/>
+
+              <rect x="240" y="35" width="240" height="110" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="360" y="58" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">AxiosResponse&lt;Todo&gt;</text>
+              <text x="360" y="80" text-anchor="middle" font-size="9" fill="var(--text)">data: Todo</text>
+              <text x="360" y="98" text-anchor="middle" font-size="9" fill="var(--text)">status: number</text>
+              <text x="360" y="116" text-anchor="middle" font-size="9" fill="var(--text)">headers · config · statusText</text>
+              <text x="360" y="134" text-anchor="middle" font-size="9" fill="var(--muted)">full autocomplete ✓</text>
+
+              <text x="250" y="172" text-anchor="middle" font-size="10" fill="var(--muted)">The generic flows through to response.data — no manual casting</text>
+            </svg>
+            <figcaption>Supplying <code>&lt;Todo&gt;</code> types the whole <code>AxiosResponse</code>, including <code>data</code></figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Define the Contract, Then Make the Typed Call</h4>
+            <pre><code class="language-typescript">import axios from 'axios';
+import type { AxiosResponse } from 'axios';
+
+// Step A — the data contract: match the incoming shape
+interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+// Step C — the request, typed with a generic
+const fetchData = async (): Promise&lt;void&gt; =&gt; {
+  try {
+    const response: AxiosResponse&lt;Todo&gt; = await axios.get&lt;Todo&gt;(
+      'https://jsonplaceholder.typicode.com/todos/1'
+    );
+
+    // ✅ Full autocomplete on response.data (a Todo)
+    console.log(response.data.title);     // string
+    console.log(response.data.completed); // boolean
+
+    // ✅ And on the response itself
+    console.log(response.status);         // number
+    // response.data.titl;                // ❌ typo caught at compile time
+  } catch (error: any) {
+    // handled in the next concept
+  }
+};</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Typed Fetch in a Composable</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref } from 'vue';
+import axios from 'axios';
+
+interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+const todo = ref&lt;Todo | null&gt;(null);
+
+async function load() {
+  const res = await axios.get&lt;Todo&gt;(
+    'https://jsonplaceholder.typicode.com/todos/1'
+  );
+  todo.value = res.data; // res.data is fully typed as Todo
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;p v-if="todo"&gt;{{ todo.title }}&lt;/p&gt;
+&lt;/template&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Typed Fetch in a Hook</div>
+            <pre><code class="language-tsx">import axios from 'axios';
+
+interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+function useTodo() {
+  const [todo, setTodo] = React.useState&lt;Todo | null&gt;(null);
+
+  React.useEffect(() =&gt; {
+    axios.get&lt;Todo&gt;('https://jsonplaceholder.typicode.com/todos/1')
+      .then((res) =&gt; setTodo(res.data)); // res.data: Todo
+  }, []);
+
+  return todo;
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 4: import type -->
+        <article id="concept-type-only-imports">
+          <h3>Type-Only Imports (<code>import type</code>)</h3>
+          <p>Some imports are <strong>runtime values</strong> (the <code>axios</code> object actually runs). Others are <strong>compile-time types only</strong> (like <code>AxiosResponse</code>). Linters or compiler settings can flag a mixed import with <em>"…is a type and must be imported using a type-only import."</em> The fix is <code>import type</code>, which tells TypeScript the import exists purely for type-checking and should be erased at build time.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"<code>import axios</code> pulls a real tool into the room — it ships in your bundle. <code>import type { AxiosResponse }</code> is a note-to-self that vanishes when the code is built. Mark types with <code>type</code> so the packaging step can throw them away."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <rect x="30" y="30" width="200" height="110" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="130" y="55" text-anchor="middle" font-size="11" fill="var(--success)" font-weight="600">import axios from 'axios'</text>
+              <text x="130" y="80" text-anchor="middle" font-size="10" fill="var(--text)">runtime VALUE</text>
+              <text x="130" y="100" text-anchor="middle" font-size="9" fill="var(--muted)">stays in the JS bundle</text>
+              <text x="130" y="122" text-anchor="middle" font-size="9" fill="var(--muted)">executes at runtime</text>
+
+              <rect x="270" y="30" width="200" height="110" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="370" y="55" text-anchor="middle" font-size="11" fill="var(--warning)" font-weight="600">import type { AxiosResponse }</text>
+              <text x="370" y="80" text-anchor="middle" font-size="10" fill="var(--text)">compile-time TYPE</text>
+              <text x="370" y="100" text-anchor="middle" font-size="9" fill="var(--muted)">erased at build time</text>
+              <text x="370" y="122" text-anchor="middle" font-size="9" fill="var(--muted)">adds zero runtime weight</text>
+            </svg>
+            <figcaption>Values stay in the bundle; <code>type</code>-marked imports are stripped out</figcaption>
+          </figure>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>⚠️ Mixed Import Can Be Flagged</h4>
+              <pre><code class="language-typescript">// A type pulled in like a value:
+import axios from 'axios';
+import { AxiosResponse } from 'axios';
+// ⚠️ 'AxiosResponse' is a type and must be
+//    imported using a type-only import
+//    when 'verbatimModuleSyntax' is on.
+
+const r: AxiosResponse&lt;Todo&gt; = await axios.get&lt;Todo&gt;(url);</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Split Value and Type Imports</h4>
+              <pre><code class="language-typescript">import axios from 'axios';                 // runtime value
+import type { AxiosResponse } from 'axios'; // type only
+
+const r: AxiosResponse&lt;Todo&gt; = await axios.get&lt;Todo&gt;(url);
+
+// You can also mark a single specifier:
+// import { axios, type AxiosResponse } from 'axios';</code></pre>
+            </div>
+          </div>
+
+          <div class="code-example">
+            <h4>When a Red Squiggly Is a Recommendation</h4>
+            <pre><code class="language-typescript">// The whole namespace is type-only:
+import type * as axiosTypes from 'axios';
+
+// An inline type specifier inside a value import:
+import { type Todo } from './models/todo';
+
+// Remember: a red squiggly is not always a broken app.
+// Rules like "consistent-type-imports" or tsconfig
+// "verbatimModuleSyntax" produce a recommendation,
+// not a runtime failure — fixing it keeps bundlers lean.</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Type-Only Import of Props Type</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { defineComponent } from 'vue';           // runtime value
+import type { PropType } from 'vue';             // type only
+
+interface Todo { title: string }
+
+export default defineComponent({
+  props: {
+    todo: { type: Object as PropType&lt;Todo&gt;, required: true },
+  },
+});
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Type-Only Import of a Props Type</div>
+            <pre><code class="language-tsx">import * as React from 'react';            // runtime value
+import type { FC, ReactNode } from 'react'; // types only
+
+interface BadgeProps {
+  label: string;
+  icon?: ReactNode;
+}
+
+const Badge: FC&lt;BadgeProps&gt; = ({ label, icon }) =&gt; (
+  &lt;span&gt;{icon} {label}&lt;/span&gt;
+);</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 5: Error guards -->
+        <article id="concept-error-guards">
+          <h3>Error Handling &amp; Type Guards (<code>isAxiosError</code>)</h3>
+          <p>In a <code>catch</code> block the error variable is <code>any</code> or <code>unknown</code>, so TypeScript won't autocomplete <code>error.message</code>. Axios ships a built-in <strong>type guard</strong>, <code>axios.isAxiosError(error)</code>. Wrap it in an <code>if</code>, and TypeScript <strong>narrows</strong> the value to an <code>AxiosError</code> — unlocking autocomplete for <code>message</code>, <code>code</code>, <code>config</code>, and <code>response</code>.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"<code>catch</code> hands you a sealed box labeled 'something went wrong.' <code>isAxiosError</code> is the label check: if it passes, the box is opened and you can finally see <code>message</code> and <code>response.status</code> by name. Otherwise you handle the unknown box generically."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 175" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="guardarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+
+              <rect x="170" y="15" width="160" height="42" rx="8" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5"/>
+              <text x="250" y="41" text-anchor="middle" font-size="11" fill="var(--error)" font-weight="600">catch (error) — any/unknown</text>
+
+              <line x1="250" y1="58" x2="250" y2="82" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#guardarrow)"/>
+              <text x="330" y="76" font-size="10" fill="var(--accent)" font-weight="600">isAxiosError?</text>
+
+              <rect x="40" y="88" width="200" height="70" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="140" y="110" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">true → AxiosError</text>
+              <text x="140" y="130" text-anchor="middle" font-size="9" fill="var(--text)">error.message</text>
+              <text x="140" y="147" text-anchor="middle" font-size="9" fill="var(--text)">error.response?.status</text>
+
+              <rect x="260" y="88" width="200" height="70" rx="8" fill="var(--card-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="360" y="110" text-anchor="middle" font-size="10" fill="var(--muted)" font-weight="600">false → unknown</text>
+              <text x="360" y="132" text-anchor="middle" font-size="9" fill="var(--muted)">handle generically</text>
+            </svg>
+            <figcaption>A type guard narrows a broad <code>catch</code> value into a fully typed error</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Narrow the Error Before You Touch It</h4>
+            <pre><code class="language-typescript">try {
+  const res = await axios.get&lt;Todo&gt;('https://jsonplaceholder.typicode.com/todos/1');
+  console.log(res.data.title);
+} catch (error: any) {
+  // Without a guard, error is any/unknown — no autocomplete.
+  if (axios.isAxiosError(error)) {
+    // ✅ TypeScript narrows error to AxiosError here
+    console.log('Axios error message:', error.message);
+    console.log('Code:', error.code);
+
+    if (error.response) {
+      // ✅ error.response is now typed
+      console.log('HTTP Status:', error.response.status);
+      console.log('Server said:', error.response.data);
+    } else if (error.request) {
+      console.log('No response received (network issue)');
+    }
+  } else {
+    // Not an Axios error — could be anything
+    console.log('Unexpected error:', error);
+  }
+}</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Guarded Error in a Composable</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref } from 'vue';
+import axios from 'axios';
+
+const error = ref&lt;string | null&gt;(null);
+
+async function load() {
+  try {
+    await axios.get&lt;Todo&gt;('https://jsonplaceholder.typicode.com/todos/1');
+  } catch (e: any) {
+    error.value = axios.isAxiosError(e)
+      ? `Request failed: ${e.message}` // narrowed
+      : 'Unexpected error';
+  }
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Guarded Error in a Hook</div>
+            <pre><code class="language-tsx">function useTodo(id: number) {
+  const [error, setError] = React.useState&lt;string | null&gt;(null);
+
+  React.useEffect(() =&gt; {
+    axios.get&lt;Todo&gt;(`https://jsonplaceholder.typicode.com/todos/${id}`)
+      .catch((e: unknown) =&gt; {
+        setError(
+          axios.isAxiosError(e)
+            ? `HTTP ${e.response?.status}: ${e.message}` // narrowed
+            : 'Unexpected error'
+        );
+      });
+  }, [id]);
+
+  return error;
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 6: fetch -->
+        <article id="concept-fetch">
+          <h3>Native <code>fetch</code> vs. Axios</h3>
+          <p>You can make the same request with the browser's built-in <code>fetch</code> — no dependency needed. But <code>fetch</code> gives fewer typed helpers: it does <em>not</em> reject on HTTP error statuses, so you must check <code>response.ok</code> yourself, and you annotate <code>response.json()</code> manually. Axios bundles generics, structured response types, and a dedicated error guard.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"<code>fetch</code> is a bare toolkit: powerful and dependency-free, but you bring your own checks. Axios is the same kit with labeled drawers — generics, a response type, and an error guard already built in. Both work; Axios just hands you more."</p>
+          </div>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>🌐 Native <code>fetch</code> — Manual Checks</h4>
+              <pre><code class="language-typescript">const fetchRequest = async (): Promise&lt;void&gt; =&gt; {
+  try {
+    const response = await fetch(
+      'https://jsonplaceholder.typicode.com/todos/1'
+    );
+
+    // fetch does NOT reject on 404 / 500 — you must check:
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    // json() is untyped — annotate the result yourself
+    const data: Todo = await response.json();
+    console.log(data.title);
+  } catch (error) {
+    console.log(error); // error is unknown by default
+  }
+};</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Axios — Built-In Types &amp; Guard</h4>
+              <pre><code class="language-typescript">const axiosRequest = async (): Promise&lt;void&gt; =&gt; {
+  try {
+    // generic flows into response.data; errors auto-reject
+    const response = await axios.get&lt;Todo&gt;(
+      'https://jsonplaceholder.typicode.com/todos/1'
+    );
+    console.log(response.data.title);
+  } catch (error: any) {
+    if (axios.isAxiosError(error)) {
+      console.log(error.response?.status); // typed
+    }
+  }
+};</code></pre>
+            </div>
+          </div>
+
+          <div class="code-example">
+            <h4>The Same Task, Side by Side</h4>
+            <pre><code class="language-typescript">// Feature-by-feature differences
+//
+//                        fetch              axios
+// generic get&lt;T&gt;()       ✗                  ✓ axios.get&lt;Todo&gt;()
+// structured response    Response           AxiosResponse&lt;Todo&gt;
+// auto-reject on 4xx/5xx ✗ (check .ok)      ✓
+// typed error guard      ✗                  ✓ axios.isAxiosError()
+// typed json             ✗ (manual annot.)  ✓ (via generic)
+// extra dependency       none               adds axios
+//
+// Rule of thumb: fetch for zero-dependency, small needs;
+// Axios when you want richer types and less boilerplate.</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — A Tiny Typed fetch Wrapper</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref } from 'vue';
+
+const todo = ref&lt;Todo | null&gt;(null);
+
+async function load() {
+  const res = await fetch('https://jsonplaceholder.typicode.com/todos/1');
+  if (!res.ok) throw new Error(`HTTP ${res.status}`); // manual check
+  todo.value = (await res.json()) as Todo;            // manual annotation
+}
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — A Small Typed fetch Helper</div>
+            <pre><code class="language-tsx">async function getJson&lt;T&gt;(url: string): Promise&lt;T&gt; {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+  return (await res.json()) as T; // annotate the parsed body
+}
+
+// Reusable and typed at every call site:
+function useTodo() {
+  React.useEffect(() =&gt; {
+    getJson&lt;Todo&gt;('https://jsonplaceholder.typicode.com/todos/1')
+      .then((t) =&gt; console.log(t.title));
+  }, []);
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <!-- ===== SECTION 2: Practical Workflow ===== -->
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">Follow these three steps whenever you call an API from TypeScript. They keep requests typed end to end and errors handled safely.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Define the Data Contract First</h3>
+          <p>Before writing the request, look at the API's response and write an interface that matches it. This one interface powers autocomplete everywhere the data flows, and catches shape mismatches early.</p>
+          <pre><code class="language-typescript">// The API returns { userId, id, title, completed }
+interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+// Define types for request bodies too — not just responses
+interface NewTodo {
+  title: string;
+  completed: boolean;
+}</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Shared API Types Module</div>
+            <pre><code class="language-typescript">// types/api.ts — shared across the Vue app
+export interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+export interface NewTodo {
+  title: string;
+  completed: boolean;
+}</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Shared API Types Module</div>
+            <pre><code class="language-typescript">// types/api.ts — imported by hooks and components
+export interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+export interface NewTodo {
+  title: string;
+  completed: boolean;
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Make the Typed Request with Generics</h3>
+          <p>Hand your interface to Axios as a generic and import any pure types with <code>import type</code>. The response, including <code>data</code>, is now fully typed.</p>
+          <pre><code class="language-typescript">import axios from 'axios';                 // runtime value
+import type { AxiosResponse } from 'axios'; // type only
+
+async function getTodo(id: number) {
+  const res: AxiosResponse&lt;Todo&gt; = await axios.get&lt;Todo&gt;(
+    `https://jsonplaceholder.typicode.com/todos/${id}`
+  );
+  return res.data; // typed as Todo
+}
+
+// Sending data? Type the payload too:
+async function createTodo(todo: NewTodo) {
+  const res = await axios.post&lt;Todo&gt;(
+    'https://jsonplaceholder.typicode.com/todos',
+    todo
+  );
+  return res.data; // Todo
+}</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Typed API Service</div>
+            <pre><code class="language-vue">// api/todos.ts
+import axios from 'axios';
+import type { Todo, NewTodo } from '../types/api';
+
+export function getTodo(id: number) {
+  return axios.get&lt;Todo&gt;(`https://jsonplaceholder.typicode.com/todos/${id}`);
+}
+export function createTodo(body: NewTodo) {
+  return axios.post&lt;Todo&gt;('https://jsonplaceholder.typicode.com/todos', body);
+}</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Typed API Service</div>
+            <pre><code class="language-tsx">// api/todos.ts
+import axios from 'axios';
+import type { Todo, NewTodo } from '../types/api';
+
+export function getTodo(id: number) {
+  return axios.get&lt;Todo&gt;(`https://jsonplaceholder.typicode.com/todos/${id}`);
+}
+export function createTodo(body: NewTodo) {
+  return axios.post&lt;Todo&gt;('https://jsonplaceholder.typicode.com/todos', body);
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Narrow Errors with a Type Guard</h3>
+          <p>In the <code>catch</code> block, branch on <code>axios.isAxiosError(error)</code> before reading any property. Inside the branch, the error is an <code>AxiosError</code> with full autocomplete.</p>
+          <pre><code class="language-typescript">async function safeGetTodo(id: number) {
+  try {
+    const res = await axios.get&lt;Todo&gt;(
+      `https://jsonplaceholder.typicode.com/todos/${id}`
+    );
+    return res.data;
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      // ✅ narrowed: safe to read typed error fields
+      console.error('Request failed:', error.message);
+      console.error('Status:', error.response?.status);
+    } else {
+      console.error('Unexpected error:', error);
+    }
+    return null;
+  }
+}</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Guarded Call in a Composable</div>
+            <pre><code class="language-vue">// composables/useTodo.ts
+import axios from 'axios';
+import type { Todo } from '../types/api';
+
+export async function useTodo(id: number): Promise&lt;Todo | null&gt; {
+  try {
+    const res = await axios.get&lt;Todo&gt;(`/todos/${id}`);
+    return res.data;
+  } catch (e: unknown) {
+    if (axios.isAxiosError(e)) console.error(e.message);
+    return null;
+  }
+}</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Guarded Call in a Hook</div>
+            <pre><code class="language-tsx">// hooks/useTodo.ts
+import axios from 'axios';
+import type { Todo } from '../types/api';
+
+export async function fetchTodo(id: number): Promise&lt;Todo | null&gt; {
+  try {
+    const res = await axios.get&lt;Todo&gt;(`/todos/${id}`);
+    return res.data;
+  } catch (e: unknown) {
+    if (axios.isAxiosError(e)) console.error(e.message);
+    return null;
+  }
+}</code></pre>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <!-- ===== SECTION 3: Common Gotchas ===== -->
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">These are the traps that trip up almost everyone working with types and web requests. Learn them now and save hours of debugging later.</p>
+
+        <!-- Gotcha 1 -->
+        <article class="gotcha">
+          <h3>⚠️ A Red Squiggly Isn't Always a Broken App</h3>
+          <p>TypeScript warnings often come from linter rules or compiler settings, not runtime bugs. The classic one: a <em>type</em> imported like a <em>value</em> under <code>verbatimModuleSyntax</code> or <code>consistent-type-imports</code>. It's a recommendation to use <code>import type</code> — your app still runs.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>⚠️ Flagged: Type Imported as a Value</h4>
+              <pre><code class="language-typescript">import { AxiosResponse } from 'axios';
+// ⚠️ 'AxiosResponse' is a type and must be
+//    imported using a type-only import.
+
+// This still runs fine at runtime — the warning
+// is about bundling cleanliness, not a crash.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Fix the Import, Not Your Logic</h4>
+              <pre><code class="language-typescript">import type { AxiosResponse } from 'axios';
+// ✅ Now the type is erased at build time and the
+//    warning disappears — no behavior change.
+
+// Tip: a red squiggly is usually advice. Read it,
+// decide if it's a real error or a style recommendation.</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">Fix the type-only import warning</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This import triggers a "must be imported using a type-only import" warning. Fix it without changing behavior:</p>
+              <pre><code class="language-typescript">import axios from 'axios';
+import { AxiosResponse } from 'axios';
+
+const r: AxiosResponse&lt;Todo&gt; = await axios.get&lt;Todo&gt;(url);</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>axios</code> is a runtime value — keep it. <code>AxiosResponse</code> is a type — import it with <code>import type</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">import axios from 'axios';                 // runtime value
+import type { AxiosResponse } from 'axios'; // compile-time type only
+
+const r: AxiosResponse&lt;Todo&gt; = await axios.get&lt;Todo&gt;(url);
+// ✅ No warning — and the type adds zero runtime weight.</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 2 -->
+        <article class="gotcha">
+          <h3>⚠️ <code>fetch</code> Doesn't Reject on HTTP Errors</h3>
+          <p>A <code>fetch</code> promise resolves even for <code>404</code> or <code>500</code> — it only rejects on network failures. So <code>try/catch</code> alone won't catch a bad status. You must check <code>response.ok</code> and throw yourself. Axios, by contrast, rejects on non-2xx statuses automatically.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Assuming <code>fetch</code> Throws on 404</h4>
+              <pre><code class="language-typescript">try {
+  const res = await fetch('/missing-endpoint');
+  // A 404 resolves here — `res.ok` is false, but no throw!
+  const data = await res.json(); // may fail or be garbage
+  console.log(data); // silently wrong
+} catch (e) {
+  // never reached for a 404
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Check <code>response.ok</code> Yourself</h4>
+              <pre><code class="language-typescript">try {
+  const res = await fetch('/todos/1');
+  if (!res.ok) {
+    throw new Error(`HTTP error! status: ${res.status}`);
+  }
+  const data: Todo = await res.json(); // annotate the body
+  console.log(data.title);
+} catch (e) {
+  console.log('Failed:', e); // now reached on bad status
+}</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Make fetch fail on a bad status</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>This code silently accepts a 404. Fix it so a non-OK status actually throws, and type the parsed body:</p>
+              <pre><code class="language-typescript">async function load() {
+  const res = await fetch('/todos/1');
+  const data = await res.json(); // ⚠️ runs even on 404
+  return data;
+}</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Add <code>if (!res.ok) throw new Error(...)</code> before parsing, and annotate the JSON as <code>Todo</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">async function load(): Promise&lt;Todo&gt; {
+  const res = await fetch('/todos/1');
+
+  if (!res.ok) {
+    throw new Error(`HTTP error! status: ${res.status}`);
+  }
+
+  const data: Todo = await res.json();
+  return data;
+}</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 3 -->
+        <article class="gotcha">
+          <h3>⚠️ <code>catch (error)</code> Is <code>any</code>/<code>unknown</code></h3>
+          <p>TypeScript types a <code>catch</code> variable as <code>any</code> (or <code>unknown</code> under strict settings). That means no autocomplete on <code>error.message</code> and no safety — you might access a property that doesn't exist. Always narrow with a type guard first.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Reaching Into an Untyped Error</h4>
+              <pre><code class="language-typescript">try {
+  await axios.get('/todos/1');
+} catch (error) {
+  // error is any/unknown — no autocomplete, no safety
+  console.log(error.message);      // ⚠️ may not exist
+  console.log(error.response.status); // ⚠️ throws if no response!
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Narrow First, Then Access</h4>
+              <pre><code class="language-typescript">try {
+  await axios.get('/todos/1');
+} catch (error: unknown) {
+  if (axios.isAxiosError(error)) {
+    console.log(error.message);            // ✅ typed
+    console.log(error.response?.status);   // ✅ optional-chained
+  } else {
+    console.log('Unexpected:', error);
+  }
+}</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Safely read an API error</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>This catch block accesses <code>error.response.status</code> directly and can crash when there is no response. Rewrite it to narrow with <code>isAxiosError</code> and use optional chaining:</p>
+              <pre><code class="language-typescript">try {
+  await axios.get('/todos/1');
+} catch (error) {
+  console.log('Status:', error.response.status); // ⚠️ unsafe
+}</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Wrap the access in <code>if (axios.isAxiosError(error))</code> and read <code>error.response?.status</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">try {
+  await axios.get('/todos/1');
+} catch (error: unknown) {
+  if (axios.isAxiosError(error)) {
+    console.log('Message:', error.message);
+    console.log('Status:', error.response?.status); // ✅ safe
+  } else {
+    console.log('Unexpected error:', error);
+  }
+}</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#exercises">Next: Practice Exercises →</a></span>
+      </div>
+
+      <!-- ===== SECTION 4: Practice Exercises ===== -->
+      <section id="exercises">
+        <h2>Practice Exercises</h2>
+        <p class="section-intro">Try each exercise before revealing the answer. Struggling with a problem is how you build real understanding.</p>
+
+        <!-- Exercise 1 -->
+        <details class="exercise">
+          <summary><span class="ex-number">1</span> <span class="ex-title">Define a data contract interface</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>The API returns a Todo with these fields. Write the interface that matches it:</p>
+            <pre><code class="language-typescript">// API response shape:
+// { userId: 1, id: 1, title: "delectus...", completed: false }
+
+// TODO: define interface Todo { ... }</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Give each field the right primitive: <code>userId: number</code>, <code>id: number</code>, <code>title: string</code>, <code>completed: boolean</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+// Now the shape is reusable and autocompletes everywhere:
+const sample: Todo = {
+  userId: 1,
+  id: 1,
+  title: "delectus aut autem",
+  completed: false,
+};</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 2 -->
+        <details class="exercise">
+          <summary><span class="ex-number">2</span> <span class="ex-title">Write an Axios request with a generic</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Make a <code>GET</code> request to <code>/todos/1</code> typed as <code>Todo</code>, and log the title and completion flag:</p>
+            <pre><code class="language-typescript">import axios from 'axios';
+
+interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+// TODO: fetch the todo with axios.get&lt;Todo&gt;() and log fields</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>await axios.get&lt;Todo&gt;(url)</code> and read <code>response.data.title</code> / <code>.completed</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">import axios from 'axios';
+
+interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+async function run(): Promise&lt;void&gt; {
+  const response = await axios.get&lt;Todo&gt;(
+    'https://jsonplaceholder.typicode.com/todos/1'
+  );
+
+  console.log(response.data.title);     // ✅ autocompletes
+  console.log(response.data.completed); // ✅ boolean
+  console.log(response.status);         // ✅ number
+}</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 3 -->
+        <details class="exercise">
+          <summary><span class="ex-number">3</span> <span class="ex-title">Convert to a type-only import</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Split this import so the type is imported with <code>import type</code>:</p>
+            <pre><code class="language-typescript">import axios, { AxiosResponse, AxiosError } from 'axios';
+
+// Use both types below — but import them correctly.
+let r: AxiosResponse&lt;Todo&gt;;
+let e: AxiosError;</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Keep <code>axios</code> as a value import; move <code>AxiosResponse</code> and <code>AxiosError</code> into an <code>import type</code> line.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">import axios from 'axios';                          // runtime value
+import type { AxiosResponse, AxiosError } from 'axios'; // types only
+
+let r: AxiosResponse&lt;Todo&gt;;
+let e: AxiosError;
+
+// Correction: let error: AxiosError; // (rename to avoid shadowing)
+// The type-only import is erased at build time.</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 4 -->
+        <details class="exercise">
+          <summary><span class="ex-number">4</span> <span class="ex-title">Install types for an untyped package</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>A library called <code>chai-utils</code> ships no type definitions. Write the command to add its types as a dev dependency:</p>
+            <pre><code class="language-typescript">// TODO: write the npm command
+// (assume the types live in the @types scope)</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use the <code>@types</code> scope and the <code>-D</code> flag: <code>npm install -D @types/&lt;library&gt;</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-bash">npm install -D @types/chai-utils
+
+# -D / --save-dev installs it as a development dependency,
+# which is where type definition packages belong.
+# After install, imports from 'chai-utils' become typed.</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 5 -->
+        <details class="exercise">
+          <summary><span class="ex-number">5</span> <span class="ex-title">Write a local declaration file</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Neither the package nor <code>@types</code> provides definitions for <code>tiny-lib</code>. Write a minimal <code>tiny-lib.d.ts</code> declaring one function and one interface:</p>
+            <pre><code class="language-typescript">// TODO: tiny-lib.d.ts
+// exports: greet(name: string): string
+// and interface TinyOptions { loud?: boolean }</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>declare module "tiny-lib" { ... }</code> and export the function signature and interface inside it.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">// tiny-lib.d.ts
+declare module "tiny-lib" {
+  export interface TinyOptions {
+    loud?: boolean;
+  }
+  export function greet(name: string, options?: TinyOptions): string;
+}
+
+// Now consumers get types + autocomplete:
+// import { greet } from "tiny-lib";
+// greet("Aman", { loud: true }); // ✅ typed</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 6 -->
+        <details class="exercise">
+          <summary><span class="ex-number">6</span> <span class="ex-title">Type a POST request body</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Define a <code>NewTodo</code> interface for the request body, then POST it and type the response as <code>Todo</code>:</p>
+            <pre><code class="language-typescript">// TODO: interface NewTodo { title: string; completed: boolean }
+
+// TODO: axios.post&lt;Todo&gt;(url, body) and log the created id</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Pass the body as the second argument to <code>axios.post&lt;Todo&gt;(url, body)</code>. The response <code>data</code> is a <code>Todo</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">import axios from 'axios';
+
+interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+interface NewTodo {
+  title: string;
+  completed: boolean;
+}
+
+async function create(): Promise&lt;void&gt; {
+  const body: NewTodo = { title: "buy chai", completed: false };
+  const res = await axios.post&lt;Todo&gt;(
+    'https://jsonplaceholder.typicode.com/todos',
+    body
+  );
+  console.log('Created id:', res.data.id); // ✅ typed
+}</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 7 -->
+        <details class="exercise">
+          <summary><span class="ex-number">7</span> <span class="ex-title">Narrow an error with isAxiosError</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Complete the catch block so it safely logs the Axios message and status, and falls back otherwise:</p>
+            <pre><code class="language-typescript">try {
+  await axios.get&lt;Todo&gt;('/todos/1');
+} catch (error: unknown) {
+  // TODO: narrow with isAxiosError and log message + status
+}</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Inside <code>if (axios.isAxiosError(error))</code>, read <code>error.message</code> and <code>error.response?.status</code>; add an <code>else</code> for unknown errors.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">try {
+  await axios.get&lt;Todo&gt;('/todos/1');
+} catch (error: unknown) {
+  if (axios.isAxiosError(error)) {
+    console.log('Axios error:', error.message);
+    console.log('Status:', error.response?.status);
+  } else {
+    console.log('Unexpected error:', error);
+  }
+}</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 8 -->
+        <details class="exercise">
+          <summary><span class="ex-number">8</span> <span class="ex-title">Rewrite the request with fetch</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Make the same Todo request using native <code>fetch</code> instead of Axios — remember the <code>response.ok</code> check and the manual annotation:</p>
+            <pre><code class="language-typescript">// TODO: fetch /todos/1, throw on !ok, parse as Todo
+interface Todo { userId: number; id: number; title: string; completed: boolean; }</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> <code>fetch</code> resolves on 404, so <code>if (!response.ok) throw new Error(...)</code>, then <code>const data: Todo = await response.json()</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+async function fetchTodo(): Promise&lt;Todo&gt; {
+  const response = await fetch('https://jsonplaceholder.typicode.com/todos/1');
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const data: Todo = await response.json();
+  return data;
+}</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 9 -->
+        <details class="exercise">
+          <summary><span class="ex-number">9</span> <span class="ex-title">Build a reusable typed fetch helper</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>Write a generic <code>getJson&lt;T&gt;</code> helper that checks <code>response.ok</code>, parses the body, and returns <code>T</code>:</p>
+            <pre><code class="language-typescript">// TODO: async function getJson&lt;T&gt;(url: string): Promise&lt;T&gt;</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Fetch, throw on <code>!res.ok</code>, then return <code>(await res.json()) as T</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">async function getJson&lt;T&gt;(url: string): Promise&lt;T&gt; {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`HTTP error! status: ${res.status}`);
+  }
+  return (await res.json()) as T; // caller supplies the type
+}
+
+// Usage — typed at the call site:
+const todo = await getJson&lt;Todo&gt;('/todos/1');
+console.log(todo.title); // ✅ Todo</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 10 -->
+        <details class="exercise">
+          <summary><span class="ex-number">10</span> <span class="ex-title">Debug: an unsafe catch block</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>This catch block can crash and gives no type help. Explain both problems and fix them:</p>
+            <pre><code class="language-typescript">try {
+  await axios.get&lt;Todo&gt;('/todos/1');
+} catch (error) {
+  console.log(error.message);          // ⚠️ any/unknown
+  console.log(error.response.status);  // ⚠️ crashes if no response
+}</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> The catch variable is <code>any</code>/<code>unknown</code>, and <code>response</code> can be missing. Narrow with <code>isAxiosError</code> and use <code>response?.status</code>.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">try {
+  await axios.get&lt;Todo&gt;('/todos/1');
+} catch (error: unknown) {
+  // Problem 1: error is untyped → no autocomplete, no safety.
+  // Problem 2: error.response may be undefined (e.g. network fail).
+  if (axios.isAxiosError(error)) {
+    console.log(error.message);          // ✅ narrowed & typed
+    console.log(error.response?.status); // ✅ optional chaining
+  } else {
+    console.log('Unexpected error:', error);
+  }
+}</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#exercises">← Practice Exercises</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <!-- ===== KEY TAKEAWAYS ===== -->
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>📄 <code>.d.ts</code> = Types Only</h4>
+            <p>Declaration files carry signatures, interfaces, and generics — never runtime code. All of TypeScript's hints and errors come from them; they produce no JavaScript.</p>
+          </div>
+          <div class="card">
+            <h4>📦 Three Sources of Types</h4>
+            <p>Packages either bundle their own <code>.d.ts</code> (Axios), need <code>npm i -D @types/&lt;lib&gt;</code>, or require a hand-written local declaration when nothing else exists.</p>
+          </div>
+          <div class="card">
+            <h4>🎯 Type Requests with Generics</h4>
+            <p>Define an interface for the payload, pass it to <code>axios.get&lt;Todo&gt;()</code>, and import pure types with <code>import type</code>. You get autocomplete on <code>data</code>, <code>status</code>, and labels.</p>
+          </div>
+          <div class="card">
+            <h4>🛡️ Narrow Errors, Check <code>fetch</code></h4>
+            <p>A <code>catch</code> value is <code>any</code>/<code>unknown</code> — narrow it with <code>axios.isAxiosError</code>. With native <code>fetch</code>, remember it won't reject on 4xx/5xx: check <code>response.ok</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDY NOTES & SOURCES ===== -->
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Quick-revision notes for this topic — three short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-declaration-files.html">01 · Declaration Files</a></h4><p><code>.d.ts</code> files, three sources of types (bundled, <code>@types</code>, custom), module/global augmentation, framework examples.</p></div>
+          <div class="card"><h4><a href="notes/02-typed-web-requests.html">02 · Typed Web Requests</a></h4><p>Axios generics, type-only imports, <code>isAxiosError</code> guards, <code>fetch</code> vs Axios, framework examples.</p></div>
+          <div class="card"><h4><a href="notes/03-cheatsheet.html">03 · Cheat Sheet</a></h4><p>Everything on one page — declarations table, web requests comparison, gotchas.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <p>These notes are summaries in my own words — head to the originals for the full text and further reading.</p>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html" target="_blank" rel="noopener">TypeScript Handbook — Declaration Files</a></li>
+          <li><a href="https://axios-http.com/docs/intro" target="_blank" rel="noopener">Axios Documentation</a></li>
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API" target="_blank" rel="noopener">Fetch API (MDN)</a></li>
+        </ul>
+      </section>
+
+      <!-- ===== FOOTER ===== -->
+      <!-- ===== TOPIC NAVIGATION ===== -->
+      <div class="section-nav">
+        <span><a href="../10-oop-in-typescript/index.html">← 10 · Object-Oriented Programming</a></span>
+        <span><a href="../12-advanced-conditional-mapped-types/index.html">Next: 12 · Advanced Types →</a></span>
+      </div>
+
+      <footer>
+        <p>Reference: <a href="https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html" target="_blank" rel="noopener">TypeScript Handbook — Declaration Files</a> · <a href="https://axios-http.com/docs/intro" target="_blank" rel="noopener">Axios Docs</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API" target="_blank" rel="noopener">Fetch API (MDN)</a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+
+  <!-- Prism.js Core + Autoloader + Toolbar + Copy Button -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    // Configure Prism autoloader to find language grammars on CDN
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+
+  <!-- Custom JS -->
+  <script>
+    /* ─── Global Error Handler ─── */
+    window.addEventListener('error', function(e) {
+      console.warn('Non-critical error (interactive features may be limited):', e.message);
+    });
+
+    /* ─── Page Load Indicator ─── */
+    window.addEventListener('load', function() {
+      console.log('TypeScript Learning Guide loaded successfully');
+    });
+    (function themeManager() {
+      var toggle = document.getElementById('theme-toggle');
+      var prismLink = document.getElementById('prism-theme');
+      var root = document.documentElement;
+
+      function updatePrism(theme) {
+        prismLink.href = theme === 'dark'
+          ? 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css'
+          : 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';
+      }
+
+      // Init from storage or system preference
+      var current = root.getAttribute('data-theme');
+      toggle.textContent = current === 'dark' ? '☀️' : '🌙';
+      updatePrism(current);
+
+      toggle.addEventListener('click', function() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        updatePrism(next);
+      });
+
+      // React to system theme changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('theme')) {
+          var next = e.matches ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+          updatePrism(next);
+        }
+      });
+    })();
+
+    /* ─── TOC Builder ─── */
+    (function buildTOC() {
+      var tocList = document.getElementById('tocList');
+      var sections = document.querySelectorAll('section[id], article[id]');
+
+      sections.forEach(function(section) {
+        var heading = section.querySelector('h2, h3');
+        if (!heading) return;
+
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + section.id;
+        a.textContent = heading.textContent;
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+
+      // Active section highlighting
+      var tocLinks = tocList.querySelectorAll('a');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(function(link) { link.classList.remove('active'); });
+            var activeLink = document.querySelector('.toc a[href="#' + entry.target.id + '"]');
+            if (activeLink) activeLink.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-80px 0px -50% 0px' });
+
+      sections.forEach(function(section) { observer.observe(section); });
+    })();
+
+    /* ─── mobile TOC toggle ─── */
+    (function() {
+      var btn = document.getElementById('tocToggle');
+      var nav = document.getElementById('tocNav');
+      if (!btn || !nav) return;
+      btn.addEventListener('click', function() {
+        nav.classList.toggle('open');
+      });
+    })();
+
+    /* ─── Accordion: Show/Hide Solutions ─── */
+    function showSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = false;
+      if (showBtn) showBtn.style.display = 'none';
+      if (hint) hint.style.display = 'none';
+    }
+
+    function hideSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = true;
+      if (showBtn) showBtn.style.display = '';
+      if (hint) hint.style.display = '';
+    }
+
+    /* ─── Progress Bar ─── */
+    (function() {
+      var bar = document.getElementById('progressBar');
+      var sections = document.querySelectorAll('section');
+      window.addEventListener('scroll', function() {
+        var scrollTop = window.scrollY;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        bar.style.width = progress + '%';
+        // Show/hide scroll-to-top button
+        var scrollBtn = document.getElementById('scrollTop');
+        if (scrollBtn) {
+          if (scrollTop > 400) {
+            scrollBtn.classList.add('visible');
+          } else {
+            scrollBtn.classList.remove('visible');
+          }
+        }
+      });
+    })();
+  </script>
+  <!-- Scroll to top button -->
+  <button id="scrollTop" class="scroll-top" aria-label="Scroll to top" title="Back to top">↑</button>
+</body>
+</html>

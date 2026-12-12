@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Modifiers &amp; Composed Types — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript modifiers (optional, readonly) and composed types (literal, union, intersection).">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 04 · Types &amp; Interfaces</a> · Notes</p>
+      <h1>Modifiers &amp; Composed Types</h1>
+      <p class="subtitle">Optional, readonly, literal, union, and intersection</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">Modifiers (<code>?</code>, <code>readonly</code>) control whether a property is skippable or locked. Composed types (<code>|</code>, <code>&amp;</code>, literals) control which values or combined shapes are valid. Together they are the knobs you turn when modelling data.</p>
+        <article>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"<code>?</code> turns a property into 'may or may not be there.' <code>readonly</code> is a wax seal — set once at creation, never change after. A literal type is a closed list of exact values, a union is 'one of these,' and an intersection is 'all of these at once.'"</p></div>
+        </article>
+      </section>
+
+      <section id="modifiers">
+        <h2>Modifiers: <code>?</code> and <code>readonly</code></h2>
+        <article>
+          <pre><code class="language-typescript">interface ChaiRecipe {
+  tea: TeaType;          // required
+  bio?: string;          // optional — may be omitted
+  readonly appName: string; // read-only — set once, never reassigned
+}
+
+const order: ChaiRecipe = {
+  tea: 'masala',
+  appName: 'ChaiPoint',
+  // bio omitted — fine, it's optional
+};
+
+order.tea = 'ginger';      // ✅ tea is mutable
+// order.appName = 'X';   // ❌ Error: Cannot assign to 'appName' (read-only)
+
+// Optional properties are typed T | undefined — narrow before use
+if (order.bio !== undefined) {
+  console.log(order.bio.toUpperCase()); // ✅ safe
+}
+const bio = order.bio ?? "no bio"; // default via nullish coalescing</code></pre>
+          <div class="callout"><p><code>readonly</code> only prevents <em>reassignment</em> of the property — it does not make nested objects immutable. For deep immutability, use <code>Readonly&lt;T&gt;</code> or <code>as const</code>.</p></div>
+        </article>
+      </section>
+
+      <section id="literals">
+        <h2>Literal Types</h2>
+        <article>
+          <p>A literal type is an <em>exact value</em> used as a type: <code>"GET"</code>, <code>42</code>, <code>true</code>. They're most useful combined into unions to restrict a value to a known set.</p>
+          <pre><code class="language-typescript">// Exact string literals as a type
+type TeaType = 'masala' | 'ginger' | 'lemon';
+type CupSize = 'small' | 'large';
+
+// Numeric literals
+type HttpStatus = 200 | 404 | 500;
+
+// Boolean literals (boolean is just true | false)
+type Flag = true;
+
+function orderChai(tea: TeaType) {
+  return `Brewing ${tea} chai`;
+}
+orderChai("masala"); // ✅
+// orderChai("coffee"); // ❌ "coffee" is not a TeaType</code></pre>
+          <div class="callout"><p>By default, TypeScript <em>widens</em> literals: <code>let x = "GET"</code> becomes <code>string</code>. Use <code>const</code> or <code>as const</code> to keep the literal. See the widening lesson (01) for details.</p></div>
+        </article>
+      </section>
+
+      <section id="union">
+        <h2>Union Types (<code>|</code>)</h2>
+        <article>
+          <p>A union type describes a value that can be <em>one of</em> several types. Use the vertical bar (<code>|</code>) to separate members. TypeScript only allows operations common to <em>all</em> members.</p>
+          <pre><code class="language-typescript">type Sugar = number | 'none';
+
+function printId(id: number | string) {
+  if (typeof id === "string") {
+    console.log(id.toUpperCase()); // ✅ narrowed to string
+  } else {
+    console.log(id);              // ✅ narrowed to number
+  }
+}
+
+// Common fields are accessible without narrowing
+function getFirstThree(x: number[] | string) {
+  return x.slice(0, 3); // ✅ both have slice
+}</code></pre>
+          <h3>Discriminated unions</h3>
+          <p>A common pattern: a single literal field (<code>kind</code> or <code>state</code>) that TypeScript uses to narrow the union. Combined with <code>switch</code> and an exhaustiveness check (<code>never</code>), this catches missing cases at compile time.</p>
+          <pre><code class="language-typescript">type NetworkState =
+  | { state: "loading" }
+  | { state: "failed"; code: number }
+  | { state: "success"; response: { title: string } };
+
+function logger(s: NetworkState): string {
+  switch (s.state) {
+    case "loading": return "Downloading...";
+    case "failed":  return `Error ${s.code}`;
+    case "success": return `Got ${s.response.title}`;
+    default:        return assertNever(s); // exhaustiveness check
+  }
+}
+function assertNever(x: never): never {
+  throw new Error("Unexpected: " + x);
+}</code></pre>
+        </article>
+      </section>
+
+      <section id="intersection">
+        <h2>Intersection Types (<code>&amp;</code>)</h2>
+        <article>
+          <p>An intersection type combines multiple types into one — the result requires <em>all</em> properties from every member. Use <code>&amp;</code> to compose shapes.</p>
+          <pre><code class="language-typescript">type BaseChai = { teaLeaves: number };
+type ExtraIngredient = { masala: number };
+
+type MasalaChai = BaseChai &amp; ExtraIngredient;
+// MasalaChai = { teaLeaves: number; masala: number }
+
+const chai: MasalaChai = { teaLeaves: 2, masala: 1 }; // ✅ both present
+// const incomplete: MasalaChai = { teaLeaves: 2 };      // ❌ Missing 'masala'</code></pre>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>⚠️ Intersection conflict → <code>never</code></h4>
+              <pre><code class="language-typescript">type Staff = { name: string } &amp; { name: number };
+declare const staffer: Staff;
+// staffer.name is 'never' — unusable
+// Compiles, but the property can't hold any value.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Interface conflict → error</h4>
+              <pre><code class="language-typescript">interface Person { name: string; }
+interface Person { name: number; } // ❌ Error at declaration
+// Interfaces are stricter — conflicts are caught early.</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-label vue">🟢 Vue 3 — Optional &amp; Read-only Props</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+type TeaType = 'masala' | 'ginger' | 'lemon';
+
+interface ChaiRecipe {
+  tea: TeaType;
+  sugar?: number;              // optional
+  readonly source: string;     // read-only
+}
+
+const props = defineProps&lt;{ recipe: ChaiRecipe }&gt;();
+// props.recipe.tea = 'lemon'  // ❌ props are readonly in Vue
+&lt;/script&gt;</code></pre>
+          <div class="framework-label react">⚛️ React — Optional Props &amp; Literal Union</div>
+          <pre><code class="language-tsx">type TeaType = 'masala' | 'ginger' | 'lemon';
+
+interface ChaiBadgeProps {
+  tea: TeaType;                 // literal union
+  sugar?: number;               // optional prop
+  readonly label: string;       // read-only after creation
+}
+
+function ChaiBadge({ tea, sugar = 1, label }: ChaiBadgeProps) {
+  return &lt;span&gt;{label}: {tea} ({sugar} spoons)&lt;/span&gt;;
+}</code></pre>
+        </article>
+      </section>
+
+      <section id="when">
+        <h2>When to Reach for Each</h2>
+        <ul>
+          <li><strong>Optional (<code>?</code>)</strong> — a property that may be omitted; typed <code>T | undefined</code>.</li>
+          <li><strong>Readonly</strong> — a property set once at creation and never reassigned.</li>
+          <li><strong>Literal types</strong> — restrict a value to an exact set (<code>'small' | 'large'</code>).</li>
+          <li><strong>Union (<code>|</code>)</strong> — "one of these types" (e.g., <code>number | string</code>).</li>
+          <li><strong>Intersection (<code>&amp;</code>)</strong> — "all of these at once" (combine shapes).</li>
+          <li>Use discriminated unions + <code>switch</code> + <code>never</code> for exhaustiveness.</li>
+        </ul>
+        <div class="mental-model"><h4>💡 Mental Model</h4><p>"Modifiers control skippability and mutability; composed types control validity. Combine them to model exactly what your data can be."</p></div>
+        <p>Next: <a href="05-cheatsheet.html">05 · Cheat Sheet</a> for a one-page reference.</p>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="03-type-vs-interface.html">← Type vs Interface</a></span>
+        <span><a href="05-cheatsheet.html">Next: Cheat Sheet →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

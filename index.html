@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TypeScript Learning Guide — Beginner to Senior</title>
+  <meta name="description" content="A 13-chapter TypeScript learning path with self-contained HTML guides, deep-dive notes, cheat sheets, exercises, and Vue 3 + React examples.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff; --text: #1a1a2e; --muted: #6a7282;
+      --border: #e1e4e8; --accent: #2b6cb0; --accent-soft: #ebf4ff;
+      --success: #276749; --success-soft: #f0fff4;
+      --warning: #b7791f; --warning-soft: #fffaf0;
+      --card-bg: #fafafa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117; --text: #e6edf3; --muted: #8b949e;
+      --border: #30363d; --accent: #58a6ff; --accent-soft: #1a3a5c;
+      --success: #3fb950; --success-soft: #0d2818;
+      --warning: #d29922; --warning-soft: #2d2006;
+      --card-bg: #161b22;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+    header { position: relative; margin-top: 2rem; }
+    header h1 { margin: 0; font-size: 2.4rem; }
+    .subtitle { color: var(--muted); margin: 0.35rem 0 0; font-size: 1.05rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+    .callout {
+      background: var(--accent-soft); border-left: 4px solid var(--accent);
+      padding: 0.85rem 1.15rem; border-radius: 0 6px 6px 0; margin: 1.5rem 0;
+    }
+    .callout p { margin: 0; }
+    .stage { margin: 2.5rem 0 1rem; }
+    .stage h2 { font-size: 1.35rem; margin: 0 0 0.25rem; }
+    .stage p.why { color: var(--muted); margin: 0 0 1rem; font-size: 0.95rem; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1.15rem 1.25rem; display: flex; gap: 1rem;
+      text-decoration: none; color: var(--text);
+    }
+    .card:hover { border-color: var(--accent); }
+    .num {
+      flex-shrink: 0; width: 2.2rem; height: 2.2rem; border-radius: 50%;
+      background: var(--accent); color: #fff; font-weight: 700; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card h3 { margin: 0 0 0.3rem; font-size: 1rem; color: var(--accent); }
+    .card p { margin: 0 0 0.4rem; font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+    .meta { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .meta.done { color: var(--success); }
+    footer { margin-top: 4rem; padding: 2rem 0 3rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+    @media (max-width: 640px) { header h1 { font-size: 1.7rem; } }
+  </style>
+
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    })();
+  </script>
+</head>
+<body>
+  <header class="container">
+    <div>
+      <h1>🍵 TypeScript Learning Guide</h1>
+      <p class="subtitle">13 chapters, beginner → senior · each with a full guide, deep-dive notes, exercises, and a cheat sheet</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <main class="container">
+    <div class="callout">
+      <p><strong>How to use this series:</strong> open chapters in order. Every chapter folder has an <code>index.html</code> (the main guide: concepts, workflow, gotchas, exercises, takeaways, sources) and a <code>notes/</code> folder (deeper dives + a cheat sheet for revision). All examples come in pairs: <strong>Vue 3</strong> and <strong>React</strong>.</p>
+    </div>
+
+    <div class="stage">
+      <h2>Stage 1 · Foundations</h2>
+      <p class="why">What a type is, how it's written down, and where it flows.</p>
+      <div class="card-grid">
+        <a class="card" href="01-type-annotations-and-inference/index.html">
+          <span class="num">01</span>
+          <span><h3>Type Annotations &amp; Inference</h3>
+          <p>Annotate by hand or let the compiler read your values. Literal types and widening explained.</p>
+          <span class="meta done">4 notes · beginner</span></span>
+        </a>
+        <a class="card" href="02-functions-and-type-annotations/index.html">
+          <span class="num">02</span>
+          <span><h3>Functions &amp; Type Annotations</h3>
+          <p>Parameter and return types, <code>void</code>, optional/default/rest parameters, object destructuring.</p>
+          <span class="meta done">5 notes · beginner</span></span>
+        </a>
+        <a class="card" href="03-arrays-tuples-and-enums/index.html">
+          <span class="num">03</span>
+          <span><h3>Arrays, Tuples &amp; Enums</h3>
+          <p>Element types, fixed positional tuples, and named constant sets.</p>
+          <span class="meta done">4 notes · beginner</span></span>
+        </a>
+        <a class="card" href="04-type-vs-interface/index.html">
+          <span class="num">04</span>
+          <span><h3>Types &amp; Interfaces</h3>
+          <p>Aliases vs interfaces, modifiers, unions, intersections, and when each wins.</p>
+          <span class="meta done">5 notes · beginner</span></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="stage">
+      <h2>Stage 2 · The type system</h2>
+      <p class="why">Shapes, unions, narrowing, and generics — the tools you use daily.</p>
+      <div class="card-grid">
+        <a class="card" href="05-objects-and-utility-types/index.html">
+          <span class="num">05</span>
+          <span><h3>Objects &amp; Utility Types</h3>
+          <p>Object inference, structural typing, <code>keyof</code>/<code>typeof</code>, and the utility toolkit.</p>
+          <span class="meta done">5 notes · beginner → intermediate</span></span>
+        </a>
+        <a class="card" href="06-understanding-unions-and-any/index.html">
+          <span class="num">06</span>
+          <span><h3>Unions &amp; Any</h3>
+          <p>Union types, discriminated unions, and why <code>any</code> should be a last resort.</p>
+          <span class="meta done">4 notes · intermediate</span></span>
+        </a>
+        <a class="card" href="07-type-narrowing-and-type-guards/index.html">
+          <span class="num">07</span>
+          <span><h3>Narrowing &amp; Type Guards</h3>
+          <p>Control-flow analysis, custom predicates, assertion functions, exhaustiveness.</p>
+          <span class="meta done">2 notes · intermediate</span></span>
+        </a>
+        <a class="card" href="08-interfaces-and-generics/index.html">
+          <span class="num">08</span>
+          <span><h3>Interfaces &amp; Generics</h3>
+          <p>Contracts, signatures, merging, type parameters, constraints and defaults.</p>
+          <span class="meta done">3 notes · intermediate</span></span>
+        </a>
+        <a class="card" href="09-type-assertion-unknown-and-never/index.html">
+          <span class="num">09</span>
+          <span><h3>Assertion, <code>unknown</code> &amp; <code>never</code></h3>
+          <p><code>as</code> and its dangers, the safe top type, and the bottom type.</p>
+          <span class="meta done">2 notes · intermediate</span></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="stage">
+      <h2>Stage 3 · Real-world &amp; advanced</h2>
+      <p class="why">Classes, the outside world, type-level programming, and async safety.</p>
+      <div class="card-grid">
+        <a class="card" href="10-oop-in-typescript/index.html">
+          <span class="num">10</span>
+          <span><h3>Object-Oriented Programming</h3>
+          <p>Classes, access modifiers, static members, abstract classes, composition over inheritance.</p>
+          <span class="meta done">3 notes · intermediate</span></span>
+        </a>
+        <a class="card" href="11-type-declarations-and-web-requests/index.html">
+          <span class="num">11</span>
+          <span><h3>Type Declarations &amp; Web Requests</h3>
+          <p><code>.d.ts</code> files, <code>@types</code>, DeclarationTyped, typed <code>fetch</code>/axios calls.</p>
+          <span class="meta done">3 notes · intermediate</span></span>
+        </a>
+        <a class="card" href="12-advanced-conditional-mapped-types/index.html">
+          <span class="num">12</span>
+          <span><h3>Advanced Types</h3>
+          <p>Conditional types, <code>infer</code>, mapped types, template literals, <code>satisfies</code>, brands.</p>
+          <span class="meta done">4 notes · advanced</span></span>
+        </a>
+        <a class="card" href="13-async-errors-and-validation/index.html">
+          <span class="num">13</span>
+          <span><h3>Async, Errors &amp; Validation</h3>
+          <p><code>Promise&lt;T&gt;</code>/<code>Awaited</code>, narrowing <code>unknown</code> errors, zod schemas, typed API layers.</p>
+          <span class="meta done">3 notes · advanced</span></span>
+        </a>
+        <a class="card" href="14-modules-and-project-organization/index.html">
+          <span class="num">14</span>
+          <span><h3>Modules &amp; Project Organization</h3>
+          <p>Type-only imports, ESM vs CommonJS, barrels, path aliases, global declarations and augmentation.</p>
+          <span class="meta done">4 notes · intermediate → advanced</span></span>
+        </a>
+        <a class="card" href="15-framework-typing-vue-react/index.html">
+          <span class="num">15</span>
+          <span><h3>Framework Typing: Vue &amp; React</h3>
+          <p>Props, emits, slots, hooks, events, generic components, typed context.</p>
+          <span class="meta done">4 notes · advanced</span></span>
+        </a>
+        <a class="card" href="16-testing-typed-code/index.html">
+          <span class="num">16</span>
+          <span><h3>Testing Typed Code</h3>
+          <p>Typed tests, fixture factories, typed mocks, type-level assertions, component tests.</p>
+          <span class="meta done">4 notes · intermediate → advanced</span></span>
+        </a>
+        <a class="card" href="17-migrating-js-to-ts/index.html">
+          <span class="num">17</span>
+          <span><h3>Migrating JavaScript to TypeScript</h3>
+          <p>Incremental adoption, JSDoc bridge, any debt, strictness ratchet, fixing common errors.</p>
+          <span class="meta done">4 notes · intermediate → advanced</span></span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="container">
+    <p>17 chapters · 63 notes · 81 HTML pages · Built with <a href="https://picocss.com" target="_blank" rel="noopener">Pico.css</a> &amp; <a href="https://prismjs.com" target="_blank" rel="noopener">Prism.js</a></p>
+  </footer>
+
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var root=document.documentElement;
+      toggle.textContent=root.getAttribute('data-theme')==='dark'?'☀️':'🌙';
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+      });
+    })();
+  </script>
+</body>
+</html>

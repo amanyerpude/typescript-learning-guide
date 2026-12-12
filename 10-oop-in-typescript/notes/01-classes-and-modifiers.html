@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Classes &amp; Modifiers — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript classes: constructors, this, access modifiers (public/private/protected/#), readonly, getters/setters, static.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    .framework-label{font-size:.8rem;font-weight:600;margin:.5rem 0 .35rem}
+    .framework-label.vue{color:#41b883}
+    .framework-label.react{color:#61dafb}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 10 · Object-Oriented Programming</a> · Notes</p>
+      <h1>Classes &amp; Modifiers</h1>
+      <p class="subtitle">Blueprints, constructors, visibility, and static state</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">A <strong>class</strong> is a blueprint that defines the properties and methods an object will have. TypeScript extends JavaScript's classes with <strong>typed properties</strong> and checks that every property is initialized. Once you create an instance with <code>new</code>, the type system knows exactly which members exist.</p>
+        <article>
+          <p><strong>Recap:</strong> the <a href="../index.html">guide</a> introduced classes, constructors, <code>this</code>, access modifiers, <code>readonly</code>, getters/setters, and <code>static</code>. This note goes finer — the visibility ladder, runtime privacy (<code>#</code> vs <code>private</code>), and when each modifier is the right tool.</p>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"A class is a chai recipe card: it lists the ingredients and steps. The <code>new</code> keyword is you actually brewing a cup from that card. Each cup (<em>instance</em>) is separate, but every cup follows the same recipe."</p></div>
+          <pre><code class="language-typescript">class Chai {
+  flavor: string;
+  price: number;
+
+  constructor(flavor: string, price: number) {
+    this.flavor = flavor; // "this" refers to the instance being created
+    this.price = price;
+  }
+
+  serve(): string {
+    return `${this.flavor} — Rs ${this.price}`;
+  }
+}
+
+const masalaChai = new Chai("Masala Chai", 20);
+console.log(masalaChai.serve()); // "Masala Chai — Rs 20"
+
+// Parameter properties — declare AND assign in one place
+class QuickChai {
+  constructor(public flavor: string, public price: number) {}
+}
+const quick = new QuickChai("ginger", 15);</code></pre>
+        </article>
+      </section>
+
+      <section id="modifiers">
+        <h2>Access Modifiers — <code>public</code>, <code>private</code>, <code>protected</code> &amp; <code>#</code></h2>
+        <article>
+          <p>Access modifiers control who can read and write each class member. <code>public</code> is open to everyone (the default), <code>private</code> is locked to the defining class, and <code>protected</code> adds subclasses to the guest list. TypeScript also supports the native JavaScript <code>#</code> field for real runtime privacy.</p>
+          <table>
+            <thead><tr><th>Modifier</th><th>Inside class</th><th>Subclasses</th><th>Outside (instances)</th></tr></thead>
+            <tbody>
+              <tr><td><code>public</code></td><td>✅</td><td>✅</td><td>✅</td></tr>
+              <tr><td><code>protected</code></td><td>✅</td><td>✅</td><td>❌</td></tr>
+              <tr><td><code>private</code></td><td>✅</td><td>❌</td><td>❌</td></tr>
+              <tr><td><code>#field</code></td><td>✅</td><td>❌</td><td>❌ (runtime-enforced)</td></tr>
+            </tbody>
+          </table>
+          <pre><code class="language-typescript">class ChaiShop {
+  public name: string = "Chai Corner";           // default — accessible anywhere
+  private secretIngredient: string = "cardamom"; // only inside THIS class
+  protected branchCode: number = 42;             // this class + subclasses
+
+  reveal(): string {
+    return this.secretIngredient; // ✅ inside the class — allowed
+  }
+}
+
+class Branch extends ChaiShop {
+  getCode(): number {
+    return this.branchCode; // ✅ protected — subclasses can read it
+    // return this.secretIngredient; // ❌ private — blocked here
+  }
+}
+
+const shop = new ChaiShop();
+shop.name;        // ✅ public
+shop.reveal();    // ✅ public method exposes the secret safely
+// shop.secretIngredient; // ❌ Property is private
+// shop.branchCode;       // ❌ Property is protected
+
+// ECMAScript # field — REAL runtime privacy
+class Wallet {
+  #balance: number = 0;
+  deposit(n: number) { this.#balance += n; return this.#balance; }
+}
+const w = new Wallet();
+w.deposit(100); // ✅ works through the public method
+// (w as any).#balance → SyntaxError — truly private at runtime</code></pre>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ <code>private</code> leaks at runtime</h4>
+              <pre><code class="language-typescript">class Vault {
+  private secret: string = "chai";
+}
+const v = new Vault();
+console.log((v as any).secret); // "chai" leaks!
+// TypeScript's private is compile-time only.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ <code>#</code> stays private everywhere</h4>
+              <pre><code class="language-typescript">class Vault {
+  #secret: string = "chai";
+  reveal() { return this.#secret; }
+}
+const v = new Vault();
+console.log(v.reveal()); // "chai" — via public method
+// (v as any).#secret → SyntaxError — truly hidden</code></pre>
+            </div>
+          </div>
+          <div class="callout"><p><strong>Rule of thumb:</strong> use <code>private</code> for compile-time encapsulation (most cases). Use <code>#</code> when the value must be unreadable at runtime (e.g., secrets in shared libraries).</p></div>
+        </article>
+      </section>
+
+      <section id="readonly-getters-setters">
+        <h2><code>readonly</code>, Getters &amp; Setters</h2>
+        <article>
+          <p><code>readonly</code> locks a property after the constructor. Getters/setters expose a private backing field through a normal-looking property while running validation or logic behind the scenes.</p>
+          <pre><code class="language-typescript">class Cup {
+  readonly capacity: number;
+  constructor(capacity: number) {
+    this.capacity = capacity; // ✅ the one allowed assignment
+  }
+}
+const myCup = new Cup(250);
+// myCup.capacity = 300; // ❌ Cannot assign — read-only
+
+class ModernChai {
+  private _sugar: number = 0; // backing field
+
+  get sugar(): number { return this._sugar; } // read
+  set sugar(value: number) {                 // write with validation
+    if (value > 5) throw new Error("Too sweet");
+    this._sugar = value;
+  }
+}
+
+const tea = new ModernChai();
+tea.sugar = 3;            // calls the SETTER
+console.log(tea.sugar);   // calls the GETTER → 3
+// tea.sugar = 10;        // ❌ throws "Too sweet"</code></pre>
+          <div class="callout"><p><code>readonly</code> is shallow and compile-time only — nested objects stay mutable. For runtime immutability, pair with <code>Object.freeze</code>.</p></div>
+        </article>
+      </section>
+
+      <section id="static">
+        <h2>Static Members</h2>
+        <article>
+          <p>A <code>static</code> property or method belongs to the <em>class itself</em>, not to any instance. You reach it with the class name (<code>ChaiCafe.shopName</code>), and there's exactly one shared copy. Instances created with <code>new</code> do <em>not</em> carry their own static member.</p>
+          <pre><code class="language-typescript">class ChaiCafe {
+  static shopName: string = "ChaiCode Cafe";
+  static totalCups: number = 0;
+
+  constructor(public flavor: string) {
+    ChaiCafe.totalCups++; // shared across all instances
+  }
+
+  static slogan(): string {
+    return `Welcome to ${ChaiCafe.shopName}!`;
+  }
+}
+
+console.log(ChaiCafe.shopName); // ✅ accessed on the CLASS
+console.log(ChaiCafe.slogan()); // "Welcome to ChaiCode Cafe!"
+
+const a = new ChaiCafe("masala");
+const b = new ChaiCafe("ginger");
+console.log(ChaiCafe.totalCups); // 2 — one shared counter
+// console.log(a.shopName); // ❌ static members are NOT on instances</code></pre>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"Instance members are each customer's own cup. Static members are the shop's signboard — one for the whole building, read directly from the shop, not printed on every cup."</p></div>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-label vue">🟢 Vue 3 — Class Instance in a Composable</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+class Chai {
+  constructor(public flavor: string, public price: number) {}
+}
+const cup = new Chai("masala", 20);
+&lt;/script&gt;
+&lt;template&gt;
+  &lt;p&gt;{{ cup.flavor }} — Rs {{ cup.price }}&lt;/p&gt;
+&lt;/template&gt;</code></pre>
+          <div class="framework-label react">⚛️ React — Class Instance in a Component</div>
+          <pre><code class="language-tsx">class Chai {
+  constructor(public flavor: string, public price: number) {}
+}
+function ChaiCard({ flavor, price }: { flavor: string; price: number }) {
+  const cup = new Chai(flavor, price);
+  return &lt;span&gt;{cup.flavor} — Rs {cup.price}&lt;/span&gt;;
+}</code></pre>
+        </article>
+      </section>
+
+      <section id="when">
+        <h2>When to Reach for Each</h2>
+        <ul>
+          <li><strong>Classes</strong> — when you need instances with state and behavior (models, services).</li>
+          <li><strong><code>private</code></strong> — compile-time encapsulation (most cases).</li>
+          <li><strong><code>#</code></strong> — when privacy must survive at runtime (secrets in shared libs).</li>
+          <li><strong><code>protected</code></strong> — subclass-accessible state.</li>
+          <li><strong><code>readonly</code></strong> — values set once at creation.</li>
+          <li><strong>Getters/setters</strong> — controlled access with validation.</li>
+          <li><strong><code>static</code></strong> — shared data/methods on the class itself.</li>
+        </ul>
+        <div class="mental-model"><h4>💡 Mental Model</h4><p>"Classes are blueprints; modifiers control who can see and change what's inside. Prefer composition over inheritance when the relationship is 'has-a'."</p></div>
+        <p>Next: <a href="02-abstract-and-composition.html">02 · Abstract &amp; Composition</a>.</p>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="../index.html">← Guide</a></span>
+        <span><a href="02-abstract-and-composition.html">Next: Abstract &amp; Composition →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

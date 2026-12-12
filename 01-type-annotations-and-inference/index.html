@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>01 · Type Annotations &amp; Inference — Learning Guide</title>
+  <meta name="description" content="Learn TypeScript type annotations and type inference with interactive examples, mental models, and exercises covering Vue 3 and React patterns.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6a7282;
+      --code-bg: #f8f9fa;
+      --border: #e1e4e8;
+      --accent: #2b6cb0;
+      --accent-soft: #ebf4ff;
+      --success: #276749;
+      --success-soft: #f0fff4;
+      --warning: #b7791f;
+      --warning-soft: #fffaf0;
+      --error: #c53030;
+      --error-soft: #fff5f5;
+      --card-bg: #fafafa;
+      --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --code-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: #1a3a5c;
+      --success: #3fb950;
+      --success-soft: #0d2818;
+      --warning: #d29922;
+      --warning-soft: #2d2006;
+      --error: #f85149;
+      --error-soft: #2d1010;
+      --card-bg: #161b22;
+      --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+
+    /* Layout */
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+
+    /* Header */
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+
+    /* Progress bar */
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+
+    /* TOC */
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    .toc .toc-l2 { padding-left: 1rem; font-size: 0.82rem; }
+
+    /* Sections */
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+
+    /* Articles */
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+
+    /* Cards grid */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+    /* Mental model callout */
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+
+    /* Diagram */
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+
+    /* Code blocks */
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code[class*="language-"], :not(pre) > code {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.15em 0.4em; font-size: 0.9em;
+    }
+
+    /* Code annotations (CSS-only tooltips) */
+    .annotated { position: relative; cursor: help; }
+    .annotated::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 0.4rem 0.75rem; border-radius: 4px;
+      font-size: 0.78rem; white-space: nowrap; pointer-events: none; opacity: 0;
+      transition: opacity 0.2s; z-index: 10; font-style: normal;
+    }
+    .annotated:hover::after { opacity: 1; }
+
+    /* Framework examples */
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+
+    /* Comparison (wrong vs right) */
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+
+    /* Exercise accordions */
+    .exercise {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 1rem; overflow: hidden;
+    }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem;
+      list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty {
+      font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px;
+      font-weight: 500; text-transform: uppercase;
+    }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+
+    /* Noscript warning */
+.noscript-warning {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.noscript-warning a { color: var(--accent); font-weight: 600; }
+
+    /* Playground button */
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+
+    /* Next / Prev navigation */
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+
+    /* Print styles */
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .interactive,
+      .btn-show, .btn-hide, .exercise summary::before,
+      footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      .toc { display: block !important; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 50%; width: 44px; height: 44px;
+      font-size: 1.2rem; cursor: pointer; display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 100;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .scroll-top:hover { transform: scale(1.1); opacity: 0.9; }
+    .scroll-top.visible { display: flex; align-items: center; justify-content: center; }
+
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+  </style>
+
+  <!-- Theme init (prevents flash) -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>01 · Type Annotations &amp; Inference</h1>
+      <p class="subtitle">A Focused Guide to Type Annotations &amp; Inference</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <!-- ===== TOC ===== -->
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+
+      <!-- ===== SECTION 1: Key Concepts ===== -->
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+
+        <!-- Concept 1: Type Annotations -->
+        <article id="concept-annotations">
+          <h3>Type Annotations</h3>
+          <p>Explicit types you write to tell TypeScript what something should be. This is the most basic way to add types to your code.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"Type annotations are like labeling boxes before you move. You tell TypeScript what goes in each box so it catches mistakes before anything breaks."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 130" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+              <rect x="20" y="20" width="130" height="55" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="85" y="42" text-anchor="middle" font-size="11" fill="var(--muted)">Input</text>
+              <text x="85" y="58" text-anchor="middle" font-size="11" fill="var(--text)" font-weight="600">name: string</text>
+
+              <rect x="190" y="20" width="120" height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="250" y="42" text-anchor="middle" font-size="11" fill="var(--muted)">Function</text>
+              <text x="250" y="58" text-anchor="middle" font-size="11" fill="var(--text)" font-weight="600">greet()</text>
+
+              <rect x="350" y="20" width="130" height="55" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="415" y="42" text-anchor="middle" font-size="11" fill="var(--muted)">Output</text>
+              <text x="415" y="58" text-anchor="middle" font-size="11" fill="var(--text)" font-weight="600">: string</text>
+
+              <line x1="150" y1="45" x2="188" y2="45" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow)"/>
+              <line x1="310" y1="45" x2="348" y2="45" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+              <text x="250" y="110" text-anchor="middle" font-size="10" fill="var(--muted)">Annotations on both sides act as a contract</text>
+            </svg>
+            <figcaption>Type annotation as a contract between input and output</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Basic Syntax</h4>
+            <pre><code class="language-typescript">// Annotation on a parameter and return type
+function greet(name: string): string {
+  return `Hello, ${name}`;
+}
+
+// Annotation on a variable
+const age: number = 30;
+const isActive: boolean = true;
+
+// TypeScript will error if you try:
+// greet(42);       // Error: number is not string
+// age = "hello";    // Error: string is not number</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Props Type</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+interface Props {
+  title: string;
+  count?: number;  // optional
+}
+const props = defineProps&lt;Props&gt;();
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Props Type</div>
+            <pre><code class="language-tsx">interface ButtonProps {
+  label: string;
+  onClick: () => void;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+function Button({ label, onClick, size }: ButtonProps) {
+  return &lt;button className={size} onClick={onClick}&gt;{label}&lt;/button&gt;;
+}</code></pre>
+          </div>
+
+          <details class="when-it-fails">
+            <summary>⚠️ When inference isn't enough (edge cases)</summary>
+            <p>Sometimes TypeScript can't infer the type from context alone — like empty arrays or callbacks passed to libraries. In those cases, explicit annotations help TypeScript understand your intent.</p>
+          </details>
+
+          <a href="https://www.typescriptlang.org/play?#code/GYVwdgxgLglg9mABAQwAYBsC2A7Angb3QG8BYAKFEigF8oBeOBAvADQFEBvAWACgppQAvDgG0oA3LADe6AN4AoRABQBKZClQBKVAMbYA-DAD8uIAGYQwI0gENGAKwgwAJgF8yZctRq06y5YuXrNmzZs2bNmDU1NTHwAvMgA5ABECYnIKCgBKYlJYh0Y3Ny8vD1oGJlZ2jgC+YMGQ4PjE1MT0jIzsnJy8orLymnqGxkaGJkZk5RTU1QDM4kqq6po6eIA" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2: Type Inference -->
+        <article id="concept-inference">
+          <h3>Type Inference</h3>
+          <p>TypeScript's superpower — it watches what you do and figures out types automatically. You don't need to annotate every variable.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"TypeScript reads your code like you read English — it understands context. When you write <code>let count = 5</code>, TypeScript thinks 'okay, count holds a number' just like you would."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 100" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+              <rect x="20" y="20" width="120" height="45" rx="6" fill="var(--card-bg)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="80" y="40" text-anchor="middle" font-size="10" fill="var(--text)">let count = 5</text>
+              <text x="80" y="53" text-anchor="middle" font-size="9" fill="var(--muted)">your code</text>
+
+              <line x1="140" y1="42" x2="180" y2="42" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow2)"/>
+
+              <rect x="185" y="20" width="120" height="45" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="245" y="40" text-anchor="middle" font-size="10" fill="var(--text)">🔍 Infers</text>
+              <text x="245" y="53" text-anchor="middle" font-size="9" fill="var(--muted)">type system</text>
+
+              <line x1="305" y1="42" x2="345" y2="42" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow2)"/>
+
+              <rect x="350" y="20" width="130" height="45" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="415" y="40" text-anchor="middle" font-size="10" fill="var(--text)">count: number</text>
+              <text x="415" y="53" text-anchor="middle" font-size="9" fill="var(--muted)">inferred type</text>
+            </svg>
+            <figcaption>TypeScript infers types from your code automatically</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Inference in Action</h4>
+            <pre><code class="language-typescript">// TypeScript infers these types — no annotation needed
+let count = 5;                          // number
+const name = "Ada";                     // string
+const users = ["Alice", "Bob"];         // string[]
+const items = [1, true, "hello"];       // (number | boolean | string)[]
+const doubled = users.map(u =&gt; u.toUpperCase()); // string[]</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Inferred State</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref, computed } from 'vue'
+
+// TypeScript infers count is Ref&lt;number&gt;
+const count = ref(0)
+
+// TypeScript infers doubled is ComputedRef&lt;string&gt;
+const doubled = computed(() =&gt; String(count.value * 2))
+
+// TypeScript infers the filtered array type
+const names = ref(['Ada', 'Bob', 'Eve'])
+const startsWithA = computed(() =&gt;
+  names.value.filter(n =&gt; n.startsWith('A'))
+) // computed as string[]
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Inferred State</div>
+            <pre><code class="language-tsx">import { useState, useMemo } from 'react'
+
+// TypeScript infers count is number, setCount is Dispatch&lt;SetStateAction&lt;number&gt;&gt;
+const [count, setCount] = useState(0)
+
+// TypeScript infers the filtered result is string[]
+const names = ['Ada', 'Bob', 'Eve']
+const startsWithA = useMemo(
+  () =&gt; names.filter(n =&gt; n.startsWith('A')),
+  [names]
+) // inferred as string[]</code></pre>
+          </div>
+
+          <p><strong>When inference falls short:</strong> TypeScript sometimes gets confused — especially with empty arrays (<code>let x = []</code> becomes <code>never[]</code>) or callbacks. In those cases, add a type annotation or type assertion.</p>
+
+          <a href="https://www.typescriptlang.org/play?#code/GYVwdgxgLglg9mABAQwAYBsC2A7Angb3QG8BYAKFEigF8oBeOBAvADQFEBvAWACgppQAvDgG0oA3LADe6AN4AoRABQBKZClQBKVAMbYATAKxQAjYqQD02XHAAUAxhwD6UAN4BQjJgF8yZctTq06y5YuXrNmzeY1MgA" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground — See Inference in Action</a>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <!-- ===== SECTION 2: Practical Workflow ===== -->
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">Follow these steps every time you write TypeScript. They form a habit that catches 80% of bugs before they reach your browser.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Start with Function Signatures</h3>
+          <p>Every function parameter and return type should be annotated. These are the "boundaries" of your code — the gates where data enters and exits.</p>
+          <pre><code class="language-typescript">// ✅ Annotated — TypeScript checks everything at the boundary
+function fetchUser(id: number): Promise&lt;User&gt; { ... }
+function saveUser(user: User): Promise&lt;void&gt; { ... }
+function updateUser(id: number, changes: Partial&lt;User&gt;): User { ... }
+
+// ❌ No annotations — TypeScript gives up and uses 'any'
+function fetchUser(id) { return fetch(`/api/users/${id}`).then(r =&gt; r.json()) }</code></pre>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Composable API</div>
+            <pre><code class="language-vue">// useUser.ts — a composable with full type annotations
+import { ref, computed } from 'vue'
+
+interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+interface FetchState&lt;T&gt; {
+  data: T | null;
+  loading: boolean;
+  error: Error | null;
+}
+
+export function useUser() {
+  const state = ref&lt;FetchState&lt;User&gt;&gt;({ data: null, loading: false, error: null })
+
+  async function fetchUser(id: number): Promise&lt;User&gt; {
+    state.value.loading = true
+    const res = await fetch(`/api/users/${id}`)
+    const data: User = await res.json()
+    state.value = { data, loading: false, error: null }
+    return data
+  }
+
+  return { fetchUser, user: computed(() =&gt; state.value.data) }
+}</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Custom Hook</div>
+            <pre><code class="language-tsx">// useUser.ts — a custom hook with full type annotations
+import { useState, useEffect } from 'react'
+
+interface User { id: number; name: string; email: string }
+interface FetchState&lt;T&gt; { data: T | null; loading: boolean; error: Error | null }
+
+export function useUser(id: number) {
+  const [state, setState] = useState&lt;FetchState&lt;User&gt;&gt;({ data: null, loading: false, error: null })
+
+  useEffect(() =&gt; {
+    setState({ data: null, loading: true, error: null })
+    fetch(&#96;/api/users/${id}&#96;)
+      .then(r =&gt; r.json())
+      .then((data: User) =&gt; setState({ data, loading: false, error: null }))
+  }, [id])
+
+  return state
+}</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Let Inference Handle the Rest</h3>
+          <p>Inside functions, TypeScript figures out variable types automatically. Don't annotate local variables unless TypeScript complains.</p>
+
+          <div class="code-example">
+            <h4>✅ Good — TypeScript Infers</h4>
+            <pre><code class="language-typescript">async function getUser(id: number): Promise&lt;User&gt; {
+  const response = await fetch(`/api/users/${id}`)  // inferred: Response
+  const data = await response.json()                 // TypeScript infers User (with a type assertion if needed)
+  const name = data.name                            // inferred: string
+  const activeUsers = getAllUsers().filter(u =&gt; u.active)  // inferred: User[]
+  return { ...data, isActive: true }                // TypeScript checks structure
+}</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play?#code/JYOwgrgthgBgmBOBvAUD2C8M8BQ1oAcB7YgS3QG0oBfEA" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground — Let Inference Work</a>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Use <code>unknown</code> Over <code>any</code></h3>
+          <p><code>any</code> turns off type checking — avoid it. <code>unknown</code> forces you to prove the type before using it (called "type narrowing" or "type guards").</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Avoid <code>any</code></h4>
+              <pre><code class="language-typescript">function parse(data: any) {
+  return data.foo.bar.baz;  // No error at compile time!
+                           // But crashes at runtime if data is wrong
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Prefer <code>unknown</code></h4>
+              <pre><code class="language-typescript">interface Foo { bar: { baz: string } }
+
+function isFoo(data: unknown): data is Foo {
+  return (
+    typeof data === "object" && data !== null &&
+    "bar" in data &&
+    typeof (data as Foo).bar === "object" &&
+    "baz" in (data as Foo).bar
+  );
+}
+
+function parse(data: unknown): string {
+  if (isFoo(data)) {
+    return data.bar.baz;  // TypeScript knows this is safe
+  }
+  throw new Error("Invalid data");
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Route Params Type Safety</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// Route params come in as unknown — narrow them!
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+
+// ❌ Bad — no type safety
+// const id = (route.params.id as any).toUpperCase()
+
+// ✅ Good — narrow with a type guard
+function toUserId(param: unknown): number {
+  if (typeof param === 'string' && /^\d+$/.test(param)) {
+    return Number(param)
+  }
+  throw new Error('Invalid user ID')
+}
+
+const userId: number = toUserId(route.params.id)
+// Now TypeScript knows userId is definitely a safe number
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — API Response Type Safety</div>
+            <pre><code class="language-tsx">// ❌ Bad
+async function fetchUser(id: number): Promise&lt;any&gt; {
+  const res = await fetch(`/api/users/${id}`)
+  return res.json()  // any — no type checking
+}
+
+// ✅ Good
+async function fetchUser&lt;T&gt;(url: string): Promise&lt;T&gt; {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const data: unknown = await res.json()  // unknown — safe!
+  return data as T  // Cast only after validation
+}
+
+// Usage — TypeScript knows the exact type
+const user = await fetchUser&lt;User&gt;('/api/users/1')  // User, not any
+const posts = await fetchUser&lt;Post[]&gt;('/api/posts')  // Post[], not any</code></pre>
+          </div>
+        </article>
+
+        <article class="workflow-step">
+          <h3>4️⃣ Create Reusable Types</h3>
+          <p>When you use the same shape in multiple places, define it once as a <code>type</code> or <code>interface</code>.</p>
+
+          <div class="code-example">
+            <h4>When to use <code>type</code> vs <code>interface</code></h4>
+            <pre><code class="language-typescript">// Interface — use for objects you plan to extend (inherit/augment)
+interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+interface Admin extends User {
+  permissions: string[];
+  role: string;
+}
+
+// Type — use for unions, tuples, mapped types, computed types
+type Status = "loading" | "success" | "error";
+type UserTuple = [number, string];
+type UserKeys = keyof User;  // "id" | "name" | "email"
+
+// Generic interface — works with any type
+interface ApiResponse&lt;T&gt; {
+  data: T;
+  status: number;
+  error?: string;
+}
+
+// Utility type — transform existing types
+type UserPreview = Pick&lt;User, "id" | "name"&gt;;  // { id: number; name: string }
+type UserUpdate = Partial&lt;User&gt;;              // all fields optional
+type UserNames = Record&lt;number, string&gt;;      // { [key: number]: string }</code></pre>
+          </div>
+
+          <div class="mental-model">
+            <h4>💡 Key Differentiator: Declaration Merging</h4>
+            <p>Interfaces support declaration merging — if you declare the same interface twice, TypeScript combines them into one. Type aliases do not (duplicate <code>type</code> names cause an error). This makes interfaces ideal for extending third-party library types.</p>
+          </div>
+
+          <div class="code-example">
+            <h4>Declaration Merging Example</h4>
+            <pre><code class="language-typescript">// ✅ Interface merging — both declarations merge into one
+interface Window {
+  title: string;
+}
+interface Window {
+  close(): void;
+}
+// Result: Window = { title: string; close(): void }
+
+// ❌ Type alias — cannot merge, this is an error
+type Box = { size: number };
+type Box = { color: string };  // Error: Duplicate identifier 'Box'</code></pre>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <!-- ===== SECTION 3: Common Gotchas ===== -->
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">These are the traps every beginner falls into. Don't worry — now that you know about them, you'll avoid them.</p>
+
+        <!-- Gotcha 1 -->
+        <article class="gotcha">
+          <h3>⚠️ <code>const</code> Doesn't Lock Object/Array Types</h3>
+          <p><code>const</code> makes the <strong>variable binding</strong> immutable (you can't reassign it), but it doesn't make the <strong>contents</strong> immutable or the <strong>type</strong> literal.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Misunderstanding</h4>
+              <pre><code class="language-typescript">const arr = [1, 2]
+// TypeScript sees: number[]
+// You can still do: arr.push(3), arr[0] = 99
+
+const user = { name: "Ada" }
+// TypeScript sees: { name: string }
+// Not { readonly name: "Ada" }</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Correct: <code>as const</code></h4>
+              <pre><code class="language-typescript">const arr = [1, 2] as const
+// TypeScript sees: readonly [1, 2]
+// arr.push(3) → Error! arr[0] = 99 → Error!
+
+const user = { name: "Ada" } as const
+// TypeScript sees: { readonly name: "Ada" }
+// user.name = "Bob" → Error!</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">Ex 1</span> <span class="ex-title">Fix the readonly error</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This code causes an error. Fix it using <code>as const</code>:</p>
+              <pre><code class="language-typescript">const colors = ["red", "green", "blue"]
+// You want TypeScript to know these are exactly these strings, not generic strings
+
+function getColor(index: 0 | 1 | 2): string {
+  return colors[index]  // TypeScript returns string, not "red" | "green" | "blue"
+}
+
+// Try to use it as a literal union:
+const myColor: "red" | "green" | "blue" = getColor(0)  // Error: string is not "red" | "green" | "blue"</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Use <code>as const</code> on the array declaration. This tells TypeScript the array values are literal, not generic.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">const colors = ["red", "green", "blue"] as const
+// Now TypeScript sees: readonly ["red", "green", "blue"]
+
+function getColor(index: 0 | 1 | 2): "red" | "green" | "blue" {
+  return colors[index]  // Correctly returns the literal union
+}
+
+const myColor: "red" | "green" | "blue" = getColor(0)  // ✅ Works!</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 2 -->
+        <article class="gotcha">
+          <h3>⚠️ Function Return Types Aren't Always Inferred</h3>
+          <p>Annotate return types explicitly — especially for public functions and APIs. It clarifies intent and catches bugs earlier.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Ambiguous Return</h4>
+              <pre><code class="language-typescript">function getUser(id: number) {
+  return users.find(u =&gt; u.id === id)
+  // TypeScript infers: User | undefined
+  // But you don't know from reading the function signature!
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Explicit Return</h4>
+              <pre><code class="language-typescript">function getUser(id: number): User | undefined {
+  return users.find(u =&gt; u.id === id)
+  // Now readers know instantly: returns User or undefined
+  // If someone accidentally returns a string → ERROR!
+}</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">Ex 2</span> <span class="ex-title">Add correct return types to 3 functions</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Add return type annotations to these functions:</p>
+              <pre><code class="language-typescript">interface Post { id: number; title: string; author: string }
+const posts: Post[] = [{ id: 1, title: "Hello", author: "Ada" }]
+
+function getPost(id: number) {
+  return posts.find(p =&gt; p.id === id)
+}
+
+function getPostTitles() {
+  return posts.map(p =&gt; p.title)
+}
+
+function getPostCount() {
+  return posts.length
+}</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>find()</code> returns <code>T | undefined</code>, <code>map()</code> returns the mapped array type, <code>.length</code> returns <code>number</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">function getPost(id: number): Post | undefined {
+  return posts.find(p =&gt; p.id === id)
+}
+
+function getPostTitles(): string[] {
+  return posts.map(p =&gt; p.title)
+}
+
+function getPostCount(): number {
+  return posts.length
+}</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <!-- Gotcha 3 -->
+        <article class="gotcha">
+          <h3>⚠️ Reassignment Widens Types</h3>
+          <p><code>let x = 5; x = "hello"</code> makes <code>x</code> type <code>number | string</code>. The type grows wider each time you reassign to a different type. Avoid this — use separate variables instead.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Reassignment Widens</h4>
+              <pre><code class="language-typescript">let id = 5           // type: number
+id = "user-123"      // type becomes: number | string
+// Now you can't do number-only operations without checking:
+id.toFixed()         // ❌ TypeScript error — could be string
+// You'd need: if (typeof id === "number") { id.toFixed() }</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Separate Variables</h4>
+              <pre><code class="language-typescript">const numericId = 5     // type: number (always)
+const stringId = "user-123" // type: string (always)
+// Each variable has a clear, stable type:
+numericId.toFixed()   // ✅ No issue
+stringId.toUpperCase() // ✅ No issue</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">Ex 3</span> <span class="ex-title">Refactor this to use separate variables</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This code reassigns <code>id</code> to different types. Refactor it to use two separate variables with clear types:</p>
+              <pre><code class="language-typescript">let id = 5
+console.log("Numeric ID:", id.toFixed(2))
+
+// ... later in code ...
+id = "user-123"
+console.log("String ID:", id.toUpperCase())</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Create <code>numericId</code> for the number and <code>stringId</code> for the string. Don't reuse the same variable.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">const numericId = 5
+console.log("Numeric ID:", numericId.toFixed(2))
+
+// ... later ...
+const stringId = "user-123"
+console.log("String ID:", stringId.toUpperCase())</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#exercises">Next: Practice Exercises →</a></span>
+      </div>
+
+      <!-- ===== SECTION 4: Practice Exercises ===== -->
+      <section id="exercises">
+        <h2>Practice Exercises</h2>
+        <p class="section-intro">Try each exercise before revealing the answer. Struggling with a problem is how you build real understanding.</p>
+
+        <!-- Exercise 1 -->
+        <details class="exercise">
+          <summary><span class="ex-number">1</span> <span class="ex-title">Add type annotations to this function</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>This function has implicit <code>any</code> — add proper annotations:</p>
+            <pre><code class="language-typescript">function greet(user) {
+  return "Hello, " + user.name
+}
+
+const result = greet({ name: "Ada", age: 30 })
+// console.log(result.toUpperCase())</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> What shape does <code>user</code> have? What does the function return (a string)?</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">interface User { name: string; age: number }
+function greet(user: User): string {
+  return "Hello, " + user.name
+}
+
+const result = greet({ name: "Ada", age: 30 })            // ✅
+console.log(result.toUpperCase())                         // ✅ "HELLO, ADA"</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 2 -->
+        <details class="exercise">
+          <summary><span class="ex-number">2</span> <span class="ex-title">What type does TypeScript infer here?</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>Without running any code, write the inferred type of each variable:</p>
+            <pre><code class="language-typescript">const count = 42
+const greeting = "Hello"
+const items = [1, 2, 3]
+const mixed = [1, "hello", true]
+const matrix = [[1, 2], [3, 4]]</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> TypeScript uses the simplest type that fits. Arrays with all same values get a homogeneous type; mixed values get a union.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">// count: number
+// greeting: "Hello" (literal string type, inferred from const)
+// items: number[]
+// mixed: (number | string | boolean)[]
+// matrix: number[][]
+
+// Bonus question: why is greeting a literal "Hello" and not just string?
+// Because of const declaration + TypeScript's literal narrowing!</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 3 -->
+        <details class="exercise">
+          <summary><span class="ex-number">3</span> <span class="ex-title">Predict the inferred type of a generic function call</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+          <div class="exercise-prompt">
+            <p>TypeScript infers generic types from the arguments you pass. What type does TypeScript infer for <code>T</code> in each call?</p>
+            <pre><code class="language-typescript">function first&lt;T&gt;(arr: T[]): T | undefined {
+  return arr[0];
+}
+
+// What is the inferred type of T in each call?
+const a = first([10, 20, 30]);
+const b = first(["hello", "world"]);
+const c = first([true, false]);
+const d = first([1, "mixed", true]);
+const e = first&lt;string&gt;([]);</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> TypeScript looks at the array elements to figure out what <code>T</code> is. For mixed arrays, it creates a union. For empty arrays, you must supply <code>T</code> explicitly.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">// a: T = number    → result: number | undefined
+// b: T = string    → result: string | undefined
+// c: T = boolean   → result: boolean | undefined
+// d: T = number | string | boolean  → result: (number | string | boolean) | undefined
+// e: T = string    → result: string | undefined (explicit generic needed for empty array)</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 4 -->
+        <details class="exercise">
+          <summary><span class="ex-number">4</span> <span class="ex-title">Use <code>as const</code> to make this array literal</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>This array of statuses is being used as a union of literal types, but TypeScript infers <code>string[]</code>. Fix it:</p>
+            <pre><code class="language-typescript">const statuses = ["idle", "loading", "success", "error"]
+
+// We want: type Status = "idle" | "loading" | "success" | "error"
+// But currently TypeScript sees statuses as string[]
+// TODO: Make TypeScript use the literal types</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>as const</code> on the array declaration. This tells TypeScript to treat values as their literal types and the array as readonly.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">const statuses = ["idle", "loading", "success", "error"] as const
+// TypeScript now sees: readonly ["idle", "loading", "success", "error"]
+
+// Extract the union type:
+type Status = typeof statuses[number]
+// Status = "idle" | "loading" | "success" | "error"
+
+// Now you can use it:
+function setStatus(s: Status) { ... }
+setStatus("loading")  // ✅
+setStatus("invalid")  // ❌ Error!</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+
+        <!-- Exercise 5 -->
+        <details class="exercise">
+          <summary><span class="ex-number">5</span> <span class="ex-title">Fix type-widening from reassignment</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <div class="exercise-prompt">
+            <p>This code causes a type error. Fix it without losing the two values:</p>
+            <pre><code class="language-typescript">let id = 5
+console.log(id.toFixed(2))   // ✅ works
+
+id = "user-123"
+console.log(id.toUpperCase()) // ✅ works now, but...
+
+id.toFixed() // ❌ Error! id is now number | string
+// TypeScript doesn't know which one id is</code></pre>
+          </div>
+          <div class="exercise-hint"><strong>Hint:</strong> Don't reuse the same variable for different types. Create separate variables with precise types.</div>
+          <div class="exercise-solution" hidden>
+            <pre><code class="language-typescript">const numericId = 5
+console.log(numericId.toFixed(2))   // ✅ works — always a number
+
+const stringId = "user-123"
+console.log(stringId.toUpperCase()) // ✅ works — always a string
+
+// No type confusion — each variable has exactly one type!</code></pre>
+            <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+          </div>
+          <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+        </details>
+      </section>
+
+      <!-- ===== SECTION NAV ===== -->
+      <div class="section-nav">
+        <span><a href="#exercises">← Practice Exercises</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <!-- ===== KEY TAKEAWAYS ===== -->
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>✏️ Annotations = Contracts</h4>
+            <p>Type annotations are explicit promises about what data your code expects and returns. Write them at function boundaries (parameters and return types) to let TypeScript catch mismatches early.</p>
+          </div>
+          <div class="card">
+            <h4>🔍 Inference = Context</h4>
+            <p>TypeScript reads your code like a human would — it infers types from context. Trust inference for local variables but annotate at module boundaries for clarity and safety.</p>
+          </div>
+          <div class="card">
+            <h4>⚠️ Watch for Widening</h4>
+            <p><code>let</code> variables widen their type each time you assign a different type. Use <code>const</code> for stable types or separate variables to avoid unexpected unions.</p>
+          </div>
+          <div class="card">
+            <h4>🚫 <code>unknown</code> over <code>any</code></h4>
+            <p>Never use <code>any</code> — it disables all type checking. Prefer <code>unknown</code> and narrow with type guards to keep your code safe.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDY NOTES & SOURCES ===== -->
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Quick-revision notes for this topic, plus where the material comes from.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-type-annotations.html">01 · Type Annotations</a></h4><p>Explicit types: syntax, boundaries, framework examples.</p></div>
+          <div class="card"><h4><a href="notes/02-type-inference.html">02 · Type Inference</a></h4><p>Best common type, contextual typing, generics, and where inference falls short.</p></div>
+          <div class="card"><h4><a href="notes/03-literal-types-and-widening.html">03 · Literal Types &amp; Widening</a></h4><p>Widening rules, non-widening literals, <code>as const</code>, and <code>satisfies</code>.</p></div>
+          <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Everything on one page — syntax tables, inferred types, narrowing toolkit.</p></div>
+          <div class="card"><h4><a href="../07-type-narrowing-and-type-guards/notes/01-narrowing-and-type-guards.html">Narrowing &amp; Type Guards</a></h4><p>unknown vs any, guards, predicates, discriminated unions, never. <em>(lives in the 07 topic folder)</em></p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <p>These notes are summaries in my own words — head to the originals for the full text and further reading.</p>
+        <ul>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/type-inference.html" target="_blank" rel="noopener">TypeScript Handbook — Type Inference</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html" target="_blank" rel="noopener">TypeScript Handbook — Narrowing</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-4.html#const-assertions" target="_blank" rel="noopener">TypeScript 3.4 — const assertions</a></li>
+          <li><a href="https://www.geeksforgeeks.org/typescript/typescript-type-annotations-and-type-inference/" target="_blank" rel="noopener">GeeksforGeeks — Type Annotations and Type Inference</a></li>
+          <li><a href="https://dev.to/jefersoneiji/understanding-type-annotations-and-type-inference-in-typescript-5cjp" target="_blank" rel="noopener">dev.to — Understanding Type Annotations and Type Inference</a></li>
+          <li><a href="https://www.zetcode.com/typescript/as-const/" target="_blank" rel="noopener">ZetCode — TypeScript as const: Const Assertions and Literal Types</a></li>
+          <li><a href="https://mariusschulz.com/blog/literal-type-widening-in-typescript" target="_blank" rel="noopener">Marius Schulz — Literal Type Widening in TypeScript</a></li>
+          <li><a href="https://suhailroushan.com/blog/typescript-type-inference" target="_blank" rel="noopener">Suhail Roushan — TypeScript Type Inference: A Practical Guide</a></li>
+          <li><a href="https://generalistprogrammer.com/tutorials/typescript-type-guards-complete-guide" target="_blank" rel="noopener">Generalist Programmer — Type Guards: Complete Guide</a></li>
+        </ul>
+      </section>
+
+      <!-- ===== FOOTER ===== -->
+      <!-- ===== TOPIC NAVIGATION ===== -->
+      <div class="section-nav">
+        <span></span>
+        <span><a href="../02-functions-and-type-annotations/index.html">02 · Functions &amp; Type Annotations →</a></span>
+      </div>
+
+      <footer>
+        <p>Reference: <a href="https://www.typescriptlang.org/docs/" target="_blank" rel="noopener">TypeScript Handbook</a> · <a href="#study-notes">Study notes</a> · Built with Pico.css & Prism.js</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+
+  <!-- Prism.js Core + Autoloader + Toolbar + Copy Button -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    // Configure Prism autoloader to find language grammars on CDN
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+
+  <!-- Custom JS -->
+  <script>
+    /* ─── Global Error Handler ─── */
+    window.addEventListener('error', function(e) {
+      console.warn('Non-critical error (interactive features may be limited):', e.message);
+    });
+
+    /* ─── Page Load Indicator ─── */
+    window.addEventListener('load', function() {
+      console.log('TypeScript Learning Guide loaded successfully');
+    });
+    (function themeManager() {
+      var toggle = document.getElementById('theme-toggle');
+      var prismLink = document.getElementById('prism-theme');
+      var root = document.documentElement;
+
+      function updatePrism(theme) {
+        prismLink.href = theme === 'dark'
+          ? 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css'
+          : 'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';
+      }
+
+      // Init from storage or system preference
+      var current = root.getAttribute('data-theme');
+      toggle.textContent = current === 'dark' ? '☀️' : '🌙';
+      updatePrism(current);
+
+      toggle.addEventListener('click', function() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        updatePrism(next);
+      });
+
+      // React to system theme changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('theme')) {
+          var next = e.matches ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+          updatePrism(next);
+        }
+      });
+    })();
+
+    /* ─── TOC Builder ─── */
+    (function buildTOC() {
+      var tocList = document.getElementById('tocList');
+      var sections = document.querySelectorAll('section[id], article[id]');
+
+      sections.forEach(function(section) {
+        var heading = section.querySelector('h2, h3');
+        if (!heading) return;
+
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + section.id;
+        a.textContent = heading.textContent;
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+
+      // Active section highlighting
+      var tocLinks = tocList.querySelectorAll('a');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(function(link) { link.classList.remove('active'); });
+            var activeLink = document.querySelector('.toc a[href="#' + entry.target.id + '"]');
+            if (activeLink) activeLink.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-80px 0px -50% 0px' });
+
+      sections.forEach(function(section) { observer.observe(section); });
+    })();
+
+    /* ─── mobile TOC toggle ─── */
+    (function() {
+      var btn = document.getElementById('tocToggle');
+      var nav = document.getElementById('tocNav');
+      if (!btn || !nav) return;
+      btn.addEventListener('click', function() {
+        nav.classList.toggle('open');
+      });
+    })();
+
+    /* ─── Accordion: Show/Hide Solutions ─── */
+    function showSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = false;
+      if (showBtn) showBtn.style.display = 'none';
+      if (hint) hint.style.display = 'none';
+    }
+
+    function hideSolution(btn) {
+      var exercise = btn.closest('.exercise');
+      var solution = exercise.querySelector('.exercise-solution');
+      var showBtn = exercise.querySelector('.btn-show');
+      var hint = exercise.querySelector('.exercise-hint');
+      solution.hidden = true;
+      if (showBtn) showBtn.style.display = '';
+      if (hint) hint.style.display = '';
+    }
+
+    /* ─── Progress Bar ─── */
+    (function() {
+      var bar = document.getElementById('progressBar');
+      var sections = document.querySelectorAll('section');
+      window.addEventListener('scroll', function() {
+        var scrollTop = window.scrollY;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        bar.style.width = progress + '%';
+        // Show/hide scroll-to-top button
+        var scrollBtn = document.getElementById('scrollTop');
+        if (scrollBtn) {
+          if (scrollTop > 400) {
+            scrollBtn.classList.add('visible');
+          } else {
+            scrollBtn.classList.remove('visible');
+          }
+        }
+      });
+    })();
+  </script>
+  <!-- Scroll to top button -->
+  <button id="scrollTop" class="scroll-top" aria-label="Scroll to top" title="Back to top">↑</button>
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Enums — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript enums: numeric, string, heterogeneous, const, ambient, and objects vs enums.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 03 · Arrays, Tuples &amp; Enums</a> · Notes</p>
+      <h1>Enums</h1>
+      <p class="subtitle">Named constants: numeric, string, const, and the const-object alternative</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">An enum names a set of related constants. Instead of scattering magic strings or numbers through your code, you define one named group and restrict choices to it. TypeScript offers numeric, string, heterogeneous, and <code>const</code> enums — plus ambient enums for describing existing shapes.</p>
+        <article>
+          <p>Unlike most TypeScript features, enums are <em>not</em> type-level only. They compile to real JavaScript objects that exist at runtime. That runtime footprint is the source of the long-running controversy around them (see "Objects vs Enums" below).</p>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"An enum is a menu of allowed cup sizes. You don't pass <code>2</code> or <code>"LARGE"</code> as a loose value — you pass <code>CupSize.LARGE</code>. The compiler knows the full menu, so anything off-menu is rejected."</p></div>
+          <div class="callout"><p>Enums are one of the few TypeScript features that are <em>not</em> erased at compile time. They generate runtime code — which is both their power (reverse mapping, bitwise flags) and their cost (bundle size, no tree-shaking).</p></div>
+        </article>
+      </section>
+
+      <section id="numeric">
+        <h2>Numeric Enums</h2>
+        <article>
+          <p>Numeric enums auto-increment from a starting value (default 0). Members can also be initialized to explicit numbers, and subsequent members auto-increment from there.</p>
+          <pre><code class="language-typescript">// Auto-increments from 0
+enum CupSize {
+  SMALL,   // 0
+  MEDIUM,  // 1
+  LARGE,   // 2
+}
+
+// Explicit starting number
+enum Status {
+  PENDING = 100,
+  SERVED,     // 101
+  CANCELLED,  // 102
+}
+
+let choice = CupSize.LARGE; // 2
+
+// Reverse mapping (numeric only): value → name
+let nameOfLarge = CupSize[2]; // "LARGE"</code></pre>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>⚠️ Values shift on insert</h4>
+              <pre><code class="language-typescript">enum Status {
+  PENDING,  // 0
+  SERVED,   // 1
+  CANCELLED // 2
+}
+// Insert a member...
+enum StatusV2 {
+  PENDING,   // 0
+  BREWING,   // 1  ← inserted
+  SERVED,    // 2  (was 1!)
+  CANCELLED  // 3  (was 2!)
+}
+// A stored record with value 1 now means BREWING.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Explicit numbers stay put</h4>
+              <pre><code class="language-typescript">enum Code {
+  OK = 200,
+  NOT_FOUND = 404,
+  SERVER_ERROR = 500,
+}
+// Inserting never shifts the others.</code></pre>
+            </div>
+          </div>
+          <div class="callout"><p>Numeric enums generate <em>reverse mappings</em> — <code>Enum[value]</code> returns the name. This doubles the object size but enables bidirectional lookup, which is valuable for APIs that accept both codes and names.</p></div>
+        </article>
+      </section>
+
+      <section id="string">
+        <h2>String Enums</h2>
+        <article>
+          <p>String enums require every member to be initialized with a string literal (or another string enum member). There's no auto-increment — but values stay stable and readable in logs and serialized output.</p>
+          <pre><code class="language-typescript">enum ChaiType {
+  MASALA = "MASALA",
+  GINGER = "GINGER",
+  LEMON = "LEMON",
+}
+
+function makeChai(type: ChaiType) {
+  console.log(`Making ${type}`); // logs "Making MASALA"
+}
+
+makeChai(ChaiType.MASALA); // ✅
+// makeChai("MASALA");     // ❌ raw string is NOT a ChaiType
+
+// String enums have NO reverse mapping — only forward lookup exists.</code></pre>
+          <p>String enums are the recommended default for application code: stable values, readable logs, clean JSON serialization, and exhaustiveness checking in <code>switch</code> statements.</p>
+        </article>
+      </section>
+
+      <section id="heterogeneous">
+        <h2>Heterogeneous &amp; Computed Members</h2>
+        <article>
+          <p>Enums <em>can</em> mix string and numeric members, but it's discouraged — mixed types make the enum hard to reason about.</p>
+          <pre><code class="language-typescript">// ⚠️ Heterogeneous — avoid
+enum RandomEnum {
+  ID = 1,
+  NAME = "chai",
+}</code></pre>
+          <p>Each member's value is either <em>constant</em> or <em>computed</em>. Constant members are evaluated at compile time (literals, references to prior constant members, simple arithmetic). Computed members (like <code>"123".length</code>) are evaluated at runtime.</p>
+          <pre><code class="language-typescript">enum FileAccess {
+  // constant members
+  None,
+  Read = 1 &lt;&lt; 1,
+  Write = 1 &lt;&lt; 2,
+  ReadWrite = Read | Write,
+  // computed member
+  G = "123".length,
+}</code></pre>
+          <h3>Union enums &amp; member types</h3>
+          <p>When all members are <em>literal</em> enum members (no computed values), each member also becomes a type, and the enum type becomes a union of its members. This enables exhaustiveness checks and member-specific assignments.</p>
+          <pre><code class="language-typescript">enum ShapeKind {
+  Circle,
+  Square,
+}
+
+interface Circle {
+  kind: ShapeKind.Circle; // only Circle
+  radius: number;
+}
+
+// Exhaustiveness: comparing E.Foo vs E.Bar is flagged as unintentional
+enum E { Foo, Bar }
+function f(x: E) {
+  if (x !== E.Foo || x !== E.Bar) {
+    // "This comparison appears to be unintentional..."
+  }
+}</code></pre>
+        </article>
+      </section>
+
+      <section id="const-enum">
+        <h2><code>const</code> Enums</h2>
+        <article>
+          <p>A <code>const enum</code> is completely removed at compile time — every reference is inlined as its literal value. No runtime object is generated.</p>
+          <pre><code class="language-typescript">const enum Direction {
+  Up,
+  Down,
+  Left,
+  Right,
+}
+
+let directions = [
+  Direction.Up,    // compiled to: 0
+  Direction.Down,  // compiled to: 1
+  Direction.Left,  // compiled to: 2
+  Direction.Right, // compiled to: 3
+];</code></pre>
+          <div class="callout"><p><strong>Const enum pitfalls:</strong> they break across module boundaries. If a library exports a <code>const enum</code>, consumers can't use it without <code>isolatedModules: false</code>, which breaks Babel and parallel compilation. Avoid <code>const</code> enums in shared/published code; use <code>preserveConstEnums</code> if you must.</p></div>
+        </article>
+      </section>
+
+      <section id="ambient">
+        <h2>Ambient Enums</h2>
+        <article>
+          <p>Ambient enums describe the shape of an already-existing enum (e.g., from a <code>.d.ts</code> file). Members without initializers are always considered <em>computed</em> — unlike regular enums.</p>
+          <pre><code class="language-typescript">declare enum Enum {
+  A = 1,
+  B,     // computed (not 2!)
+  C = 2,
+}</code></pre>
+          <p>Ambient enums are mainly used in type declarations for existing JavaScript libraries.</p>
+        </article>
+      </section>
+
+      <section id="objects-vs-enums">
+        <h2>Objects vs Enums</h2>
+        <article>
+          <p>In modern TypeScript, a <code>const</code> object with <code>as const</code> often replaces an enum. The object provides the same type safety with better tree-shaking and no reverse-mapping overhead.</p>
+          <pre><code class="language-typescript">// Enum
+const enum EDirection { Up, Down, Left, Right }
+
+// Equivalent const object
+const ODirection = {
+  Up: 0,
+  Down: 1,
+  Left: 2,
+  Right: 3,
+} as const;
+
+type Direction = typeof ODirection[keyof typeof ODirection];
+// 0 | 1 | 2 | 3</code></pre>
+          <p>When to use which:</p>
+          <ul>
+            <li><strong>Enums</strong> — when the runtime object adds value: reverse mapping (numeric), bitwise flags, or exact parity with an external contract.</li>
+            <li><strong>const objects</strong> — the default for shared code: better tree-shaking, clean JSON serialization, works across module boundaries.</li>
+            <li><strong>const enums</strong> — only in monolithic apps where all code compiles together; never in published libraries.</li>
+            <li><strong>String enums</strong> — when you need stable, readable values and exhaustiveness checking without the const-object boilerplate.</li>
+          </ul>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Numeric enum reordered</h4>
+              <pre><code class="language-typescript">enum Status {
+  PENDING,  // 0
+  SERVED,   // 1
+  CANCELLED // 2
+}
+// Insert BREWING → SERVED becomes 2, CANCELLED becomes 3
+// Stored "1" now means the wrong thing.</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ String enum stays stable</h4>
+              <pre><code class="language-typescript">enum Status {
+  PENDING = "PENDING",
+  SERVED = "SERVED",
+  CANCELLED = "CANCELLED",
+}
+// Insert anywhere — nothing shifts.
+// Values are readable in logs and JSON.</code></pre>
+            </div>
+          </div>
+          <div class="callout"><p>The enum controversy persists because enums generate real runtime code, violating the expectation that types disappear at compile time. Default to const objects for shared code; reach for enums only when their runtime behavior solves a concrete problem (reverse mapping, bitwise flags, external contract parity).</p></div>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-label vue">🟢 Vue 3 — String Enum for Prop Values</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+enum CupSize {
+  SMALL = "SMALL",
+  MEDIUM = "MEDIUM",
+  LARGE = "LARGE",
+}
+
+defineProps&lt;{ size: CupSize }&gt;();
+// &lt;ChaiCup size="SMALL" /&gt;         // ❌ raw string
+// &lt;ChaiCup :size="CupSize.SMALL" /&gt; // ✅
+&lt;/script&gt;</code></pre>
+          <div class="framework-label react">⚛️ React — Enum for Component Variants</div>
+          <pre><code class="language-tsx">enum CupSize {
+  SMALL = "SMALL",
+  MEDIUM = "MEDIUM",
+  LARGE = "LARGE",
+}
+
+function ChaiCup({ size }: { size: CupSize }) {
+  return &lt;span&gt;{size} cup&lt;/span&gt;;
+}
+
+&lt;ChaiCup size={CupSize.LARGE} /&gt;; // ✅</code></pre>
+        </article>
+      </section>
+
+      <section id="when">
+        <h2>When to Reach for an Enum</h2>
+        <ul>
+          <li>A fixed, named set of values: sizes, statuses, modes, directions.</li>
+          <li>String enums for stable, readable values (default choice among enums).</li>
+          <li>Numeric enums only for reverse mapping or bitwise flags.</li>
+          <li>Prefer const objects (<code>as const</code>) for shared/published code and module boundaries.</li>
+          <li>Avoid <code>const</code> enums in libraries; avoid heterogeneous enums entirely.</li>
+          <li>Remember enums generate runtime code — they are not erased like types.</li>
+        </ul>
+        <div class="mental-model"><h4>💡 Mental Model</h4><p>"An enum is a menu of allowed cup sizes. String enums are the safer menu because their values read clearly in logs and stay stable when members are added."</p></div>
+        <p>Next: <a href="04-cheatsheet.html">04 · Cheat Sheet</a> for a one-page reference.</p>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="02-tuples.html">← Tuples</a></span>
+        <span><a href="04-cheatsheet.html">Next: Cheat Sheet →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

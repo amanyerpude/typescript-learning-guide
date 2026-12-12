@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Union Types — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript union types: syntax, literal unions, assignment rules, the common-members-only law, unions of object shapes, null/undefined unions, and a unions-vs-intersections preview.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    .framework-label{font-size:.8rem;font-weight:600;margin:.5rem 0 .35rem}
+    .framework-label.vue{color:#41b883}
+    .framework-label.react{color:#61dafb}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 06 · Understanding Unions &amp; Any</a> · Notes</p>
+      <h1>Union Types</h1>
+      <p class="subtitle">One value, several possible shapes — and the rules that follow</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">A union type — <code>A | B</code> — says "this value is one of these, and nothing else." It is how TypeScript models things that genuinely come in more than one shape: an ID that is sometimes a number and sometimes a string, a setting with a fixed list of options, a result that is either data or an error.</p>
+        <article>
+          <p><strong>Recap:</strong> the <a href="../index.html">guide</a> introduced the pipe syntax, literal unions like <code>"idle" | "loading"</code>, and <code>ID = string | number</code>. This note goes finer — the exact rules the compiler applies once a value wears a union type: who may assign to it, which operations survive, and what changes when members are objects or nullable.</p>
+          <p>Imagine a chai stall menu. Today's pot is masala, ginger, or plain — one choice per order, never a blend. A union is that menu in type form: each value picks exactly one member at runtime, and the compiler only guarantees what is true of <em>every</em> option listed.</p>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"A union is a menu, not a smoothie. Each value is one listed item — you never get the blended average, so the compiler only promises what every item on the menu has in common."</p></div>
+          <div class="card-grid">
+            <div class="card"><h4>Models reality</h4><p>IDs, parse results, fetch states — real values vary. Unions describe the variation instead of pretending it away.</p></div>
+            <div class="card"><h4>Self-documenting</h4><p><code>size: "small" | "large"</code> tells every reader the exact legal values, no comments needed.</p></div>
+            <div class="card"><h4>Safer than <code>any</code></h4><p>A union still constrains; <code>any</code> doesn't. When tempted by <code>any</code>, ask which union would do the job.</p></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="syntax">
+        <h2>Syntax, Literals, and Aliases</h2>
+        <article>
+          <p>The pipe joins members of any kind — primitives, literals, object shapes, even other unions, which flatten automatically. In a multi-line union the pipe may lead every line, including the first. Two quieter rules: <strong>redundant members collapse</strong> (<code>string | "auto"</code> is just <code>string</code>, because the literal is subsumed), and <code>boolean</code> is itself the alias <code>true | false</code>.</p>
+          <pre><code class="language-typescript">type Size = "small" | "medium" | "large";   // literal union
+type ID = string | number;                   // type union
+type Mixed =
+  | string
+  | { label: string };                       // leading pipes are legal
+
+let s: Size = "small";   // ✅ one of the literals
+s = "jumbo";             // ❌ TS2322: "jumbo" is not on the menu</code></pre>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Missing parentheses change the meaning</h4>
+              <pre><code class="language-typescript">const a: string | number[] = ["a", 1]; // ❌
+// reads as "a string, or an array of numbers"
+
+const b: string[] | number[] = ["a", 1]; // ❌
+// every element must share one member type</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Parentheses put the union inside the element</h4>
+              <pre><code class="language-typescript">const a: (string | number)[] = ["a", 1]; // ✅
+// each element may be either kind
+
+const b: string[] | number[] = ["a"];    // ✅
+// the whole array is uniform — one kind or the other</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="assigning">
+        <h2>Assigning To and From a Union</h2>
+        <article>
+          <p>Assignability has a directional rule: <strong>a value joins a union if it fits at least one member</strong> — never all of them. Leaving a union is far stricter: a union-typed value may only be assigned to a narrower type after you have proved which member it holds (that proof is narrowing, whose deep dive lives in <a href="../../07-type-narrowing-and-type-guards/index.html">folder 07</a>).</p>
+          <table>
+            <thead><tr><th>Move</th><th>Rule</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>member → union</td><td>fits at least one member</td><td><code>"masala" → string | null</code> ✅</td></tr>
+              <tr><td>union → wider union</td><td>every source member fits some target member</td><td><code>"a" | "b" → string</code> ✅</td></tr>
+              <tr><td>union → single member</td><td>needs narrowing first</td><td><code>string | number → string</code> ❌ TS2322</td></tr>
+              <tr><td>object literal → union of shapes</td><td>must match one member; excess-property check spans the whole union</td><td>unknown key = ❌ TS2353</td></tr>
+            </tbody>
+          </table>
+          <pre><code class="language-typescript">let id: string | number = "chai-42";  // ✅ string fits
+id = 42;                              // ✅ number fits
+id = true;                            // ❌ fits no member
+
+const flavor: "masala" | "ginger" = "masala";
+let wide: string = flavor;            // ✅ widening is free
+let narrow: "masala" = wide;          // ❌ narrowing needs proof</code></pre>
+          <div class="callout"><p>Widening (literal → general) is free; narrowing (general → literal) demands evidence. That single asymmetry is why the whole narrowing chapter exists.</p></div>
+        </article>
+      </section>
+
+      <section id="operations">
+        <h2>What You May Do On a Union: Common Members Only</h2>
+        <article>
+          <p>With <code>string | number</code>, only operations valid for <em>every</em> member compile. <code>toString()</code> exists on both; <code>toUpperCase()</code> exists only on strings, so it fails. The handbook's framing: a union takes the union of the values but the <em>intersection</em> of the capabilities — in a room where everyone wears a hat, the only safe claim is "someone here is wearing a hat."</p>
+          <pre><code class="language-typescript">function printId(id: string | number) {
+  console.log(`ID: ${id}`);        // ✅ interpolation works on both
+  id.toString();                   // ✅ common member
+  // id.toUpperCase();            // ❌ TS2339: not on number
+  // id.toFixed(0);               // ❌ TS2339: not on string
+}</code></pre>
+          <table>
+            <thead><tr><th>Operation on <code>string | number</code></th><th>Verdict</th></tr></thead>
+            <tbody>
+              <tr><td><code>id.toString()</code>, <code>`${id}`</code></td><td>✅ common to every member</td></tr>
+              <tr><td><code>id.toUpperCase()</code></td><td>❌ string-only</td></tr>
+              <tr><td><code>id.toFixed(2)</code></td><td>❌ number-only</td></tr>
+              <tr><td><code>id.length</code></td><td>❌ number has no <code>length</code></td></tr>
+            </tbody>
+          </table>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Reaching for a member-specific operation</h4>
+              <pre><code class="language-typescript">function shout(id: string | number) {
+  return id.toUpperCase(); // ❌ TS2339 — id might be a number
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Common member, or prove the branch</h4>
+              <pre><code class="language-typescript">function shout(id: string | number) {
+  return id.toString().toUpperCase(); // ✅ toString is common
+  // typeof narrowing unlocks the rest — folder 07's deep dive
+}</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="objects">
+        <h2>Unions of Object Shapes</h2>
+        <article>
+          <p>Unions shine with objects — and the common-members law bites hardest there. A union of two shapes exposes only the properties <em>every</em> shape carries; branch-specific fields stay locked until you prove which shape you hold. And a union never <em>merges</em> its members: <code>{a} | {b}</code> is "a's fields or b's fields", never both at once.</p>
+          <pre><code class="language-typescript">type OrderLine =
+  | { kind: "cup"; size: "small" | "large" }
+  | { kind: "bag"; grams: number };
+
+function describe(line: OrderLine): string {
+  return line.kind;           // ✅ kind exists on both members
+  // line.size;              // ❌ TS2339 — bags have no size
+  // line.grams;             // ❌ TS2339 — cups have no grams
+}</code></pre>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"A union of objects is a box of differently-shaped parcels. You may read the shipping label every parcel shares; to open a parcel-specific compartment you must first identify which parcel you hold."</p></div>
+          <div class="callout"><p>Watch the tag: a property typed plain <code>string</code> cannot single out a branch — only <em>literal</em> tags can. That is exactly the problem the next note's discriminated unions solve.</p></div>
+        </article>
+      </section>
+
+      <section id="nullable">
+        <h2>Unions with null and undefined</h2>
+        <article>
+          <p>Under <code>strictNullChecks</code>, <code>null</code> and <code>undefined</code> are ordinary union members: <code>string | null</code> means "a string, or a deliberate nothing." Optional properties (<code>?</code>) are shorthand for <code>| undefined</code> — related to, but not identical with, a property whose type mentions <code>undefined</code> explicitly.</p>
+          <table>
+            <thead><tr><th>Declaration</th><th>Key may be…</th><th>Value may be…</th></tr></thead>
+            <tbody>
+              <tr><td><code>nickname?: string</code></td><td>omitted</td><td><code>string | undefined</code></td></tr>
+              <tr><td><code>website: string | undefined</code></td><td>must exist</td><td><code>string | undefined</code></td></tr>
+              <tr><td><code>manager: string | null</code></td><td>must exist</td><td><code>string | null</code></td></tr>
+            </tbody>
+          </table>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ <code>||</code> eats valid falsy values</h4>
+              <pre><code class="language-typescript">function price(cups: number | undefined) {
+  return cups || 1;   // cups = 0 → 1. Wrong!
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ <code>??</code> replaces only null/undefined</h4>
+              <pre><code class="language-typescript">function price(cups: number | undefined) {
+  return cups ?? 1;   // 0 stays 0; only nullish falls back
+}</code></pre>
+            </div>
+          </div>
+          <div class="callout"><p>The non-null assertion <code>x!</code> strips <code>null | undefined</code> without any check — an assertion, not a proof (folder 09). Until then, prefer <code>??</code>, <code>?.</code>, or an explicit test. And never disable <code>strictNullChecks</code> to make null "go away"; it only makes the crashes silent.</p></div>
+        </article>
+      </section>
+
+      <section id="intersections">
+        <h2>Preview: Unions vs Intersections</h2>
+        <article>
+          <p>The pipe's cousin is the ampersand. A union asks for <em>one</em> member to match; an intersection demands <em>all</em> members at once. As sets of values: a union contains everything either side holds, an intersection only what both share.</p>
+          <pre><code class="language-typescript">type Named = { name: string };
+type Aged = { age: number };
+
+const either: Named | Aged = { age: 30 };              // ✅ one member fits
+const both: Named &amp; Aged = { name: "Ada", age: 30 };   // ✅ all required
+// const bad: Named &amp; Aged = { name: "Ada" };          // ❌ age missing</code></pre>
+          <p>Reach for a union when a value arrives in <em>different forms</em> and the code branches on the form; reach for an intersection when <em>stacking requirements</em> on one object. Folders 05 and 08 build on both.</p>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Union Ref and Mixed Arrays</div>
+            <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { ref } from 'vue'
+
+// A quantity field: numeric input, or a quick typed string
+const quantity = ref&lt;string | number&gt;(2)
+
+// Only common members are callable without narrowing
+function show(q: string | number) {
+  console.log(q.toString()) // ✅ toString exists on both
+}
+
+// Parens matter: a mixed log of additions
+const history: (string | number)[] = ['masala', 2, 'ginger', 4]
+// const uniform: string[] | number[] = ['masala', 2] // ❌ mixed
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;input v-model="quantity" placeholder="cups" /&gt;
+&lt;/template&gt;</code></pre>
+          </div>
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Literal Union State</div>
+            <pre><code class="language-tsx">import { useState } from 'react'
+
+type TeaSize = 'small' | 'large'
+
+function ChaiForm() {
+  const [size, setSize] = useState&lt;TeaSize&gt;('small')
+  const [cups, setCups] = useState&lt;string | number&gt;(1)
+
+  return (
+    &lt;form&gt;
+      &lt;select
+        value={size}
+        onChange={(e) =&gt; {
+          const v = e.target.value
+          // prove the literal before assigning — no cast needed
+          if (v === 'small' || v === 'large') setSize(v)
+        }}
+      &gt;
+        &lt;option value="small"&gt;Small&lt;/option&gt;
+        &lt;option value="large"&gt;Large&lt;/option&gt;
+      &lt;/select&gt;
+      &lt;input value={String(cups)} onChange={(e) =&gt; setCups(e.target.value)} /&gt;
+    &lt;/form&gt;
+  )
+}</code></pre>
+          </div>
+        </article>
+      </section>
+
+      <section id="mistakes">
+        <h2>Common Mistakes</h2>
+        <article>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ A union so broad it is <code>any</code> in disguise</h4>
+              <pre><code class="language-typescript">type Anything = string | number | boolean | null | undefined
+
+function describe(v: Anything) {
+  // Only members shared by ALL five survive — toString, basically.
+  // You have rebuilt `any` with extra steps.
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Narrow to the values that actually occur</h4>
+              <pre><code class="language-typescript">type Size = "small" | "large"
+
+function describe(size: Size) {
+  // The compiler knows the exact menu; misspellings fail.
+}</code></pre>
+            </div>
+          </div>
+          <ul>
+            <li><strong>Too-broad unions</strong> — if every primitive is a member, the common-members law leaves you almost nothing (the guide's first gotcha, now with the mechanism).</li>
+            <li><strong>Forgotten parentheses</strong> — <code>string | number[]</code> is "a string, or an array of numbers", not a mixed array.</li>
+            <li><strong>Merged-object thinking</strong> — union members never combine; access only what all members share.</li>
+            <li><strong>Subsumption surprises</strong> — <code>"auto" | string</code> collapses to <code>string</code>; the literal silently disappears.</li>
+            <li><strong>Optional vs <code>| undefined</code></strong> — <code>?</code> also permits omitting the key; an explicit union does not.</li>
+          </ul>
+          <p><strong>Up next:</strong> object unions obey the common-members law, so branch-specific fields stay locked away — until every member carries the same literal tag. The next note shows how that one trick, the discriminated union, unlocks safe branching and exhaustive checking.</p>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="../index.html">← Guide</a></span>
+        <span><a href="02-discriminated-unions.html">Next: Discriminated Unions →</a></span>
+      </div>
+
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

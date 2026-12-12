@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · any &amp; Its Alternatives — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript any and unknown: the escape hatch, propagation, type guards, and safer alternatives.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 06 · Understanding Unions &amp; Any</a> · Notes</p>
+      <h1>any &amp; Its Alternatives</h1>
+      <p class="subtitle">The escape hatch, its contagion, and the safer doors</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede"><code>any</code> is TypeScript's "I give up" type — it turns off all type checking on a value. The safer alternative is <code>unknown</code>, which forces you to prove the type before using it. This note covers why <code>any</code> is dangerous, how it propagates, and how to replace it.</p>
+        <article>
+          <p><strong>Recap:</strong> <a href="02-discriminated-unions.html">note 02</a> showed tagged unions making data safe by construction. But not every value arrives structured — API responses, <code>JSON.parse</code>, user input. This note is about the value that arrives with no shape at all.</p>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"<code>any</code> is like taking the 'skip' button on a test — you get no feedback on whether you're right or wrong. <code>unknown</code> is like writing out your work — TypeScript checks every step before giving you the answer."</p></div>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ <code>any</code> — no safety</h4>
+              <pre><code class="language-typescript">function parse(data: any) {
+  return data.foo.bar.baz; // No compile error!
+  // Crashes at runtime if data is wrong shape
+}</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ <code>unknown</code> — safe</h4>
+              <pre><code class="language-typescript">function parse(data: unknown) {
+  if (
+    typeof data === "object" && data !== null &&
+    "foo" in data
+  ) {
+    const obj = data as Record&lt;string, unknown&gt;;
+    if (typeof obj.foo === "object" && obj.foo !== null &&
+        "bar" in obj.foo) {
+      return (obj.foo as any).baz;
+    }
+  }
+  throw new Error("Invalid shape");
+}</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="propagation">
+        <h2>How <code>any</code> Propagates</h2>
+        <article>
+          <p><code>any</code> is contagious — if a function parameter or API response is typed as <code>any</code>, every value derived from it also becomes <code>any</code>. You lose type checking everywhere downstream. This is why a single <code>any</code> at the boundary can silently disable safety across your entire codebase.</p>
+          <pre><code class="language-typescript">// ❌ any infects everything it touches
+const data: any = await fetch("/api/user").then(r => r.json());
+const name: string = data.name;  // No error even if data is wrong
+console.log(name.toUpperCase()); // Crashes at runtime if name is undefined
+
+// ✅ unknown forces narrowing
+const data: unknown = await fetch("/api/user").then(r => r.json());
+// const name: string = data.name; // ❌ Error: Object is of type 'unknown'</code></pre>
+          <div class="callout"><p>With <code>noImplicitAny</code> (part of <code>strict</code>), unannotated parameters error instead of silently becoming <code>any</code>. Turn on <code>strict</code> and let the compiler refuse the escape hatch.</p></div>
+          <table>
+            <thead><tr><th>Starting type</th><th>Accessing <code>.foo</code></th><th>Assignable to <code>string</code>?</th></tr></thead>
+            <tbody>
+              <tr><td><code>any</code></td><td>✅ (returns <code>any</code>)</td><td>✅ (no check)</td></tr>
+              <tr><td><code>unknown</code></td><td>❌ (must narrow first)</td><td>❌ (must narrow first)</td></tr>
+              <tr><td><code>never</code></td><td>❌ (no values exist)</td><td>❌</td></tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+
+      <section id="type-guards">
+        <h2>Type Guards and Predicates</h2>
+        <article>
+          <p>A <strong>type guard</strong> is a runtime check that TypeScript recognizes as narrowing the type. Built-in guards: <code>typeof</code>, <code>instanceof</code>, <code>in</code>, <code>Array.isArray</code>. Custom guards use a <strong>type predicate</strong> — <code>obj is Foo</code> — to tell the compiler "if this returns true, the value is Foo."</p>
+          <pre><code class="language-typescript">// Built-in guards
+function process(value: string | number) {
+  if (typeof value === "string") {
+    return value.toUpperCase(); // ✅ narrowed to string
+  }
+  return value.toFixed(2);     // ✅ narrowed to number
+}
+
+// Custom type guard with a predicate
+interface User { id: number; name: string }
+
+function isUser(data: unknown): data is User {
+  return (
+    typeof data === "object" && data !== null &&
+    "id" in data && typeof (data as any).id === "number" &&
+    "name" in data && typeof (data as any).name === "string"
+  );
+}
+
+async function getUser(): Promise&lt;User&gt; {
+  const res = await fetch("/api/user");
+  const data: unknown = await res.json();
+
+  if (isUser(data)) {
+    return data;  // ✅ Narrowed to User
+  }
+  throw new Error("Invalid user data");
+}</code></pre>
+          <div class="callout"><p>Type predicates (<code>obj is Foo</code>) are the bridge between <code>unknown</code> and your domain types. They encapsulate validation logic so callers don't repeat it.</p></div>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-label vue">🟢 Vue 3 — Prefer Typed Emits over <code>any</code></div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+// ❌ Avoid: untyped emits
+// const emit = defineEmits(['update'])
+
+// ✅ Prefer: typed emits with union
+const emit = defineEmits&lt;{
+  (e: 'update', value: string | number): void
+  (e: 'submit', payload: { id: number; data: string }): void
+}&gt;()
+
+emit('update', 42)       // ✅ OK
+emit('update', true)     // ❌ Error: boolean not allowed
+emit('submit', { id: 1, data: 'hello' }) // ✅
+&lt;/script&gt;</code></pre>
+          <div class="framework-label react">⚛️ React — Avoid <code>any</code> in State</div>
+          <pre><code class="language-tsx">// ❌ Avoid: any in state
+// const [data, setData] = useState&lt;any&gt;(null);
+
+// ✅ Prefer: typed state
+interface User { id: number; name: string }
+const [data, setData] = useState&lt;User | null&gt;(null);
+
+// Or for truly unknown data, use unknown:
+const [raw, setRaw] = useState&lt;unknown&gt;(null);
+// Narrow before use:
+if (raw && typeof raw === "object" && "id" in raw) {
+  console.log((raw as User).id); // Safe after narrowing
+}</code></pre>
+        </article>
+      </section>
+
+      <section id="when">
+        <h2>When to Use What</h2>
+        <ul>
+          <li><strong><code>any</code></strong> — almost never. Only as a last resort for interop with untyped JS.</li>
+          <li><strong><code>unknown</code></strong> — default for external data (APIs, <code>JSON.parse</code>, user input). Forces validation.</li>
+          <li><strong>Union types</strong> — when you know the possible shapes (<code>"loading" | "success" | "error"</code>).</li>
+          <li><strong>Type guards</strong> — encapsulate validation logic for reuse.</li>
+          <li><strong>Schema libraries</strong> (Zod, io-ts) — for production validation at boundaries.</li>
+        </ul>
+        <div class="mental-model"><h4>💡 Mental Model</h4><p>"<code>any</code> trusts blindly; <code>unknown</code> demands proof. Unions document what's possible; guards provide the proof."</p></div>
+        <p>Next: <a href="04-cheatsheet.html">04 · Cheat Sheet</a> for a one-page reference.</p>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="02-discriminated-unions.html">← Discriminated Unions</a></span>
+        <span><a href="04-cheatsheet.html">Next: Cheat Sheet →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

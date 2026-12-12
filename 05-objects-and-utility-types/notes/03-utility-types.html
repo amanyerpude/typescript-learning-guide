@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Utility Types — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript utility types: Partial, Required, Readonly, Pick, Omit, Record, Exclude, Extract, NonNullable, and more.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 05 · Objects &amp; Utility Types</a> · Notes</p>
+      <h1>Utility Types</h1>
+      <p class="subtitle">Transforming one base type into many views</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">TypeScript ships with built-in <strong>utility types</strong> that transform an existing object type into a new one. Instead of redeclaring a shape for every operation (update, submit, summary, public view), you derive it from one base type. The four you'll use daily are <code>Partial</code>, <code>Required</code>, <code>Pick</code>, and <code>Omit</code>.</p>
+        <article>
+          <p>These utilities are lenses over a single base shape. <code>Partial</code> makes every property optional (for updates). <code>Required</code> makes every property mandatory (for submissions). <code>Pick</code> selects a subset of keys (for compact views). <code>Omit</code> removes keys (for hiding secrets). They compose — you can nest them: <code>Partial&lt;Pick&lt;Chai, "name" | "price"&gt;&gt;</code>.</p>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"Utility types are lenses over one base shape. <code>Partial</code> is the 'maybe' lens — everything becomes optional. <code>Required</code> is the 'must have all' lens. <code>Pick</code> is a highlighter — circle only the keys you want. <code>Omit</code> is redaction — black out the keys you don't."</p></div>
+        </article>
+      </section>
+
+      <section id="partial-required">
+        <h2><code>Partial</code> and <code>Required</code></h2>
+        <article>
+          <p><code>Partial&lt;T&gt;</code> makes every property optional — perfect for update endpoints where only changed fields are sent. <code>Required&lt;T&gt;</code> is the opposite: it makes every property mandatory, even ones you marked with <code>?</code>.</p>
+          <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean };
+
+// A) Partial<T> — every property optional
+function updateTea(updates: Partial&lt;Chai&gt;) {
+  console.log("Updating:", updates);
+}
+updateTea({ price: 25 });   // ✅ partial update
+updateTea({});              // ⚠️ valid too — empty object allowed
+
+// B) Required<T> — every property mandatory
+type ChaiOrder = { name?: string; quantity?: number };
+function placeOrder(order: Required&lt;ChaiOrder&gt;) { /* ... */ }
+placeOrder({ name: "Masala Chai", quantity: 2 }); // ✅ both required
+// placeOrder({ name: "Masala Chai" }); // ❌ Missing 'quantity'</code></pre>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>⚠️ <code>Partial</code> allows empty objects</h4>
+              <pre><code class="language-typescript">type Chai = { name: string; price: number };
+
+function updateTea(updates: Partial&lt;Chai&gt;) {
+  // ❌ price may be undefined — TS warns
+  // console.log(updates.price.toFixed());
+}
+updateTea({}); // ⚠️ compiles — no fields at all</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Guard before using</h4>
+              <pre><code class="language-typescript">function updateTea(updates: Partial&lt;Chai&gt;) {
+  const price = updates.price ?? 0;
+  console.log(price.toFixed()); // ✅ safe
+}
+updateTea({});          // "0.00" — safe
+updateTea({ price: 25 }); // "25.00" — safe</code></pre>
+            </div>
+          </div>
+          <div class="callout"><p><code>Required</code> overrides your <code>?</code> marks — it makes <em>everything</em> mandatory. If you wanted them optional, don't use <code>Required</code>; pass the original type directly.</p></div>
+        </article>
+      </section>
+
+      <section id="pick-omit">
+        <h2><code>Pick</code> and <code>Omit</code></h2>
+        <article>
+          <p><code>Pick&lt;T, K&gt;</code> selects a subset of keys from <code>T</code>. <code>Omit&lt;T, K&gt;</code> is the opposite — it removes keys. Both derive a new type from the base without rewriting fields.</p>
+          <pre><code class="language-typescript">type Chai = {
+  name: string;
+  price: number;
+  isHot: boolean;
+  secretIngredient: string;
+};
+
+// Pick — keep only the keys you want
+type BasicChaiInfo = Pick&lt;Chai, "name" | "price"&gt;;
+const info: BasicChaiInfo = { name: "Lemon Tea", price: 30 }; // ✅
+
+// Omit — remove the keys you don't want
+type PublicChai = Omit&lt;Chai, "secretIngredient"&gt;;
+const publicTea: PublicChai = { name: "Special", price: 20, isHot: true }; // ✅
+
+// Compose them: Partial of a picked subset
+type UpdateView = Partial&lt;Pick&lt;Chai, "name" | "price"&gt;&gt;;
+// = { name?: string; price?: number }</code></pre>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Rewriting the shape by hand</h4>
+              <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean; secret: string };
+
+// Redundant — duplicates fields, drifts from base
+type PublicChai = { name: string; price: number; isHot: boolean };</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Derive from the base</h4>
+              <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean; secret: string };
+
+// Single source of truth — Omit keeps it in sync
+type PublicChai = Omit&lt;Chai, "secret"&gt;;</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="more-utilities">
+        <h2>More Utility Types</h2>
+        <article>
+          <p>Beyond the big four, TypeScript ships several more utilities worth knowing:</p>
+          <table>
+            <thead><tr><th>Utility</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>Readonly&lt;T&gt;</code></td><td>Makes all properties readonly</td></tr>
+              <tr><td><code>Record&lt;K, V&gt;</code></td><td>Object type with keys <code>K</code> and values <code>V</code></td></tr>
+              <tr><td><code>Exclude&lt;U, E&gt;</code></td><td>Removes types from a union assignable to <code>E</code></td></tr>
+              <tr><td><code>Extract&lt;U, E&gt;</code></td><td>Keeps only types from <code>U</code> assignable to <code>E</code></td></tr>
+              <tr><td><code>NonNullable&lt;T&gt;</code></td><td>Removes <code>null</code> and <code>undefined</code> from <code>T</code></td></tr>
+              <tr><td><code>ReturnType&lt;F&gt;</code></td><td>The return type of function <code>F</code></td></tr>
+              <tr><td><code>Parameters&lt;F&gt;</code></td><td>Tuple of parameter types of <code>F</code></td></tr>
+              <tr><td><code>Awaited&lt;T&gt;</code></td><td>Unwraps <code>Promise</code>s recursively</td></tr>
+            </tbody>
+          </table>
+          <pre><code class="language-typescript">// Record — dictionary-style object
+type CatName = "miffy" | "boris";
+interface CatInfo { age: number; breed: string; }
+const cats: Record&lt;CatName, CatInfo&gt; = {
+  miffy: { age: 10, breed: "Persian" },
+  boris: { age: 5, breed: "Maine Coon" },
+};
+
+// Exclude / Extract — union filtering
+type T0 = Exclude&lt;"a" | "b" | "c", "a"&gt;;  // "b" | "c"
+type T1 = Extract&lt;"a" | "b" | "c", "a" | "f"&gt;; // "a"
+
+// NonNullable — strip null/undefined
+type T2 = NonNullable&lt;string | null | undefined&gt;; // string
+
+// ReturnType / Parameters — derive from functions
+function fetchUser(id: number): Promise&lt;{ name: string }&gt; { /* ... */ }
+type User = Awaited&lt;ReturnType&lt;typeof fetchUser&gt;&gt;; // { name: string }
+type Args = Parameters&lt;typeof fetchUser&gt;; // [id: number]</code></pre>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-label vue">🟢 Vue 3 — <code>Partial</code> for Edit Forms</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+type Chai = { name: string; price: number; isHot: boolean };
+
+// Partial lets a form submit only the changed fields
+function updateChai(updates: Partial&lt;Chai&gt;) {
+  Object.assign(chai, updates)
+}
+
+const chai = reactive&lt;Chai&gt;({ name: "Masala", price: 20, isHot: true })
+
+updateChai({ price: 25 })        // ✅ only price changes
+// updateChai({ price: "25" })   // ❌ wrong type
+&lt;/script&gt;</code></pre>
+          <div class="framework-label react">⚛️ React — <code>Pick</code> &amp; <code>Omit</code> for Props</div>
+          <pre><code class="language-tsx">type Chai = {
+  name: string;
+  price: number;
+  isHot: boolean;
+  secretIngredient: string;
+};
+
+// Only show a subset in a compact badge
+type ChaiBadgeProps = Pick&lt;Chai, "name" | "price"&gt;;
+function ChaiBadge({ name, price }: ChaiBadgeProps) {
+  return &lt;span&gt;{name}: ₹{price}&lt;/span&gt;;
+}
+
+// Hide the secret when creating a public view
+type PublicChai = Omit&lt;Chai, "secretIngredient"&gt;;</code></pre>
+        </article>
+      </section>
+
+      <section id="when">
+        <h2>When to Reach for Utility Types</h2>
+        <ul>
+          <li><code>Partial</code> — update endpoints, edit forms, partial state updates.</li>
+          <li><code>Required</code> — final submission, validation that all fields are present.</li>
+          <li><code>Pick</code> — compact summaries, minimal prop interfaces.</li>
+          <li><code>Omit</code> — public views, stripping secrets or internal fields.</li>
+          <li><code>Record</code> — dictionaries keyed by a union of strings.</li>
+          <li><code>Exclude</code>/<code>Extract</code> — filtering unions.</li>
+          <li><code>NonNullable</code> — stripping <code>null</code>/<code>undefined</code> after a check.</li>
+          <li><code>ReturnType</code>/<code>Parameters</code> — deriving types from functions (e.g., API handlers).</li>
+          <li>Compose them: <code>Partial&lt;Pick&lt;Chai, "name" | "price"&gt;&gt;</code>.</li>
+        </ul>
+        <div class="mental-model"><h4>💡 Mental Model</h4><p>"Utility types are lenses — transform the base shape instead of redeclaring it. One source of truth, many views."</p></div>
+        <p>Next: <a href="04-keyof-typeof-and-advanced-utilities.html">04 · keyof, typeof &amp; Advanced Utilities</a> for the operators behind the toolkit.</p>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="02-structural-typing.html">← Structural Typing</a></span>
+        <span><a href="04-keyof-typeof-and-advanced-utilities.html">Next: keyof, typeof &amp; Advanced Utilities →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Type vs Interface — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript type aliases vs interfaces: differences, extends vs intersection, declaration merging, performance, error messages.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 04 · Types &amp; Interfaces</a> · Notes</p>
+      <h1>Type vs Interface</h1>
+      <p class="subtitle">The head-to-head comparison</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+      <section id="idea">
+        <h2>The Idea</h2>
+        <p class="lede">For plain object shapes, <code>type</code> and <code>interface</code> are nearly identical — both describe the same shape and both work as prop types. The differences live in what each can express, how they extend, and how they behave with classes and declaration merging.</p>
+        <article>
+          <p>The question "type or interface?" has a boring but honest answer: for objects, it's mostly preference. The real differences are at the edges — unions, primitives, and tuples need <code>type</code>; declaration merging and <code>implements</code> need <code>interface</code>. This note maps those edges.</p>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"Think of <code>interface</code> as a tool specialized for object shapes and classes — it merges and extends cleanly. <code>type</code> is the generalist that can also express unions, tuples, and primitives. When in doubt for object contracts, an interface is a safe default."</p></div>
+        </article>
+      </section>
+
+      <section id="differences">
+        <h2>The Differences That Matter</h2>
+        <article>
+          <table>
+            <thead><tr><th>Feature</th><th><code>interface</code></th><th><code>type</code></th></tr></thead>
+            <tbody>
+              <tr><td>Object shapes</td><td>✅</td><td>✅</td></tr>
+              <tr><td>Unions / primitives / tuples</td><td>❌</td><td>✅</td></tr>
+              <tr><td>Declaration merging</td><td>✅</td><td>❌</td></tr>
+              <tr><td><code>extends</code> / <code>implements</code></td><td>✅</td><td>via <code>&amp;</code> (no implements)</td></tr>
+              <tr><td>Mapped / conditional types</td><td>❌</td><td>✅</td></tr>
+              <tr><td>Error-message naming</td><td>always named</td><td>may be inlined</td></tr>
+              <tr><td>Compiler performance</td><td>faster (large codebases)</td><td>slower with intersections</td></tr>
+            </tbody>
+          </table>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>⚠️ Interfaces Don't Merge with <code>type</code></h4>
+              <pre><code class="language-typescript">// Interfaces MERGE (declare twice → combined)
+interface Order { tea: string }
+interface Order { sugar: number }
+// Result: Order = { tea: string; sugar: number }
+
+// Types DO NOT merge — this errors
+type Brew = { tea: string }
+type Brew = { sugar: number } // ❌ Duplicate identifier 'Brew'</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Types Express What Interfaces Can't</h4>
+              <pre><code class="language-typescript">// A type can be a union — an interface cannot
+type TeaType = 'masala' | 'ginger' | 'lemon';
+
+// A type can be a primitive
+type Name = string;
+
+// An interface must describe an object shape
+// interface TeaType = 'masala' | 'ginger'; // ❌ Invalid</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="extending">
+        <h2>Extending: <code>extends</code> vs <code>&amp;</code></h2>
+        <article>
+          <p>An interface extends with <code>extends</code>; a type composes with the intersection operator <code>&amp;</code>. Both require all properties from both shapes. Interfaces also support multiple inheritance; types do it with multiple <code>&amp;</code>.</p>
+          <pre><code class="language-typescript">// Interface extends an interface
+interface BaseChai { teaLeaves: number }
+interface MasalaChai extends BaseChai { masala: number }
+// MasalaChai = { teaLeaves: number; masala: number }
+
+// Type combines shapes with intersection
+type BaseChaiT = { teaLeaves: number };
+type ExtraIngredientT = { masala: number };
+type MasalaChaiT = BaseChaiT &amp; ExtraIngredientT;
+
+// Both require ALL properties to be present
+const chai: MasalaChaiT = {
+  teaLeaves: 2,
+  masala: 1, // ✅ both present
+};
+// const incomplete: MasalaChaiT = { teaLeaves: 2 }; // ❌ Missing 'masala'</code></pre>
+          <div class="callout"><p><strong>Conflict handling differs:</strong> if two interfaces share a property with incompatible types, TypeScript errors. If two types are intersected with incompatible properties, the result is <code>never</code> (the property becomes unusable). Interfaces are stricter and safer here.</p></div>
+          <pre><code class="language-typescript">// Interface conflict → error at declaration
+interface Person { name: string; }
+interface Person { name: number; } // ❌ conflicting types
+
+// Intersection conflict → compiles, but property is never
+type Staff = { name: string } &amp; { name: number };
+declare const staffer: Staff;
+// staffer.name is 'never' — unusable</code></pre>
+        </article>
+      </section>
+
+      <section id="performance">
+        <h2>Performance &amp; Error Messages</h2>
+        <article>
+          <p>On large codebases, interfaces are measurably faster for the compiler than type aliases with intersections. Interfaces are also <em>always named</em> in error messages, while type aliases may sometimes be inlined, making errors harder to read.</p>
+          <div class="card-grid">
+            <div class="card"><h4>Interfaces</h4><p>Faster type-checking on large codebases; always named in errors; cacheable by the compiler.</p></div>
+            <div class="card"><h4>Type aliases</h4><p>More flexible (unions, primitives, tuples, mapped types); may be inlined in error messages; slower with deep intersections.</p></div>
+          </div>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"Interfaces are cacheable blueprints the compiler can reuse; type aliases with intersections are computed on demand. For hot paths in big projects, prefer interfaces."</p></div>
+        </article>
+      </section>
+
+      <section id="decision">
+        <h2>The Decision Rule</h2>
+        <article>
+          <ul>
+            <li><strong>Default to <code>interface</code></strong> for object shapes — especially props, state, and class contracts.</li>
+            <li><strong>Use <code>type</code></strong> when you need unions, literals, primitives, tuples, or mapped/conditional types.</li>
+            <li><strong>Use <code>interface</code></strong> when you need declaration merging or <code>class implements</code>.</li>
+            <li><strong>Use <code>type</code></strong> for composing shapes with <code>&amp;</code> when <code>extends</code> isn't available.</li>
+            <li>For a codebase, pick one as the default and be consistent — mixing is fine, but a convention reduces churn.</li>
+          </ul>
+          <div class="callout"><p>There's no wrong answer for plain objects. The TypeScript team's heuristic: use <code>interface</code> until you need a feature only <code>type</code> provides.</p></div>
+        </article>
+      </section>
+
+      <section id="frameworks">
+        <h2>Framework Examples</h2>
+        <article>
+          <div class="framework-label vue">🟢 Vue 3 — Interface for Props Contract</div>
+          <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+interface ChaiOrder {
+  tea: string;
+  sugar: number;
+  strong: boolean;
+}
+
+const props = defineProps&lt;{ order: ChaiOrder }&gt;();
+
+const emit = defineEmits&lt;{
+  (e: 'served', order: ChaiOrder): void
+}&gt;();
+&lt;/script&gt;</code></pre>
+          <div class="framework-label react">⚛️ React — Type Union for a Polymorphic Prop</div>
+          <pre><code class="language-tsx">// Use a TYPE (not interface) when you need a union
+type TeaType = 'masala' | 'ginger' | 'lemon';
+
+interface ChaiBadgeProps {
+  tea: TeaType;  // union fits naturally as a type alias
+}
+
+function ChaiBadge({ tea }: ChaiBadgeProps) {
+  return &lt;span&gt;{tea} chai&lt;/span&gt;;
+}</code></pre>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="02-interfaces.html">← Interfaces</a></span>
+        <span><a href="04-modifiers-and-composed-types.html">Next: Modifiers &amp; Composed Types →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

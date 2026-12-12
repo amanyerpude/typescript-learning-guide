@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>16 · Testing Typed Code — Learning Guide</title>
+  <meta name="description" content="Learn how to test TypeScript code: typed tests with Vitest/Jest, typed mocks and test doubles, fixture factories, type-level tests with expectTypeOf and @ts-expect-error, and component testing for Vue Test Utils and React Testing Library.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  <style>
+    :root {
+      --bg: #ffffff; --text: #1a1a2e; --muted: #6a7282; --code-bg: #f8f9fa;
+      --border: #e1e4e8; --accent: #2b6cb0; --accent-soft: #ebf4ff;
+      --success: #276749; --success-soft: #f0fff4;
+      --warning: #b7791f; --warning-soft: #fffaf0;
+      --error: #c53030; --error-soft: #fff5f5;
+      --card-bg: #fafafa; --toc-bg: #f6f8fa;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117; --text: #e6edf3; --muted: #8b949e; --code-bg: #161b22;
+      --border: #30363d; --accent: #58a6ff; --accent-soft: #1a3a5c;
+      --success: #3fb950; --success-soft: #0d2818;
+      --warning: #d29922; --warning-soft: #2d2006;
+      --error: #f85149; --error-soft: #2d1010;
+      --card-bg: #161b22; --toc-bg: #0d1117;
+    }
+    * { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+    .layout { display: flex; gap: 2rem; }
+    .toc { flex-shrink: 0; width: 240px; position: sticky; top: 1rem; align-self: flex-start; }
+    .toc-toggle { display: none; }
+    main.content { flex: 1; min-width: 0; }
+    header { position: relative; }
+    header h1 { margin: 0; font-size: 2.2rem; }
+    .subtitle { color: var(--muted); margin: 0.25rem 0 0; font-size: 1rem; }
+    #theme-toggle {
+      position: absolute; top: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.4rem 0.75rem; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+    }
+    #theme-toggle:hover { border-color: var(--accent); }
+    .progress-bar { height: 3px; background: var(--accent); width: 0%; transition: width 0.3s; position: fixed; top: 0; left: 0; z-index: 999; }
+    .toc nav { background: var(--toc-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .toc h4 { margin: 0 0 0.75rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .toc ul { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .toc li { margin-bottom: 0.35rem; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .toc a:hover, .toc a.active { background: var(--accent-soft); color: var(--accent); }
+    section { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+    section h2 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; margin-bottom: 1.5rem; }
+    article { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    article:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    article h3 { font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent); }
+    article p { color: var(--muted); line-height: 1.7; margin-bottom: 0.75rem; }
+    .section-intro { color: var(--muted); margin-bottom: 1.5rem; }
+    .mental-model {
+      background: var(--warning-soft); border-left: 4px solid var(--warning);
+      padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; margin: 1rem 0;
+    }
+    .mental-model h4 { margin: 0 0 0.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--warning); }
+    .mental-model p { margin: 0; font-style: italic; color: var(--text); }
+    .callout { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 0.85rem 1.15rem; border-radius: 0 6px 6px 0; margin: 1rem 0; }
+    .callout p { margin: 0; }
+    .diagram { margin: 1.5rem 0; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; }
+    .diagram figcaption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+    pre[class*="language-"] {
+      background: var(--code-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 8px !important; margin: 0.75rem 0 !important; padding: 1rem !important;
+      overflow-x: auto; position: relative;
+    }
+    code[class*="language-"] {
+      color: var(--text) !important;
+      font-family: "SF Mono", "Fira Code", "Monaco", "Cascadia Code", monospace !important;
+      font-size: 0.85rem !important; line-height: 1.6 !important;
+    }
+    :not(pre) > code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.15em 0.4em; font-size: 0.9em; }
+    .framework-example { margin: 1rem 0; }
+    .framework-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+    .framework-label.vue { color: #41b883; }
+    .framework-label.react { color: #61dafb; }
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .comparison .wrong { background: var(--error-soft); border: 1px solid var(--error); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison .right { background: var(--success-soft); border: 1px solid var(--success); border-radius: 8px; padding: 1rem; min-width: 0; }
+    .comparison h4 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+    .wrong h4 { color: var(--error); }
+    .right h4 { color: var(--success); }
+    .comparison pre[class*="language-"] { max-width: 100%; box-sizing: border-box; }
+    .exercise { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1rem; overflow: hidden; }
+    .exercise summary {
+      padding: 1rem 1.25rem; cursor: pointer; font-weight: 600;
+      display: flex; align-items: center; gap: 0.75rem; list-style: none; user-select: none;
+    }
+    .exercise summary::-webkit-details-marker { display: none; }
+    .exercise summary::before { content: "▸"; font-size: 1rem; transition: transform 0.2s; }
+    .exercise[open] summary::before { transform: rotate(90deg); }
+    .ex-number {
+      background: var(--accent); color: #fff; border-radius: 50%;
+      width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+    .ex-difficulty { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 99px; font-weight: 500; text-transform: uppercase; }
+    .ex-difficulty.beginner { background: var(--success-soft); color: var(--success); }
+    .ex-difficulty.intermediate { background: var(--warning-soft); color: var(--warning); }
+    .exercise-prompt { padding: 0 1.25rem; }
+    .exercise-prompt p { color: var(--text); margin-bottom: 0.75rem; }
+    .exercise-hint { background: var(--accent-soft); padding: 0.75rem 1.25rem; border-radius: 6px; margin: 0.5rem 1.25rem; font-size: 0.9rem; color: var(--text); }
+    .exercise-solution { padding: 1rem 1.25rem; background: var(--success-soft); border-top: 1px solid var(--border); margin: 0.5rem 1.25rem 1rem; border-radius: 0 0 6px 6px; }
+    .exercise-solution pre { margin: 0.5rem 0; }
+    .btn-show, .btn-hide {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; margin: 0.5rem 1.25rem 1rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-show:hover, .btn-hide:hover { opacity: 0.85; }
+    .btn-playground {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem;
+    }
+    .btn-playground:hover { opacity: 0.9; }
+    .section-nav { display: flex; justify-content: space-between; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .section-nav a { text-decoration: none; color: var(--accent); font-weight: 500; }
+    .section-nav a:hover { text-decoration: underline; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .card h4 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; }
+    th { background: var(--card-bg); }
+    .noscript-warning { background: var(--warning-soft); border: 1px solid var(--warning); border-radius: 8px; padding: 0.75rem 1rem; margin: 0.5rem 0 1rem; font-size: 0.9rem; color: var(--text); }
+    .noscript-warning a { color: var(--accent); font-weight: 600; }
+    @media print {
+      header, .toc, #theme-toggle, .progress-bar, .btn-show, .btn-hide, .exercise summary::before, footer, .section-nav { display: none !important; }
+      body { font-size: 11pt; line-height: 1.5; }
+      section { page-break-inside: avoid; }
+      pre { page-break-inside: avoid; }
+    }
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; }
+      .toc nav { display: none; }
+      .toc nav.open { display: block; }
+      .toc-toggle { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.75rem; cursor: pointer; font-size: 0.9rem; margin-bottom: 1rem; }
+      header h1 { font-size: 1.6rem; }
+      section h2 { font-size: 1.4rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+    footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--accent); }
+  </style>
+
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      <strong>⚠️ JavaScript is required for interactive features.</strong>
+      The page content is still fully readable, but code highlighting, theme toggling, and exercise answers require JavaScript.
+      <br>Enable JavaScript or use the <a href="https://www.typescriptlang.org/play">TypeScript Playground</a> for interactive examples.
+    </div>
+  </noscript>
+
+  <header class="container">
+    <div>
+      <h1>16 · Testing Typed Code</h1>
+      <p class="subtitle">Typed tests, typed mocks, and testing the types themselves</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">☰ Contents</button>
+      <nav id="tocNav">
+        <h4>On This Page</h4>
+        <ul id="tocList"></ul>
+      </nav>
+    </aside>
+
+    <main class="content">
+
+      <section id="key-concepts">
+        <h2>Key Concepts to Remember</h2>
+        <p class="section-intro">A test is code that runs your code. Its types matter for the same reason your app's types do: a test that silently checks the wrong thing is worse than no test. This chapter covers typing tests, mocks, fixtures, and the type system itself.</p>
+
+        <!-- Concept 1 -->
+        <article id="concept-test-structure">
+          <h3>Typed Tests &amp; Fixture Factories</h3>
+          <p>Test files are TypeScript modules like any other: <code>describe</code>/<code>it</code>/<code>expect</code> come from the runner (Vitest, Jest) and are typed. The biggest quality jump comes from <strong>fixture factories</strong> instead of hand-written literals: a function that returns a complete object with sensible defaults, overridable per test.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A fixture factory is a vending machine for test data: <code>makeChai({ price: 99 })</code> gives you a full valid object where only the price differs. Tests say what matters; the factory guarantees the rest is valid."</p>
+          </div>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 500 160" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+              <defs>
+                <marker id="fixarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+              <rect x="20" y="45" width="190" height="70" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="115" y="68" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">makeChai(overrides?: Partial&lt;Chai&gt;)</text>
+              <text x="115" y="86" text-anchor="middle" font-size="9" fill="var(--text)">base defaults + your patch</text>
+              <text x="115" y="102" text-anchor="middle" font-size="9" fill="var(--muted)">always returns a full Chai</text>
+
+              <line x1="210" y1="80" x2="265" y2="80" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#fixarrow)"/>
+
+              <rect x="270" y="20" width="210" height="50" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="375" y="41" text-anchor="middle" font-size="10" fill="var(--success)" font-weight="600">makeChai()</text>
+              <text x="375" y="58" text-anchor="middle" font-size="9" fill="var(--text)">valid Chai, defaults</text>
+
+              <rect x="270" y="90" width="210" height="50" rx="8" fill="var(--warning-soft)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text x="375" y="111" text-anchor="middle" font-size="10" fill="var(--warning)" font-weight="600">makeChai({ price: 99 })</text>
+              <text x="375" y="128" text-anchor="middle" font-size="9" fill="var(--text)">valid Chai, one field changed</text>
+
+              <text x="250" y="155" text-anchor="middle" font-size="10" fill="var(--muted)">One factory, every test gets only the variation it cares about</text>
+            </svg>
+            <figcaption>Factories keep test data valid and expressive</figcaption>
+          </figure>
+
+          <div class="code-example">
+            <h4>Structure of a Typed Test</h4>
+            <pre><code class="language-typescript">// chai.ts
+export interface Chai { id: number; flavor: string; price: number; isHot: boolean }
+export function applyDiscount(chai: Chai, percent: number): Chai {
+  if (percent &lt; 0 || percent &gt; 100) throw new RangeError("percent 0-100");
+  return { ...chai, price: chai.price * (1 - percent / 100) };
+}
+
+// chai.test.ts
+import { describe, it, expect } from "vitest";
+import { applyDiscount, type Chai } from "./chai";
+
+// Fixture factory: full valid object, overridable
+function makeChai(overrides: Partial&lt;Chai&gt; = {}): Chai {
+  return { id: 1, flavor: "masala", price: 100, isHot: true, ...overrides };
+}
+
+describe("applyDiscount", () =&gt; {
+  it("applies a percentage", () =&gt; {
+    const result = applyDiscount(makeChai({ price: 200 }), 10);
+    expect(result.price).toBe(180);
+    expect(result).toEqual(makeChai({ price: 180 })); // compare whole objects
+  });
+
+  it("rejects out-of-range percentages", () =&gt; {
+    expect(() =&gt; applyDiscount(makeChai(), 150)).toThrow(RangeError);
+    expect(() =&gt; applyDiscount(makeChai(), -1)).toThrow(/percent/);
+  });
+});</code></pre>
+          </div>
+
+          <div class="callout">
+            <p><strong>Why factories beat literals:</strong> when <code>Chai</code> gains a required field, only the factory changes. Tests with <code>expect(fn).toThrow()</code> must wrap the call in a function (<code>() =&gt; fn()</code>); passing the result is a classic mistake.</p>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Test setup with typed props</div>
+            <pre><code class="language-typescript">import { mount } from "@vue/test-utils";
+import ChaiCard from "./ChaiCard.vue";
+
+const wrapper = mount(ChaiCard, {
+  props: { chai: makeChai(), hot: true }, // typed against the component
+});
+// wrapper.vm is typed to the component instance
+expect(wrapper.text()).toContain("masala");</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — Testing Library render</div>
+            <pre><code class="language-tsx">import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+render(&lt;ChaiCard chai={makeChai()} /&gt;); // props checked at compile time
+await userEvent.click(screen.getByRole("button", { name: /serve/i }));
+expect(screen.getByText("masala")).toBeInTheDocument();</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 2 -->
+        <article id="concept-mocks">
+          <h3>Typed Mocks &amp; Test Doubles</h3>
+          <p>A mock replaces a real dependency. Un-typed mocks are a foot-gun: they don't match the interface, so tests pass while production breaks. Type them against the real contract: <code>vi.fn&lt;RealSignature&gt;()</code>, <code>Partial&lt;T&gt;</code> for objects, and <code>satisfies</code> for module mocks.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A test double is a stunt actor standing in for the real service: it must have the same costume (type) or the scene (test) doesn't transfer to the real movie (app)."</p>
+          </div>
+
+          <div class="code-example">
+            <h4>Mocking Against the Contract</h4>
+            <pre><code class="language-typescript">// The real dependency
+export interface ChaiRepository {
+  findById(id: number): Promise&lt;Chai | null&gt;;
+  save(chai: Chai): Promise&lt;void&gt;;
+}
+
+// 1) A typed object double
+const repo: ChaiRepository = {
+  findById: async () =&gt; makeChai(),
+  save: async () =&gt; {},
+};
+
+// 2) Partial override when only one method matters
+const partialRepo: ChaiRepository = {
+  findById: async () =&gt; null,
+  save: async () =&gt; {},
+};
+
+// 3) vi.fn with an explicit signature (Vitest)
+import { vi } from "vitest";
+const findById = vi.fn&lt;ChaiRepository["findById"]&gt;();
+findById.mockResolvedValue(makeChai());
+// findById.mockResolvedValue("wrong"); // ❌ caught by the type
+
+// 4) Module mock, checked with satisfies
+vi.mock("./repo", () =&gt; {
+  const mock = {
+    findById: vi.fn&lt;ChaiRepository["findById"]&gt;(),
+    save: vi.fn&lt;ChaiRepository["save"]&gt;(),
+  } satisfies ChaiRepository;
+  return mock;
+});
+
+// 5) Spy on a real object
+const spy = vi.spyOn(repo, "save");
+await repo.save(makeChai());
+expect(spy).toHaveBeenCalledTimes(1);</code></pre>
+          </div>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Untyped mock</h4>
+              <pre><code class="language-typescript">const repo = {
+  findById: vi.fn(), // (...args: any[]) =&gt; any
+  // save missing!
+};
+// compiles, but the app calls save() and crashes
+</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Satisfies the contract</h4>
+              <pre><code class="language-typescript">const repo = {
+  findById: vi.fn&lt;ChaiRepository["findById"]&gt;(),
+  save: vi.fn&lt;ChaiRepository["save"]&gt;(),
+} satisfies ChaiRepository;
+// missing or wrong method → compile error</code></pre>
+            </div>
+          </div>
+
+          <div class="callout">
+            <p>In Jest the equivalent types are <code>jest.fn&lt;Args, Return&gt;()</code> and <code>jest.Mocked&lt;T&gt;</code>. Vitest also offers <code>MockedFunction&lt;T&gt;</code>. The principle is identical: the double gets its type from the real thing.</p>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 3 -->
+        <article id="concept-type-tests">
+          <h3>Testing the Types Themselves</h3>
+          <p>Some behavior only exists at compile time: a return type that should be <code>Chai[]</code>, a parameter that should reject <code>string</code>. Runtime tests can't see any of that. Use type-level assertions: <code>expectTypeOf</code> (Vitest), <code>tsd</code>, or the <code>@ts-expect-error</code> comment, which fails if the next line does <em>not</em> error.</p>
+
+          <div class="mental-model">
+            <h4>💡 Mental Model</h4>
+            <p>"A runtime test asks 'what does the code do?'. A type test asks 'what does the checker believe?'. <code>@ts-expect-error</code> is an inverted test: it passes only when the code below is rejected."</p>
+          </div>
+
+          <div class="code-example">
+            <h4>Three Ways to Assert a Type</h4>
+            <pre><code class="language-typescript">type Chai = { flavor: string; price: number };
+function pluck&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] { return obj[key]; }
+
+// 1) expectTypeOf (Vitest) — runtime no-op, checked at compile time
+import { expectTypeOf } from "vitest";
+expectTypeOf(pluck({ flavor: "masala", price: 20 }, "price")).toEqualTypeOf&lt;number&gt;();
+expectTypeOf(pluck).parameter(0).toEqualTypeOf&lt;Chai&gt;();
+
+// 2) @ts-expect-error — fails the build if the line is VALID
+// @ts-expect-error - key must exist
+pluck({ flavor: "masala", price: 20 }, "size");
+
+// 3) A hand-rolled equality assertion (no dependency)
+type Equal&lt;A, B&gt; =
+  (&lt;T&gt;() =&gt; T extends A ? 1 : 2) extends
+  (&lt;T&gt;() =&gt; T extends B ? 1 : 2) ? true : false;
+type Expect&lt;T extends true&gt; = T;
+
+// Note: ReturnType of a generic function is instantiated loosely
+// (with its constraints), so prefer expectTypeOf for generic inference.
+type _2 = Expect&lt;Equal&lt;Awaited&lt;Promise&lt;number&gt;&gt;, number&gt;&gt;; // ✅</code></pre>
+          </div>
+
+          <div class="callout">
+            <p><strong>Anti-pattern:</strong> <code>expectTypeOf(x).toBeAny()</code> as a way to silence errors. If you're asserting <code>any</code>, the type has already been lost. Assert the <em>specific</em> type you intend.</p>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+
+        <!-- Concept 4 -->
+        <article id="concept-component-tests">
+          <h3>Typed Component Tests</h3>
+          <p>Component tests type-check twice: the component's props at render time, and the queries/assertions you use to inspect it. Vue Test Utils returns a typed wrapper; React Testing Library queries are typed by role/selector. Prefer queries by <strong>role and accessible name</strong> - they're the most user-like and stay type-safe.</p>
+
+          <div class="code-example">
+            <h4>Query Types</h4>
+            <pre><code class="language-typescript">// React Testing Library: getByRole returns HTMLElement
+import { screen } from "@testing-library/react";
+const btn = screen.getByRole("button", { name: /serve/i }); // HTMLElement
+const input = screen.getByLabelText("Flavor") as HTMLInputElement;
+
+// Vue Test Utils: wrapper.find returns DOMWrapper&lt;Element&gt;
+import { mount } from "@vue/test-utils";
+const wrapper = mount(ChaiForm);
+const el = wrapper.find("input"); // DOMWrapper&lt;Element&gt;
+await el.setValue("masala");
+await wrapper.find("form").trigger("submit");</code></pre>
+          </div>
+
+          <div class="framework-example vue">
+            <div class="framework-label vue">🟢 Vue 3 — Emits are assertable</div>
+            <pre><code class="language-typescript">import { mount } from "@vue/test-utils";
+import ChaiForm from "./ChaiForm.vue";
+
+const wrapper = mount(ChaiForm);
+await wrapper.find("button").trigger("click");
+
+// emitted() is typed from the component's defineEmits
+expect(wrapper.emitted("serve")).toHaveLength(1);
+expect(wrapper.emitted("serve")?.[0]).toEqual([1, 2]);</code></pre>
+          </div>
+
+          <div class="framework-example react">
+            <div class="framework-label react">⚛️ React — user-event is async</div>
+            <pre><code class="language-tsx">import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+render(&lt;ChaiForm onServe={onServe} /&gt;);
+await userEvent.type(screen.getByLabelText("Flavor"), "masala");
+await userEvent.click(screen.getByRole("button", { name: /serve/i }));
+expect(onServe).toHaveBeenCalledWith({ flavor: "masala" });</code></pre>
+          </div>
+
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#key-concepts">← Key Concepts</a></span>
+        <span><a href="#practical-workflow">Next: Practical Workflow →</a></span>
+      </div>
+
+      <section id="practical-workflow">
+        <h2>The Practical Workflow</h2>
+        <p class="section-intro">A test suite that scales with the codebase.</p>
+
+        <article class="workflow-step">
+          <h3>1️⃣ Build Fixture Factories First</h3>
+          <p>Before writing any test, create <code>makeX(overrides)</code> per domain type. Every test then states only what it cares about.</p>
+          <pre><code class="language-typescript">function makeChai(overrides: Partial&lt;Chai&gt; = {}): Chai {
+  return { id: 1, flavor: "masala", price: 100, isHot: true, ...overrides };
+}</code></pre>
+        </article>
+
+        <article class="workflow-step">
+          <h3>2️⃣ Type Every Double Against the Real Contract</h3>
+          <p>Mocks get <code>satisfies RealInterface</code> or <code>vi.fn&lt;RealSignature&gt;()</code>. A mock that doesn't match the real thing tests a fantasy.</p>
+          <pre><code class="language-typescript">const repo = {
+  findById: vi.fn&lt;ChaiRepository["findById"]&gt;(),
+  save: vi.fn&lt;ChaiRepository["save"]&gt;(),
+} satisfies ChaiRepository;</code></pre>
+        </article>
+
+        <article class="workflow-step">
+          <h3>3️⃣ Add Type Tests for Type-Level Behavior</h3>
+          <p>When a feature's value <em>is</em> its type (generic helpers, inferred API types), assert with <code>expectTypeOf</code> or <code>@ts-expect-error</code>.</p>
+          <pre><code class="language-typescript">expectTypeOf(await getChai(1)).toEqualTypeOf&lt;Chai&gt;();
+// @ts-expect-error id must be a number
+await getChai("1");</code></pre>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#practical-workflow">← Practical Workflow</a></span>
+        <span><a href="#common-gotchas">Next: Common Gotchas →</a></span>
+      </div>
+
+      <section id="common-gotchas">
+        <h2>Common Gotchas</h2>
+        <p class="section-intro">Where typed tests go wrong.</p>
+
+        <article class="gotcha">
+          <h3>⚠️ A Mock That Doesn't Match the Interface</h3>
+          <p>Structural typing lets a too-small mock slip in when the consumer only touches part of it. Use <code>satisfies</code> to force the full contract.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Partial mock, but no check</h4>
+              <pre><code class="language-typescript">const repo = { findById: vi.fn() };
+// passes as an argument only if the consumer
+// touches just findById... until it calls save().</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Full contract</h4>
+              <pre><code class="language-typescript">const repo = {
+  findById: vi.fn&lt;ChaiRepository["findById"]&gt;(),
+  save: vi.fn&lt;ChaiRepository["save"]&gt;(),
+} satisfies ChaiRepository;</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">1</span> <span class="ex-title">Type the mock</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Make <code>notifier</code> a valid <code>Notifier</code> mock: <code>interface Notifier { notify(msg: string): void }</code></p>
+              <pre><code class="language-typescript">const notifier = { notify: vi.fn() };</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>satisfies Notifier</code> plus a typed <code>vi.fn</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">const notifier = {
+  notify: vi.fn&lt;Notifier["notify"]&gt;(),
+} satisfies Notifier;
+
+notifier.notify("chai ready");
+expect(notifier.notify).toHaveBeenCalledWith("chai ready");
+// notifier.notify(42); // ❌ number not assignable to string</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">2</span> <span class="ex-title">Fixture with overrides</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>Write <code>makeUser(overrides: Partial&lt;User&gt;): User</code> for <code>{ id: string; name: string; admin: boolean }</code>.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>Partial&lt;User&gt;</code> spread after defaults.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">interface User { id: string; name: string; admin: boolean }
+function makeUser(overrides: Partial&lt;User&gt; = {}): User {
+  return { id: "u_1", name: "Hitesh", admin: false, ...overrides };
+}
+makeUser({ admin: true }); // { id: "u_1", name: "Hitesh", admin: true }</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ Mistaking Runtime Tests for Type Coverage</h3>
+          <p>A test that passes at runtime says nothing about the type. If the function's contract is the point, assert the type.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Only runtime</h4>
+              <pre><code class="language-typescript">expect(getChai(1)).toBeDefined();
+// passes even if the return type regressed to any</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Type-level too</h4>
+              <pre><code class="language-typescript">expectTypeOf(getChai(1)).toEqualTypeOf&lt;Promise&lt;Chai&gt;&gt;();
+// @ts-expect-error - id is a number
+getChai("1");</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">3</span> <span class="ex-title">Assert the type</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Add a type assertion proving <code>first([1, 2, 3])</code> returns <code>number | undefined</code>.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>expectTypeOf(first([1,2,3])).toEqualTypeOf&lt;number | undefined&gt;()</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">function first&lt;T&gt;(arr: T[]): T | undefined { return arr[0]; }
+
+expectTypeOf(first([1, 2, 3])).toEqualTypeOf&lt;number | undefined&gt;();
+// With noUncheckedIndexedAccess, arr[0] is T | undefined.</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">4</span> <span class="ex-title">Use @ts-expect-error</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Write a negative test: calling <code>parsePrice("abc")</code> must be a type error... it accepts string, so instead: <code>parsePrice(42)</code> must be rejected.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Put the comment directly above the line.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">function parsePrice(raw: string): number { return Number(raw); }
+
+// @ts-expect-error - parsePrice takes a string
+parsePrice(42);
+// If parsePrice ever starts accepting number, this test FAILS,
+// which is exactly what you want to know.</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ Async Tests That Forget to Await</h3>
+          <p>An async test without <code>await</code> ends before the assertions run, and the test passes vacuously. The runner may warn, but only if you return the promise or await it.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Passes for the wrong reason</h4>
+              <pre><code class="language-typescript">it("saves", () =&gt; {
+  repo.save(makeChai()); // promise ignored
+  expect(repo.save).toHaveBeenCalled(); // races
+});</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Await and assert after</h4>
+              <pre><code class="language-typescript">it("saves", async () =&gt; {
+  await repo.save(makeChai());
+  expect(repo.save).toHaveBeenCalledTimes(1);
+});</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">5</span> <span class="ex-title">Fix the race</span><span class="ex-difficulty beginner">Beginner</span></summary>
+            <div class="exercise-prompt">
+              <p>This test sometimes fails. Why, and how do you fix it?</p>
+              <pre><code class="language-typescript">it("resolves the chai", () =&gt; {
+  const result = fetchChai(1);
+  expect(result).resolves.toHaveProperty("flavor");
+});</code></pre>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>expect(...).resolves</code> returns a promise that must be awaited.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">it("resolves the chai", async () =&gt; {
+  await expect(fetchChai(1)).resolves.toHaveProperty("flavor");
+});
+// Or: return expect(...).resolves... (returning the promise also works)</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">6</span> <span class="ex-title">Rejected promise</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Assert that <code>fetchChai(0)</code> rejects with a <code>RangeError</code>.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>await expect(p).rejects.toThrow(RangeError)</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">it("rejects invalid ids", async () =&gt; {
+  await expect(fetchChai(0)).rejects.toThrow(RangeError);
+});</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+
+        <article class="gotcha">
+          <h3>⚠️ Component Queries Return Loose Elements</h3>
+          <p><code>getByRole</code> returns <code>HTMLElement</code>, not <code>HTMLInputElement</code>. Reading <code>.value</code> needs a cast or a more specific query - but cast only after the query guarantees the element.</p>
+
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Blind cast</h4>
+              <pre><code class="language-typescript">const input = screen.getByRole("textbox") as HTMLInputElement;
+// fine here, but the cast hides a wrong query</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Query + narrow</h4>
+              <pre><code class="language-typescript">const el = screen.getByLabelText("Flavor");
+if (!(el instanceof HTMLInputElement)) throw new Error("not an input");
+el.value; // HTMLInputElement, checked
+
+// or getByRole with the exact role:
+screen.getByRole("textbox", { name: "Flavor" });</code></pre>
+            </div>
+          </div>
+
+          <details class="exercise">
+            <summary><span class="ex-number">7</span> <span class="ex-title">Type a query result</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>You need the checkbox's <code>.checked</code>. Write a safe query for it.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>getByRole("checkbox")</code> returns <code>HTMLElement</code>; check with <code>instanceof HTMLInputElement</code>.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">const box = screen.getByRole("checkbox", { name: /hot/i });
+expect(box).toBeInstanceOf(HTMLInputElement);
+if (box instanceof HTMLInputElement) expect(box.checked).toBe(true);</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">8</span> <span class="ex-title">Assert emits in Vue</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Assert that clicking the button emitted <code>pay</code> with <code>[20]</code>.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> <code>wrapper.emitted("pay")</code> is an array of argument arrays.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">await wrapper.find("button").trigger("click");
+expect(wrapper.emitted("pay")).toHaveLength(1);
+expect(wrapper.emitted("pay")?.[0]).toEqual([20]);</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">9</span> <span class="ex-title">Mock only one method</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>In a test of <code>checkout</code>, <code>repo.save</code> should be a spy, but <code>findById</code> can behave normally (return a fixture). Write the object.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Regular async function for one field, <code>vi.fn</code> for the other, <code>satisfies</code> the interface.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">const repo = {
+  findById: async (id: number) =&gt; makeChai({ id }),
+  save: vi.fn&lt;ChaiRepository["save"]&gt;().mockResolvedValue(undefined),
+} satisfies ChaiRepository;
+
+await checkout(repo, makeChai());
+expect(repo.save).toHaveBeenCalled();</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+
+          <details class="exercise">
+            <summary><span class="ex-number">10</span> <span class="ex-title">Test the union narrowing</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
+            <div class="exercise-prompt">
+              <p>Test that <code>render({ status: "success", data: ["a"] })</code> returns the joined data, and that the error variant renders the message.</p>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Two tests, one per variant of the discriminated union.</div>
+            <div class="exercise-solution" hidden>
+              <pre><code class="language-typescript">it("renders success data", () =&gt; {
+  expect(render({ status: "success", data: ["a", "b"] })).toBe("a, b");
+});
+it("renders the error message", () =&gt; {
+  expect(render({ status: "error", error: new Error("boom") })).toBe("boom");
+});</code></pre>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
+          </details>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#common-gotchas">← Common Gotchas</a></span>
+        <span><a href="#takeaways">Next: Key Takeaways →</a></span>
+      </div>
+
+      <section id="takeaways">
+        <h2>Key Takeaways</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h4>🏭 Fixtures are factories</h4>
+            <p><code>makeX(overrides: Partial&lt;T&gt;)</code> keeps every test valid and focused on the field that matters.</p>
+          </div>
+          <div class="card">
+            <h4>🎭 Doubles wear the real costume</h4>
+            <p><code>satisfies RealInterface</code> or <code>vi.fn&lt;RealSignature&gt;()</code>. An untyped mock tests a fantasy app.</p>
+          </div>
+          <div class="card">
+            <h4>🧪 Types are testable</h4>
+            <p><code>expectTypeOf</code> for positive checks, <code>@ts-expect-error</code> for negative ones.</p>
+          </div>
+          <div class="card">
+            <h4>⏳ Await the async test</h4>
+            <p>Un-awaited assertions race and pass vacuously. <code>await expect(p).resolves/rejects</code>.</p>
+          </div>
+          <div class="card">
+            <h4>🎯 Query like a user</h4>
+            <p>Role + accessible name; narrow element types with <code>instanceof</code>, not blind casts.</p>
+          </div>
+          <div class="card">
+            <h4>🧭 Test behavior, not internals</h4>
+            <p>Assert outputs and emitted events; avoid asserting private implementation details that types already guarantee.</p>
+          </div>
+        </div>
+        <div class="mental-model">
+          <h4>💡 Mental Model</h4>
+          <p>"Runtime tests check what code does; type tests check what the compiler believes; typed mocks make sure the two are testing the same thing."</p>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="#takeaways">← Key Takeaways</a></span>
+        <span><a href="#study-notes">Next: Study Notes &amp; Sources →</a></span>
+      </div>
+
+      <section id="study-notes">
+        <h2>Study Notes &amp; Sources</h2>
+        <p class="section-intro">Pair this guide with the per-topic notes, then go deeper with these references.</p>
+
+        <div class="card-grid">
+          <div class="card"><h4><a href="notes/01-test-structure-and-fixtures.html">01 · Test Structure &amp; Fixtures</a></h4><p>Typed describe/it/expect, fixture factories, async tests.</p></div>
+          <div class="card"><h4><a href="notes/02-mocking-and-test-doubles.html">02 · Mocking &amp; Test Doubles</a></h4><p>vi.fn/jest.fn, satisfies, spies, module mocks.</p></div>
+          <div class="card"><h4><a href="notes/03-type-level-tests.html">03 · Type-Level Tests</a></h4><p>expectTypeOf, tsd, @ts-expect-error, equality assertions.</p></div>
+          <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Test/mock/type-test patterns on one page.</p></div>
+        </div>
+
+        <h3>Reading List</h3>
+        <ul>
+          <li><a href="https://vitest.dev" target="_blank" rel="noopener">Vitest Docs</a> (mocks, <code>expectTypeOf</code>, globals)</li>
+          <li><a href="https://jestjs.io/docs/getting-started" target="_blank" rel="noopener">Jest Docs</a> (equivalent API, <code>jest.Mocked</code>)</li>
+          <li><a href="https://github.com/tsdjs/tsd" target="_blank" rel="noopener">tsd</a> (standalone type assertions)</li>
+          <li><a href="https://testing-library.com/docs/react-testing-library/intro/" target="_blank" rel="noopener">React Testing Library</a></li>
+          <li><a href="https://test-utils.vuejs.org" target="_blank" rel="noopener">Vue Test Utils</a></li>
+          <li><a href="https://www.typescriptlang.org/docs/handbook/2/typeof-types.html" target="_blank" rel="noopener">TS Handbook</a> (utility types used by test helpers)</li>
+          <li><a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener">TypeScript Playground</a> — experiment with every snippet</li>
+        </ul>
+
+        <div class="callout">
+          <p>Previous: <a href="../15-framework-typing-vue-react/index.html">15 · Framework Typing: Vue &amp; React</a> · Next: <a href="../17-migrating-js-to-ts/index.html">17 · Migrating JavaScript to TypeScript</a></p>
+        </div>
+      </section>
+
+      <footer>
+        <p>Part of the <a href="../index.html">TypeScript Learning Guide</a> · Built with Pico.css &amp; Prism.js</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    function showSolution(btn){
+      var details=btn.closest('details');
+      var sol=details.querySelector('.exercise-solution');
+      sol.hidden=false; btn.style.display='none';
+    }
+    function hideSolution(btn){
+      var details=btn.closest('details');
+      var sol=details.querySelector('.exercise-solution');
+      sol.hidden=true;
+      var show=details.querySelector('.btn-show'); if(show) show.style.display='inline-flex';
+    }
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

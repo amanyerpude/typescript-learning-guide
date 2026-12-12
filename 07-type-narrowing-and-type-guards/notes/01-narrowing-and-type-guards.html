@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Narrowing &amp; Type Guards — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript narrowing: unknown vs any, typeof, truthiness, equality, in, instanceof, type predicates, discriminated unions, and never.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 07 · Type Narrowing &amp; Type Guards</a> · Notes</p>
+      <h1>Narrowing &amp; Type Guards</h1>
+      <p class="subtitle">From <code>unknown</code> to a proven, specific type</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+
+    <main class="content">
+      <section id="unknown-vs-any">
+        <h2><code>unknown</code> vs <code>any</code></h2>
+        <p class="lede"><code>any</code> turns type checking off. <code>unknown</code> holds a value but forces you to prove its type before use — that proof is <strong>narrowing</strong>.</p>
+        <div class="comparison">
+          <div class="wrong">
+            <h4>❌ Avoid <code>any</code></h4>
+            <pre><code class="language-typescript">function parse(data: any) {
+  return data.foo.bar.baz; // no compile error
+                           // crashes at runtime if wrong
+}</code></pre>
+          </div>
+          <div class="right">
+            <h4>✅ Prefer <code>unknown</code></h4>
+            <pre><code class="language-typescript">function parse(data: unknown): string {
+  if (typeof data === "object" &amp;&amp; data !== null &amp;&amp; "foo" in data) {
+    // you must prove the shape
+  }
+  throw new Error("Invalid data");
+}</code></pre>
+          </div>
+        </div>
+        <div class="mental-model"><h4>💡 Mental Model</h4><p>"<code>unknown</code> is a locked box — you must show the type before you can open it."</p></div>
+      </section>
+
+      <section id="typeof">
+        <h2><code>typeof</code> Guards</h2>
+        <article>
+          <p>Checking against <code>typeof</code> is a type guard. TypeScript understands the returned strings: <code>"string"</code>, <code>"number"</code>, <code>"bigint"</code>, <code>"boolean"</code>, <code>"symbol"</code>, <code>"undefined"</code>, <code>"object"</code>, <code>"function"</code>.</p>
+          <pre><code class="language-typescript">function padLeft(padding: number | string, input: string): string {
+  if (typeof padding === "number") {
+    return " ".repeat(padding) + input; // padding: number
+  }
+  return padding + input;               // padding: string
+}</code></pre>
+          <div class="callout"><p>Gotcha: <code>typeof null === "object"</code>. So <code>typeof strs === "object"</code> narrows to <code>string[] | null</code>, not just <code>string[]</code>.</p></div>
+        </article>
+      </section>
+
+      <section id="truthiness">
+        <h2>Truthiness Narrowing</h2>
+        <article>
+          <p>Values that coerce to <code>false</code>: <code>0</code>, <code>NaN</code>, <code>""</code>, <code>0n</code>, <code>null</code>, <code>undefined</code>. You can coerce with <code>Boolean(x)</code> or the shorter <code>!!x</code>.</p>
+          <pre><code class="language-typescript">function printAll(strs: string | string[] | null) {
+  if (strs &amp;&amp; typeof strs === "object") {
+    for (const s of strs) console.log(s); // strs: string[]
+  } else if (typeof strs === "string") {
+    console.log(strs);                     // strs: string
+  }
+}</code></pre>
+          <div class="callout"><p>Truthiness on primitives is error-prone: <code>if (strs)</code> also skips the empty string <code>""</code>. Prefer explicit checks like <code>strs !== null</code> when empty values matter.</p></div>
+        </article>
+      </section>
+
+      <section id="equality">
+        <h2>Equality Narrowing</h2>
+        <article>
+          <p><code>===</code>, <code>!==</code>, <code>==</code>, <code>!=</code>, and <code>switch</code> all narrow.</p>
+          <pre><code class="language-typescript">function example(x: string | number, y: string | boolean) {
+  if (x === y) {
+    x.toUpperCase(); // both are string here
+    y.toLowerCase();
+  }
+}</code></pre>
+          <p><code>== null</code> / <code>!= null</code> remove <strong>both</strong> <code>null</code> and <code>undefined</code>:</p>
+          <pre><code class="language-typescript">if (container.value != null) {
+  container.value *= 2; // value: number
+}</code></pre>
+        </article>
+      </section>
+
+      <section id="in">
+        <h2>The <code>in</code> Operator</h2>
+        <article>
+          <pre><code class="language-typescript">type Fish = { swim: () =&gt; void };
+type Bird = { fly: () =&gt; void };
+
+function move(animal: Fish | Bird) {
+  if ("swim" in animal) return animal.swim(); // Fish
+  return animal.fly();                        // Bird
+}</code></pre>
+          <p>Optional properties appear in <em>both</em> branches: a type with optional <code>swim?</code> stays in each side.</p>
+        </article>
+      </section>
+
+      <section id="instanceof">
+        <h2><code>instanceof</code> Narrowing</h2>
+        <article>
+          <pre><code class="language-typescript">function logValue(x: Date | string) {
+  if (x instanceof Date) {
+    console.log(x.toUTCString()); // Date
+  } else {
+    console.log(x.toUpperCase()); // string
+  }
+}</code></pre>
+        </article>
+      </section>
+
+      <section id="control-flow">
+        <h2>Assignments &amp; Control Flow Analysis</h2>
+        <article>
+          <p>TypeScript follows reachability. In <code>padLeft</code>, returning inside the <code>if</code> means the rest is unreachable when <code>padding</code> is a <code>number</code>, so it narrows to <code>string</code> below.</p>
+          <p>Assignments narrow too — but assignability is checked against the <strong>declared</strong> type:</p>
+          <pre><code class="language-typescript">let x = Math.random() &lt; 0.5 ? 10 : "hello"; // x: string | number
+x = 1;        // x: number
+x = "bye";    // x: string
+// x = true;  ❌ boolean is not assignable to string | number</code></pre>
+        </article>
+      </section>
+
+      <section id="predicates">
+        <h2>User-Defined Type Predicates</h2>
+        <article>
+          <p>Write a function whose return type is a <em>type predicate</em> — <code>param is Type</code> — for control the built-ins don't give you.</p>
+          <pre><code class="language-typescript">function isFish(pet: Fish | Bird): pet is Fish {
+  return (pet as Fish).swim !== undefined;
+}
+
+if (isFish(pet)) pet.swim();
+else pet.fly(); // in the else branch pet is Bird
+
+// Works with array filtering too:
+const fish: Fish[] = zoo.filter(isFish);</code></pre>
+        </article>
+      </section>
+
+      <section id="discriminated">
+        <h2>Discriminated Unions</h2>
+        <article>
+          <p>Give each member a common literal <strong>discriminant</strong> property, then switch on it.</p>
+          <pre><code class="language-typescript">interface Circle { kind: "circle"; radius: number; }
+interface Square { kind: "square"; sideLength: number; }
+type Shape = Circle | Square;
+
+function getArea(shape: Shape) {
+  switch (shape.kind) {
+    case "circle": return Math.PI * shape.radius ** 2; // Circle
+    case "square": return shape.sideLength ** 2;       // Square
+  }
+}</code></pre>
+          <p>Encoding the shape this way (instead of optional fields) is what lets the compiler know which properties exist. Great for message/event schemes and state machines.</p>
+        </article>
+      </section>
+
+      <section id="never">
+        <h2><code>never</code> &amp; Exhaustiveness Checking</h2>
+        <article>
+          <p>When narrowing removes every possibility, the type is <code>never</code>. Use it to prove you handled all cases:</p>
+          <pre><code class="language-typescript">function getArea(shape: Shape) {
+  switch (shape.kind) {
+    case "circle": return Math.PI * shape.radius ** 2;
+    case "square": return shape.sideLength ** 2;
+    default:
+      const _exhaustive: never = shape; // ✅ compiles only if all cases handled
+      return _exhaustive;
+  }
+}</code></pre>
+          <p>Add a new member (say <code>Triangle</code>) and the <code>default</code> line errors — a compile-time reminder to handle it.</p>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="../../01-type-annotations-and-inference/notes/03-literal-types-and-widening.html">← Literal Types &amp; Widening</a></span>
+        <span><a href="../../01-type-annotations-and-inference/notes/04-cheatsheet.html">Next: Cheat Sheet →</a></span>
+      </div>
+
+      <footer>
+        <p>Notes based on the <a href="../../01-type-annotations-and-inference/index.html#study-notes">sources</a> · Part of the <a href="../index.html">07 · Type Narrowing &amp; Type Guards</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

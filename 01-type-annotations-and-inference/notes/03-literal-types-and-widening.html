@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Literal Types &amp; Widening — Learning Guide</title>
+  <meta name="description" content="Study notes on TypeScript literal types, type widening, const assertions (as const), readonly tuples, and satisfies.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 01 · Type Annotations &amp; Inference</a> · Notes</p>
+      <h1>Literal Types &amp; Widening</h1>
+      <p class="subtitle">Where <code>as const</code> stops the widening</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+
+    <main class="content">
+      <section id="widening">
+        <h2>Literal Types &amp; Widening</h2>
+        <p class="lede">TypeScript normally <strong>widens</strong> literals: <code>"GET"</code> becomes <code>string</code>, <code>[1, 2]</code> becomes <code>number[]</code>. <code>as const</code> stops that.</p>
+        <article>
+          <p>A literal type is the exact value used as a type: <code>"GET"</code>, <code>42</code>, <code>true</code>.</p>
+          <pre><code class="language-typescript">const method = "GET"; // type "GET"  (const → literal)
+let mode = "dark";    // type string (let  → widened)</code></pre>
+          <p>Object properties are widened even under <code>const</code>, because the object's contents can change:</p>
+          <pre><code class="language-typescript">const request = {
+  method: "GET", // widened to string
+  retries: 3,    // widened to number
+};
+request.method = "DELETE"; // allowed — type is string</code></pre>
+        </article>
+      </section>
+
+      <section id="rules">
+        <h2>Widening Rules</h2>
+        <article>
+          <p>When a widening literal type is assigned to a <code>let</code> (or a mutable position), it widens:</p>
+          <table>
+            <thead><tr><th>Literal type</th><th>Widens to</th></tr></thead>
+            <tbody>
+              <tr><td>string literal (<code>"https"</code>)</td><td><code>string</code></td></tr>
+              <tr><td>numeric literal (<code>42</code>)</td><td><code>number</code></td></tr>
+              <tr><td>boolean literal (<code>true</code>)</td><td><code>boolean</code></td></tr>
+              <tr><td>enum literal</td><td>the containing enum type</td></tr>
+            </tbody>
+          </table>
+          <pre><code class="language-typescript">const stringLiteral = "https"; // "https"
+let widened = stringLiteral;   // string</code></pre>
+        </article>
+      </section>
+
+      <section id="non-widening">
+        <h2>Non-Widening Literal Types</h2>
+        <article>
+          <p>Annotate the variable with the literal type and it will <strong>not</strong> widen when passed on:</p>
+          <pre><code class="language-typescript">const a: "https" = "https"; // non-widening
+let b = a;                  // stays "https", not string</code></pre>
+          <p>This matters for arrays — widened literals lose their identity:</p>
+          <div class="comparison">
+            <div class="wrong">
+              <h4>❌ Widened → string[]</h4>
+              <pre><code class="language-typescript">const http = "http";   // widening
+const https = "https"; // widening
+const protocols = [http, https];
+// string[]  ← literal info lost</code></pre>
+            </div>
+            <div class="right">
+              <h4>✅ Non-widening → union[]</h4>
+              <pre><code class="language-typescript">const http: "http" = "http";
+const https: "https" = "https";
+const protocols = [http, https];
+// ("http" | "https")[]</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="as-const">
+        <h2>Const Assertions — <code>as const</code></h2>
+        <article>
+          <p>Placing <code>as const</code> after a literal tells the compiler to take the <strong>narrowest</strong> type: literals keep their literal type, arrays become <code>readonly</code> tuples, and object properties become <code>readonly</code>.</p>
+          <pre><code class="language-typescript">const arr = [1, 2] as const;
+// readonly [1, 2]  → arr.push(3) ❌, arr[0] = 99 ❌
+
+const user = { name: "Ada" } as const;
+// { readonly name: "Ada" } → user.name = "Bob" ❌</code></pre>
+          <p>It applies recursively to nested objects and arrays.</p>
+
+          <h3>Passing literals to functions</h3>
+          <p>The most common practical use — a config object that must satisfy literal types:</p>
+          <pre><code class="language-typescript">type Method = "GET" | "POST" | "PUT" | "DELETE";
+function send(url: string, options: { method: Method }) { /* ... */ }
+
+const options = { method: "POST" } as const; // method is "POST", not string
+send("/api/users", options); // ✅</code></pre>
+
+          <h3>Readonly tuples</h3>
+          <pre><code class="language-typescript">const point = [10, 20] as const;        // readonly [10, 20]
+function distance(p: readonly [number, number]): number {
+  return Math.hypot(p[0], p[1]);
+}
+distance(point); // ✅</code></pre>
+
+          <h3>Union type from an array (single source of truth)</h3>
+          <pre><code class="language-typescript">const sizes = ["small", "medium", "large"] as const;
+type Size = (typeof sizes)[number]; // "small" | "medium" | "large"
+
+function isSize(v: string): v is Size {
+  return (sizes as readonly string[]).includes(v);
+}</code></pre>
+          <p>Add an entry to the array and the union updates automatically.</p>
+
+          <h3><code>as const</code> as an enum alternative</h3>
+          <pre><code class="language-typescript">const Direction = {
+  Up: "UP",
+  Down: "DOWN",
+  Left: "LEFT",
+  Right: "RIGHT",
+} as const;
+
+type Direction = (typeof Direction)[keyof typeof Direction];
+// "UP" | "DOWN" | "LEFT" | "RIGHT"</code></pre>
+          <p>Unlike a string enum, this is plain JavaScript (works with type-stripping runtimes) and still accepts raw strings like <code>"LEFT"</code> — handy for JSON data.</p>
+
+          <h3>Combined with <code>satisfies</code></h3>
+          <p><code>satisfies</code> validates the shape against a type <strong>without</strong> discarding the literals:</p>
+          <pre><code class="language-typescript">type Theme = { primary: string; spacing: number };
+const theme = { primary: "#3366ff", spacing: 8 } as const satisfies Theme;
+// theme.spacing is 8 (not number), and the shape is checked</code></pre>
+        </article>
+      </section>
+
+      <section id="limits">
+        <h2>Limits</h2>
+        <article>
+          <p><code>as const</code> only works on literal expressions — string/number/boolean/array/object literals and enum members. It can't be applied to a variable:</p>
+          <pre><code class="language-typescript">const values = [1, 2, 3];
+const copy = values as const; // ❌ TS1355 — not a literal expression</code></pre>
+        </article>
+      </section>
+
+      <section id="best-practices">
+        <h2>Best Practices</h2>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>Fixed data</h4><p>Use <code>as const</code> for option lists, lookup tables, and config objects.</p></div>
+            <div class="card"><h4>Derive types from values</h4><p>Use <code>(typeof arr)[number]</code> and <code>keyof typeof obj</code> so types can't drift.</p></div>
+            <div class="card"><h4>Prefer over enums</h4><p>A const object + union type needs no special compilation and works with JSON.</p></div>
+            <div class="card"><h4>Combine with satisfies</h4><p><code>as const satisfies T</code> keeps literals and validates shape.</p></div>
+          </div>
+          <div class="callout"><p>Remember <code>as const</code> is <strong>compile-time only</strong> — use <code>Object.freeze</code> for runtime immutability.</p></div>
+        </article>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="02-type-inference.html">← Type Inference</a></span>
+        <span><a href="../../07-type-narrowing-and-type-guards/notes/01-narrowing-and-type-guards.html">Next: Narrowing &amp; Type Guards →</a></span>
+      </div>
+
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>
