@@ -391,7 +391,7 @@ setChai({ ...chai, price: 25 })   // ✅
 // setChai({ ...chai, price: "25" }) // ❌ Error: price must be number</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 2: Explicit Annotations -->
@@ -508,7 +508,7 @@ function TeaCard({ tea }: { tea: Tea }) {
 // &lt;TeaCard tea={{ name: "Adrak", price: 25 }} /&gt; // ❌ Missing ingredients</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 3: Structural Typing -->
@@ -605,7 +605,7 @@ function BrewTimer({ brew }: { brew: Brew }) {
 &lt;BrewTimer brew={coffee} /&gt;</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 4: Utility Types -->
@@ -724,7 +724,7 @@ type PublicChai = Omit&lt;Chai, "secretIngredient"&gt;;
 // PublicChai has name, price, isHot — but NOT secretIngredient</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 5: keyof, typeof & indexed access -->
@@ -832,13 +832,13 @@ function Cell&lt;T, K extends keyof T&gt;({ row, field }: { row: T; field: K }) 
 // &lt;Cell row={chai} field="size" /&gt;    // ❌ not a key of Chai</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 6: beyond the big four utilities -->
         <article id="concept-more-utilities">
           <h3>Beyond the Big Four: <code>Readonly</code>, <code>NonNullable</code>, <code>Exclude</code>, <code>Extract</code>, <code>ReturnType</code>, <code>Parameters</code>, <code>Awaited</code></h3>
-          <p>The four lenses you just learned transform <em>object shapes</em>. The standard library has more, and they fall into two families: <strong>shape modifiers</strong> (<code>Readonly</code>, <code>NonNullable</code>), <strong>union filters</strong> (<code>Exclude</code>, <code>Extract</code>), and <strong>function/promise introspection</strong> (<code>ReturnType</code>, <code>Parameters</code>, <code>Awaited</code>). They're interview favourites because they show you can derive types instead of retyping them.</p>
+          <p>The four lenses you just learned transform <em>object shapes</em>. The standard library has more, and they fall into three families: <strong>shape modifiers</strong> (<code>Readonly</code>, <code>NonNullable</code>), <strong>union filters</strong> (<code>Exclude</code>, <code>Extract</code>), and <strong>function/promise introspection</strong> (<code>ReturnType</code>, <code>Parameters</code>, <code>Awaited</code>). They're interview favourites because they show you can derive types instead of retyping them.</p>
 
           <div class="mental-model">
             <h4>💡 Mental Model</h4>
@@ -876,7 +876,8 @@ function Cell&lt;T, K extends keyof T&gt;({ row, field }: { row: T; field: K }) 
 
           <div class="code-example">
             <h4>The Extended Toolkit in Action</h4>
-            <pre><code class="language-typescript">type Status = "loading" | "success" | "error" | "idle";
+            <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean };
+type Status = "loading" | "success" | "error" | "idle";
 
 // A) Exclude&lt;T, U&gt; — remove members of U from T
 type DoneStatus = Exclude&lt;Status, "loading" | "idle"&gt;; // "success" | "error"
@@ -925,11 +926,11 @@ chai.value = await loadChai()
             <div class="framework-label react">⚛️ React — Filter Event Unions</div>
             <pre><code class="language-tsx">type UiEvent = "click" | "focus" | "blur" | "submit";
 
-// Only pointer-ish events need a handler here
-type PointerEvent = Exclude&lt;UiEvent, "submit"&gt;; // "click" | "focus" | "blur"
+// Only these events need a handler here
+type HandledEvent = Exclude&lt;UiEvent, "submit"&gt;; // "click" | "focus" | "blur"
 
 // Derive a handler prop type from the union
-type Handlers = { [E in PointerEvent]?: () =&gt; void };
+type Handlers = { [E in HandledEvent]?: () =&gt; void };
 
 function Toolbar({ handlers }: { handlers: Handlers }) {
   return &lt;button onClick={handlers.click}&gt;Chai&lt;/button&gt;;
@@ -937,7 +938,7 @@ function Toolbar({ handlers }: { handlers: Handlers }) {
 // handlers={{ submit: () =&gt; {} }} // ❌ 'submit' was excluded</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
       </section>
 
@@ -956,7 +957,7 @@ function Toolbar({ handlers }: { handlers: Handlers }) {
           <h3>1️⃣ Split Complex Types into Modular Blocks</h3>
           <p>Instead of one giant monolithic object type, break your data into small, reusable pieces and compose them. This is one of the most valuable daily patterns in production codebases.</p>
           <pre><code class="language-typescript">// ❌ Monolithic — hard to reuse or read
-type Order = {
+type OrderMonolithic = {
   id: string;
   itemName: string;
   itemQuantity: number;
@@ -1041,7 +1042,9 @@ function useChaiUpdater(initial: Chai) {
 
           <div class="framework-example react">
             <div class="framework-label react">⚛️ React — Partial Update Hook</div>
-            <pre><code class="language-tsx">type Chai = { name: string; price: number; isHot: boolean };
+            <pre><code class="language-tsx">import { useState } from 'react'
+
+type Chai = { name: string; price: number; isHot: boolean };
 
 function useChaiUpdater(initial: Chai) {
   const [chai, setChai] = useState&lt;Chai&gt;(initial)
@@ -1139,7 +1142,9 @@ updateTea({}); // ⚠️ compiles — no fields at all</code></pre>
             </div>
             <div class="right">
               <h4>✅ Guard Before Using</h4>
-              <pre><code class="language-typescript">function updateTea(updates: Partial&lt;Chai&gt;) {
+              <pre><code class="language-typescript">type Chai = { name: string; price: number };
+
+function updateTea(updates: Partial&lt;Chai&gt;) {
   if (updates.price !== undefined) {
     console.log(updates.price.toFixed()); // ✅ safe
   }
@@ -1255,6 +1260,7 @@ function placeOrder(o: Required&lt;ChaiOrder&gt;) { /* ... */ }
             <div class="right">
               <h4>✅ Understand What's Required</h4>
               <pre><code class="language-typescript">type ChaiOrder = { name?: string; quantity?: number };
+function placeOrder(o: Required&lt;ChaiOrder&gt;) { /* ... */ }
 
 // Required makes both mandatory — provide both:
 placeOrder({ name: "Masala Chai", quantity: 2 }); // ✅
@@ -1702,7 +1708,7 @@ console.log(toSummary({ id: "1", name: "Masala", price: 20, isHot: true, secretI
       <!-- ===== STUDY NOTES & SOURCES ===== -->
       <section id="study-notes">
         <h2>Study Notes &amp; Sources</h2>
-        <p class="section-intro">Quick-revision notes for this topic — four short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+        <p class="section-intro">Quick-revision notes for this topic — six short pages that expand the guide with the finer rules — plus where the material comes from.</p>
 
         <div class="card-grid">
           <div class="card"><h4><a href="notes/01-object-literals-and-inference.html">01 · Object Literals &amp; Inference</a></h4><p>What inference builds from a literal, excess property checks, explicit annotations, optional/readonly, framework examples.</p></div>
@@ -1710,6 +1716,7 @@ console.log(toSummary({ id: "1", name: "Masala", price: 20, isHot: true, secretI
           <div class="card"><h4><a href="notes/03-utility-types.html">03 · Utility Types</a></h4><p><code>Partial</code>, <code>Required</code>, <code>Pick</code>, <code>Omit</code>, <code>Record</code>, <code>Exclude</code>, <code>Extract</code>, <code>NonNullable</code>, and more.</p></div>
           <div class="card"><h4><a href="notes/04-keyof-typeof-and-advanced-utilities.html">04 · keyof, typeof &amp; Advanced Utilities</a></h4><p>Key lookups, indexed access, and the extended toolkit: Exclude, Extract, ReturnType, Awaited.</p></div>
           <div class="card"><h4><a href="notes/05-cheatsheet.html">05 · Cheat Sheet</a></h4><p>Everything on one page — modifiers, utility types table, gotchas, rules of thumb.</p></div>
+          <div class="card"><h4><a href="notes/06-interview-prep.html">06 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

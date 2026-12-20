@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for TypeScript types vs interfaces: how each question is asked, a spoken answer to say out loud, the example to give, likely follow-ups, and the traps to avoid.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 04 · Types &amp; Interfaces</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">How these questions get asked — and how to answer them out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “A union is a value that is one of several types.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “It lets a function accept a status or a set of valid literals without losing safety.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest example that proves the point. Two lines beat ten.</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “The catch is you must narrow before using member-specific methods.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the language's own terms: union, intersection, optional, readonly, erased.</td></tr>
+              <tr><td>Judgment</td><td>You say <em>when</em> to use it, not just <em>what</em> it is.</td></tr>
+              <tr><td>Evidence</td><td>A small concrete example, ideally from real code you've written.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: merging, shallow <code>readonly</code>, a property becoming <code>never</code>.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“An interview answer is a mini lesson: headline first, example second, caveat last. If you get cut off after the headline, it should still be correct.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-type-vs-interface">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Type alias vs interface</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>type</code> and <code>interface</code>?” · “Are they interchangeable?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>For object shapes they're nearly interchangeable, but they're different tools. A <code>type</code> alias names <em>any</em> type: objects, unions, primitives, tuples, functions. An <code>interface</code> describes object-like shapes, and it's the one that supports declaration merging and <code>implements</code> for classes. So <code>type</code> is the generalist and <code>interface</code> is the specialist for object contracts. For a plain object I default to <code>interface</code>; I switch to <code>type</code> the moment I need a union, a tuple, or a mapped type.</p>
+          </div>
+
+          <pre><code class="language-typescript">// Both describe an object shape…
+interface ChaiOrderI { tea: string }
+type ChaiOrderT = { tea: string };
+
+// …but only a type can be a union or a primitive
+type TeaType = "masala" | "ginger" | "lemon";
+type Name = string;
+
+// …and only an interface merges (and takes `implements`)
+interface ChaiOrderI { sugar: number } // now: tea + sugar
+class Kettle implements ChaiOrderI {
+  tea = "masala";
+  sugar = 2;
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Which one is better?”</strong> Neither in general. For plain objects it's a convention; I default to <code>interface</code> and switch when I need type-only features.</li>
+            <li><strong>“Do they differ in error messages?”</strong> Interfaces are shown by name in errors; type aliases can get inlined, so errors can be noisier.</li>
+            <li><strong>“Can you use both together?”</strong> Yes, routinely: an interface with a union-typed property.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “They're the same.” <em>Why:</em> it's false the moment you need a union or merging, and it sounds like you've hit neither.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>interface</code> is the object specialist; <code>type</code> is the generalist.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-optional-readonly">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Optional and read-only properties</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>sugar?: number</code> mean?” · “Does <code>readonly</code> make an object immutable?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>?</code> makes the property optional: you can omit it when creating the object, and when you read it the type is <code>number | undefined</code>, so you have to narrow or provide a default before using it. <code>readonly</code> means the property can be set when the object is created but not reassigned afterwards. Two caveats matter: both are compile-time only, and <code>readonly</code> is shallow. It stops <code>order.tea = …</code>, not <code>order.items.push(…)</code>.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface ChaiOrder {
+  tea: string;
+  sugar?: number;      // number | undefined
+  readonly id: number; // set at creation only
+}
+const order: ChaiOrder = { tea: "masala", id: 1 };
+
+// order.sugar.toFixed(); // ❌ possibly undefined (TS18048)
+const sugar = order.sugar ?? 1; // ✅
+// order.id = 2; // ❌ read-only (TS2540)</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Optional or nullable?”</strong> Optional: it may be absent, and reads as <code>T | undefined</code>. It says nothing about <code>null</code>.</li>
+            <li><strong>“Is <code>readonly</code> deep?”</strong> No: it protects that property, not nested objects or arrays.</li>
+            <li><strong>“Runtime enforcement?”</strong> None. Types are erased; <code>Object.freeze</code> is the runtime tool, and it's shallow too.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>readonly</code> makes it immutable.” <em>Why:</em> it's one property deep and gone at runtime.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>?</code> = may be missing → narrow. <code>readonly</code> = can't reassign → one level.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-union-intersection">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Union vs intersection</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Explain <code>|</code> vs <code>&amp;</code>.” · “When would you use each?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A union means <em>one of</em>: <code>A | B</code> is A or B. You can only use what's common to every member until you narrow. An intersection means <em>all of</em>: <code>A &amp; B</code> must satisfy both, so it has every property from both. I use unions for alternatives, like a status or a set of valid literals, and intersections for composition, like combining a base props type with an extra one.</p>
+          </div>
+
+          <pre><code class="language-typescript">// Union: one of these
+type Status = "idle" | "loading" | "done";
+
+// Intersection: all of these
+type Base = { tea: string };
+type Extra = { sugar: number };
+type ChaiOrder = Base &amp; Extra; // needs tea AND sugar
+
+const o: ChaiOrder = { tea: "masala", sugar: 2 }; // ✅
+// const bad: ChaiOrder = { tea: "masala" };      // ❌ missing sugar</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What if an intersection has the same property twice with different types?”</strong> The property becomes <code>never</code> and is unusable.</li>
+            <li><strong>“How do you access a property on a union?”</strong> It must exist on every member, or you narrow first.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A union means both.” <em>Why:</em> that's the intersection; mixing them up is the classic tell.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Union = OR; intersection = AND.”</p></div>
+        </article>
+
+        <article class="iq" id="w4-declaration-merging">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Declaration merging</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why do two interfaces with the same name compile?” · “What is declaration merging used for?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Two interfaces with the same name in the same scope merge into one type with all their members. You can't do that with a type alias: a second <code>type</code> with the same name is a duplicate-identifier error. It's mainly how libraries get augmented: you reopen an interface in a <code>declare module</code> block to add fields to something like <code>Window</code> or Vue's component instance. The catch is that it's implicit and global, so I avoid it unless I'm extending someone else's type.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface ChaiOrder { tea: string }
+interface ChaiOrder { sugar: number }
+const o: ChaiOrder = { tea: "masala", sugar: 2 }; // both required
+
+// The real-world use: augmenting an existing type
+declare global {
+  interface Window { chaiTheme?: string }
+}
+window.chaiTheme = "masala";
+export {}; // makes this file a module, so `declare global` is allowed</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Where have you used it?”</strong> Augmenting Vue's <code>ComponentCustomProperties</code> for global properties, or adding fields to <code>Window</code> for a third-party script.</li>
+            <li><strong>“Downside?”</strong> A duplicate name from another file silently changes your type. Prefer explicit composition with <code>&amp;</code> in application code.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Types merge too.” <em>Why:</em> they don't; a duplicate <code>type</code> is an error.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Interfaces merge; types collide.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-choosing">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Choosing type vs interface</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you decide between <code>type</code> and <code>interface</code>?” · “Which do you prefer and why?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I decide by what the type has to express. If it isn't a plain object shape, it has to be a <code>type</code>: unions, literal unions, tuples, primitives, function types, mapped or conditional types. If it's an object contract, <code>interface</code> is the safer default: it works with <code>implements</code>, it can be augmented, and on large codebases it's friendlier to the compiler. For a plain object either works, so I follow the codebase convention; with no convention, I use <code>interface</code> until I need something only <code>type</code> can do. That's also the TypeScript team's heuristic.</p>
+          </div>
+
+          <pre><code class="language-typescript">// type: unions, tuples, mapped types
+type TeaType = "masala" | "ginger" | "lemon";
+type Point = [number, number];
+type Flags = { [K in TeaType]: boolean };
+
+// interface: object contracts, classes, augmentation
+interface ChaiOrder { tea: TeaType; sugar: number }
+class Kettle implements ChaiOrder {
+  tea: TeaType = "masala";
+  sugar = 2;
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“An example where <code>type</code> is required?”</strong> A literal union like <code>type Tea = "masala" | "ginger"</code>, or a mapped type.</li>
+            <li><strong>“An example where <code>interface</code> is required?”</strong> Declaration merging / module augmentation. <code>implements</code> also works with an object type alias, so that part is preference, not a requirement.</li>
+            <li><strong>“What about performance?”</strong> Interfaces can be faster for the checker at scale; it's rarely the deciding factor in app code.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>type</code> is always better because it's more flexible.” <em>Why:</em> it ignores merging, <code>implements</code> ergonomics, and the perf trade-off.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Union, tuple, primitive, mapped → <code>type</code>. Object contract, class, augmentation → <code>interface</code>.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-extends-vs-intersection">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>extends</code> vs <code>&amp;</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Is <code>interface B extends A</code> the same as <code>type B = A &amp; { ... }</code>?” · “How do you compose two shapes?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>For plain object composition they give the same result: both require every property from both sides. The real differences are conflict handling and what they accept. <code>extends</code> is checked at declaration: if two parents disagree about a property, it's an immediate error. With an intersection the conflict compiles and the property silently becomes <code>never</code>, which can hide a bug until something fails later. <code>extends</code> also only accepts object-ish types, while <code>&amp;</code> can intersect anything, including unions. I use <code>extends</code> when both sides are object contracts, and <code>&amp;</code> when I'm composing arbitrary types.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface A { name: string }
+interface B extends A { age: number }
+
+type TA = { name: string };
+type TB = TA &amp; { age: number };
+// Both: { name: string; age: number }
+
+// Conflict:
+interface C { name: string }
+interface D { name: number }
+// interface E extends C, D {} // ❌ TS2320: cannot simultaneously extend
+type F = C &amp; D;               // compiles…
+declare const f: F;
+const n: never = f.name;      // …but name is never</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Can an interface extend a type alias?”</strong> Yes, if the alias is an object type with statically known members.</li>
+            <li><strong>“Can an interface extend a union?”</strong> No: only object types or intersections of object types.</li>
+            <li><strong>“What does <code>A &amp; (B | C)</code> mean?”</strong> It distributes: <code>(A &amp; B) | (A &amp; C)</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “They're exactly the same.” <em>Why:</em> the conflict behavior is different, and that difference is the interesting part.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>extends</code> errors on conflict; <code>&amp;</code> turns it into <code>never</code>.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-readonly-trio">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>readonly</code>, <code>Readonly&lt;T&gt;</code>, <code>as const</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you make an object immutable in TypeScript?” · “What's the difference between <code>readonly</code> and <code>Readonly</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Three different tools. <code>readonly</code> is a modifier on a single property. <code>Readonly&lt;T&gt;</code> maps every property of a type to readonly, which is handy for function parameters. <code>as const</code> applies to a value: it freezes the literal deeply and, just as importantly, stops literal widening, so <code>"masala"</code> stays <code>"masala"</code> instead of becoming <code>string</code>. All three are compile-time only; none of them prevents mutation at runtime, and <code>Readonly&lt;T&gt;</code> is only one level deep, so nested objects are still mutable.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface Order { readonly id: number; tea: string }
+type FrozenOrder = Readonly&lt;Order&gt;; // every property readonly
+
+const config = { tea: "masala", sugar: 2 } as const;
+// config.tea is "masala" (literal), all properties readonly
+// config.sugar = 3; // ❌ cannot assign (TS2540)
+
+// Readonly&lt;T&gt; is shallow:
+const o: Readonly&lt;{ inner: { n: number } }&gt; = { inner: { n: 1 } };
+o.inner.n = 2; // ✅ still allowed</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you enforce it at runtime?”</strong> <code>Object.freeze</code> — and it's shallow unless you deep-freeze.</li>
+            <li><strong>“How do you make it deep at the type level?”</strong> A recursive mapped type, or <code>as const</code> on a literal value.</li>
+            <li><strong>“Readonly arrays?”</strong> <code>readonly string[]</code> or <code>ReadonlyArray&lt;string&gt;</code>; <code>push</code> is blocked.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>Readonly&lt;T&gt;</code> makes it immutable.” <em>Why:</em> it's shallow and erased.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>readonly</code> = one property; <code>Readonly&lt;T&gt;</code> = all properties, one level; <code>as const</code> = deep literals.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-component-props">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Typing component props</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you type props in React?” · “Interface or type for props?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I define a props type next to the component and annotate the parameter: <code>function ChaiBadge({ tea, sugar = 1 }: ChaiBadgeProps)</code>. Required props are plain fields, optional ones get <code>?</code>, callbacks are function types, and children is <code>React.ReactNode</code>. I use an interface for the props contract and a type alias for any union nested inside it. In Vue with script setup it's the same idea: <code>defineProps&lt;{ … }&gt;()</code> and <code>defineEmits&lt;{ … }&gt;()</code> take the shape, and I keep it in one interface as the component grows. Either way it's checked at build time; it doesn't validate what a parent passes at runtime.</p>
+          </div>
+
+          <pre><code class="language-tsx">interface ChaiBadgeProps {
+  tea: "masala" | "ginger";
+  sugar?: number;
+  onServed?: (tea: string) =&gt; void;
+}
+function ChaiBadge({ tea, sugar = 1, onServed }: ChaiBadgeProps) {
+  return &lt;button onClick={() =&gt; onServed?.(tea)}&gt;{tea} ({sugar})&lt;/button&gt;;
+}
+// &lt;ChaiBadge tea="coffee" /&gt; // ❌ not a valid tea</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you type children?”</strong> <code>React.ReactNode</code>.</li>
+            <li><strong>“How do you extend a native element's props?”</strong> <code>React.ComponentProps&lt;"button"&gt;</code> or <code>ButtonHTMLAttributes&lt;HTMLButtonElement&gt;</code>.</li>
+            <li><strong>“What does a default value do to the type?”</strong> Inside the function, <code>sugar</code> narrows from <code>number | undefined</code> to <code>number</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Props types validate the props at runtime.” <em>Why:</em> they're build-time only; runtime data still needs a check.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Props are a compile-time contract; defaults live in the destructuring.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-class-implements">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Can a class implement a union?</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why can't this class implement <code>CupSize</code>?” · “Can a class implement a type alias?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A class can only implement an object type, or an intersection of object types, with statically known members. A literal union isn't an object type, so <code>implements</code> fails; a primitive alias fails for the same reason. The fix is to wrap the union as a property of an interface, then implement that. A type alias of an object shape, though, is fine to implement: <code>interface</code> is the convention, not a requirement.</p>
+          </div>
+
+          <pre><code class="language-typescript">type CupSize = "small" | "large";
+// class Cup implements CupSize {} // ❌ TS2422: not an object type
+
+interface Cup { size: CupSize }
+class CeramicCup implements Cup {
+  size: CupSize = "large";
+}
+const mug = new CeramicCup();
+// mug.size = "medium"; // ❌ not assignable to CupSize</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Can it implement a union of object types?”</strong> No (TS2422); an intersection of object types is allowed.</li>
+            <li><strong>“Why 'statically known members'?”</strong> The class needs a concrete member list to check against; a union or an unresolved generic doesn't provide one.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A class can't implement a type alias.” <em>Why:</em> it can, if the alias is an object type.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>implements</code> needs a concrete object shape; wrap unions in a property.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-alias-not-new-type">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Does a type alias create a new type?</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Is <code>type Name = string</code> a new type?” · “How do you get nominal typing in TypeScript?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>No. A type alias is just a new name for an existing type: <code>type Name = string</code> means Name <em>is</em> string, and a plain string is assignable both ways. TypeScript is structural: it compares shapes, not names. If you need a genuinely distinct type, you fake nominal typing with a brand: intersect the base type with a unique marker, like <code>type UserId = string &amp; { readonly __brand: "UserId" }</code>, and only create values through a validating function. You get nominal-style safety with the ergonomics of a string.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Name = string;
+const n: Name = "Ada";
+const s: string = n; // ✅ same type
+
+type UserId = string &amp; { readonly __brand: "UserId" };
+function makeUserId(raw: string): UserId {
+  if (!/^u_\d+$/.test(raw)) throw new Error("invalid id");
+  return raw as UserId; // brand only after validating
+}
+const id = makeUserId("u_42");
+// const bad: UserId = "u_43"; // ❌ plain string isn't branded</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What's the brand at runtime?”</strong> Nothing: it's erased. It's purely a compile-time marker.</li>
+            <li><strong>“When do brands bite?”</strong> Serialization, error messages, and needing a constructor everywhere. Use them sparingly, for ids and units.</li>
+            <li><strong>“An alternative?”</strong> A validated class or a schema at the boundary; a brand is the lightweight, type-only option.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A type alias creates a distinct type.” <em>Why:</em> structural typing immediately contradicts it.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Aliases rename; brands give identity — in the type system only.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td>Interface or type for an object?</td><td>Either; <code>interface</code> by default.</td></tr>
+            <tr><td>Which one merges?</td><td><code>interface</code> only.</td></tr>
+            <tr><td>Union vs intersection?</td><td>OR vs AND.</td></tr>
+            <tr><td>What does <code>?</code> mean when reading?</td><td><code>T | undefined</code>.</td></tr>
+            <tr><td>Is <code>readonly</code> deep or runtime?</td><td>Neither: shallow and erased.</td></tr>
+            <tr><td>Class implements a literal union?</td><td>No; wrap it in an object interface.</td></tr>
+            <tr><td>Conflicting intersection property?</td><td><code>never</code>.</td></tr>
+            <tr><td>Does a type alias create a new type?</td><td>No; it renames.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🎯 Answer from capability</h4><p>Union, tuple, primitive, mapped → <code>type</code>. Object contract, class, merging → <code>interface</code>.</p></div>
+          <div class="card"><h4>🗣️ Say the caveat first</h4><p>The definition is table stakes; the edge (<code>readonly</code> is shallow, conflicting intersections become <code>never</code>, interfaces merge) is what shows experience.</p></div>
+          <div class="card"><h4>🧱 Types aren't validation</h4><p>Every one of these is erased at runtime. A cast is a promise, not proof; validate data at the boundary.</p></div>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="05-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

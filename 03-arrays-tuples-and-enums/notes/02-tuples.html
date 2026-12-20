@@ -113,8 +113,8 @@ const [n, p] = teaTuple; // n: string, p: number</code></pre>
 let userInfo: [string, number, boolean?] = ["Hitesh", 100];
 userInfo = ["Hitesh", 100, true]; // ✅ optional provided
 
-// Readonly tuple — immutable after creation
-let location: readonly [number, number] = [28.66, 32.22];
+// Readonly tuple — contents are read-only
+const location: readonly [number, number] = [28.66, 32.22];
 // location[0] = 30;    // ❌ Cannot assign — read-only
 // location.push(1);    // ❌ Property 'push' does not exist
 

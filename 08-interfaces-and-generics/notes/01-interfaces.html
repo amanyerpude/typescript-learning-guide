@@ -85,7 +85,7 @@
         <h2>The Idea</h2>
         <p class="lede">An <strong>interface</strong> is a contract that describes the shape of an object: which properties it has and what type each one is. Anyone who assigns that object must match the contract. Interfaces exist only for compile-time checking — they <strong>emit no JavaScript</strong>.</p>
         <article>
-          <p>Interfaces describe object shapes, optional/readonly fields, function/method/index signatures, and compose via <code>extends</code> and declaration merging. In ~70–80% of object cases, an interface and a <code>type</code> alias are interchangeable; the differences are covered in the 04-types-vs-interfaces notes.</p>
+          <p>Interfaces describe object shapes, optional/readonly fields, function/method/index signatures, and compose via <code>extends</code> and declaration merging. In ~70–80% of object cases, an interface and a <code>type</code> alias are interchangeable; the differences are covered in the 04 · Types &amp; Interfaces notes.</p>
           <div class="mental-model"><h4>💡 Mental Model</h4><p>"An interface is a form template: it lists the fields and what goes in each box. Fill it out wrong — a number where a name belongs, or a missing field — and TypeScript rejects the form. But the template itself never ships in the final app; it vanishes after checking."</p></div>
           <pre><code class="language-typescript">interface Chai {
   flavor: string;
@@ -101,7 +101,7 @@ const masalaChai: Chai = { flavor: "masala", price: 30 }; // ✅
       <section id="modifiers">
         <h2>Optional &amp; Readonly Properties</h2>
         <article>
-          <p><code>?</code> marks a field as skippable (typed <code>T | undefined</code>). <code>readonly</code> locks a field after creation — it must be set at assignment time and can never be reassigned.</p>
+          <p><code>?</code> marks a field as skippable (typed <code>T | undefined</code>). <code>readonly</code> locks a field after creation — it can only be set at assignment time and can never be reassigned.</p>
           <pre><code class="language-typescript">interface ChaiShop {
   readonly id: number;   // set at creation, never changed
   name: string;
@@ -113,7 +113,7 @@ const s: ChaiShop = { id: 1, name: "Chai Code Cafe" };
 // s.id = 2;              // ❌ Cannot assign to 'id' — read-only
 s.name = "New";            // ✅ mutable
 const hasMilk = s.milk ?? false; // ✅ safe default</code></pre>
-          <div class="callout"><p><code>readonly</code> only prevents reassignment — it's shallow and compile-time only. For deep immutability, use <code>Readonly&lt;T&gt;</code> or <code>as const</code>.</p></div>
+          <div class="callout"><p><code>readonly</code> only prevents reassigning that property — it's shallow and compile-time only: nested objects (and array contents) stay mutable. <code>Readonly&lt;T&gt;</code> is shallow too; use <code>as const</code> for deep literal immutability, or a deep-readonly utility for objects.</p></div>
         </article>
       </section>
 
@@ -183,6 +183,7 @@ interface User { age: number }
           <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
 interface Chai { flavor: string; price: number; }
 const props = defineProps&lt;{ chai: Chai }&gt;();
+// props.chai.flavor is typed as string
 &lt;/script&gt;</code></pre>
           <div class="framework-label react">⚛️ React — Extending HTML Props</div>
           <pre><code class="language-tsx">interface ButtonProps extends React.ButtonHTMLAttributes&lt;HTMLButtonElement&gt; {

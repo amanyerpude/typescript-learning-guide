@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for TypeScript OOP: how each question is asked, a spoken answer to say out loud, the example to give, likely follow-ups, and the traps to avoid.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 10 · Object-Oriented Programming</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">Classes, modifiers, abstract contracts and composition — answered out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “A class is a blueprint; <code>new</code> creates an instance with its own state.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “It bundles state and behavior under compile-time visibility rules, so misuse fails before it ships.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest example that proves the point. Two lines beat ten.</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “The catch is <code>private</code> is erased at runtime and <code>readonly</code> is shallow.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the language's own terms: instance, constructor, parameter property, access modifier, abstract, composition.</td></tr>
+              <tr><td>Judgment</td><td>You say <em>when</em>: inheritance vs composition, <code>private</code> vs <code>#</code>, abstract class vs interface.</td></tr>
+              <tr><td>Evidence</td><td>A small class from real code, with the modifier that protects an invariant.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: <code>private</code> is erased, <code>#</code> is enforced, <code>readonly</code> is shallow, an abstract class can't be instantiated.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“An OOP answer is a mini design review: what the object holds, who can touch it, and how you'd test it. Headline first, example second, caveat last.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-class-vs-instance">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Class vs instance</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between a class and an instance?” · “What does <code>new</code> actually do?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A class is the blueprint: typed fields, a constructor, methods. An instance is a real object made with <code>new</code>, which allocates it, binds <code>this</code> to it in the constructor, and links it to the class prototype. One class yields many independent instances: each keeps its own state but shares the methods. That's why <code>cupA.serve()</code> works without copying <code>serve</code> onto every object.</p>
+          </div>
+
+          <pre><code class="language-typescript">class Chai {
+  flavor: string;
+  price: number;
+
+  constructor(flavor: string, price: number) {
+    this.flavor = flavor; // "this" = the instance being created
+    this.price = price;
+  }
+
+  serve(): string {
+    return `${this.flavor} — Rs ${this.price}`;
+  }
+}
+
+const cupA = new Chai("Masala Chai", 20);
+const cupB = new Chai("Ginger", 15);
+console.log(cupA.serve()); // "Masala Chai — Rs 20"
+console.log(cupB.serve()); // separate instance, separate state</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Where do instance methods live?”</strong> On the prototype, shared by every instance, not copied onto each object.</li>
+            <li><strong>“What if you forget <code>new</code>?”</strong> A compile error (<code>typeof Chai</code> is not callable, TS2348), and at runtime a class constructor throws without <code>new</code>.</li>
+            <li><strong>“What is <code>this</code> in the constructor?”</strong> The instance being constructed.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A class is an object I can use directly.” <em>Why:</em> its members live on instances (static aside); you need <code>new</code>.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Class = recipe card; instance = the cup of chai.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-access-modifiers">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Access modifiers</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Explain <code>public</code>, <code>private</code> and <code>protected</code>.” · “What's the difference between <code>private</code> and <code>protected</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>public</code> is the default and open to everyone. <code>private</code> is only the declaring class. <code>protected</code> adds subclasses: they can read it through <code>this</code>, but outside code still can't. I use private for invariants, protected for state a base class expects subclasses to use, and public only for the real API. The important caveat: all three are compile-time only and disappear from the emitted JavaScript.</p>
+          </div>
+
+          <pre><code class="language-typescript">class ChaiShop {
+  public name: string = "Chai Corner";
+  private secretIngredient: string = "cardamom";
+  protected branchCode: number = 42;
+
+  reveal(): string {
+    return this.secretIngredient; // ✅ inside the class
+  }
+}
+
+class Branch extends ChaiShop {
+  getCode(): number {
+    return this.branchCode; // ✅ protected: subclasses can read it
+    // return this.secretIngredient; // ❌ private: blocked here (TS2341)
+  }
+}
+
+const shop = new ChaiShop();
+shop.name;     // ✅ public
+shop.reveal(); // ✅ controlled access to the private value
+// shop.secretIngredient; // ❌ private (TS2341)
+// shop.branchCode;       // ❌ protected (TS2445)</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What's the default modifier?”</strong> <code>public</code>.</li>
+            <li><strong>“Can outside code reach a private member?”</strong> Not type-checked; a cast like <code>(shop as any)</code> compiles, which is why <code>private</code> is not security.</li>
+            <li><strong>“What about <code>#</code>?”</strong> Native runtime privacy, covered in the core questions.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>private</code> means secure.” <em>Why:</em> it's erased; a cast reaches it at runtime.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>public</code> = counter, <code>protected</code> = staff door, <code>private</code> = locked kitchen.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-parameter-properties">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Parameter properties</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>constructor(public flavor: string)</code> do?” · “Is that just shorthand?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>It's shorthand: putting an access modifier on a constructor parameter declares the field and assigns the argument to <code>this</code> in one place. <code>constructor(public flavor: string) {}</code> is equivalent to declaring <code>flavor: string</code> and writing <code>this.flavor = flavor</code>. The modifiers combine, so <code>readonly size: number</code> works too. I use it for small value objects and switch to explicit fields once the class grows, because the field list at the top is easier to scan.</p>
+          </div>
+
+          <pre><code class="language-typescript">class Point {
+  constructor(public x: number, public y: number) {}
+}
+
+const p = new Point(3, 4);
+console.log(p.x, p.y); // 3 4
+
+// Modifiers combine with the shorthand:
+class Cup {
+  constructor(public flavor: string, readonly size: number) {}
+}
+
+const cup = new Cup("masala", 250);
+console.log(cup.flavor, cup.size);
+// cup.size = 300; // ❌ readonly (TS2540)</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What gets emitted?”</strong> A normal field assignment (<code>this.flavor = flavor</code>); it's TS syntax, not a runtime feature.</li>
+            <li><strong>“Can you combine modifiers?”</strong> Yes: accessibility plus <code>readonly</code>, e.g. <code>constructor(private readonly id: string)</code>.</li>
+            <li><strong>“Do defaults work?”</strong> Yes: <code>constructor(public flavor = "masala")</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Parameter properties are a runtime feature.” <em>Why:</em> they compile down to a plain assignment.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“A modifier on a parameter = declare + assign in one line.”</p></div>
+        </article>
+
+        <article class="iq" id="w4-uninitialized-properties">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Uninitialized properties</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why does TypeScript say my property has no initializer?” · “What does <code>!</code> do?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Under strict mode every property must be definitely assigned: inline, in the constructor, or marked optional. The error is “Property 'flavor' has no initializer and is not definitely assigned in the constructor.” The honest fixes are a default value, a constructor assignment, or <code>?</code> if absence is legitimate. The <code>!</code> definite-assignment assertion silences the check but assigns nothing, so I reserve it for fields initialized later by something the checker can't see, like a framework.</p>
+          </div>
+
+          <pre><code class="language-typescript">// class BrokenChai {
+//   flavor: string; // ❌ TS2564: no initializer, not assigned in constructor
+// }
+
+class ChaiA { flavor: string = "masala"; }              // inline
+class ChaiB {
+  flavor: string;
+  constructor(flavor: string) { this.flavor = flavor; } // in constructor
+}
+class ChaiC { flavor?: string; }  // optional → string | undefined
+class ChaiD { flavor!: string; }  // definite assignment assertion
+
+console.log(new ChaiA().flavor, new ChaiB("ginger").flavor);</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Does <code>!</code> assign anything?”</strong> No: it's type-level only, erased at runtime.</li>
+            <li><strong>“<code>?</code> vs <code>!</code>?”</strong> <code>?</code> means it may be undefined and reads as <code>T | undefined</code>; <code>!</code> claims it's assigned and keeps type <code>T</code>.</li>
+            <li><strong>“When is <code>!</code> legitimate?”</strong> Dependency injection, or a field set in a lifecycle method the compiler can't follow.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>!</code> initializes the property.” <em>Why:</em> it's erased; the runtime value is still <code>undefined</code>.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>?</code> says maybe, <code>!</code> says trust me, a value says it's done.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-private-vs-hash">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>private</code> vs <code>#</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>private</code> and <code>#</code>?” · “Is TypeScript's <code>private</code> actually private?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>private</code> is a TypeScript modifier: the checker blocks outside access, but it's erased, so a cast or plain JavaScript still reaches the field. <code>#</code> is native ECMAScript privacy: the runtime enforces it, and outside access is a syntax error, not just a type error. I default to <code>private</code> for encapsulation and reach for <code>#</code> when the value must stay hidden at runtime, like a secret or an invariant I can't trust callers with.</p>
+          </div>
+
+          <pre><code class="language-typescript">class Vault {
+  private code: string = "chai"; // erased at runtime
+  #balance: number = 0;          // enforced by the runtime
+
+  deposit(n: number): number {
+    this.#balance += n;
+    return this.#balance;
+  }
+}
+
+const v = new Vault();
+console.log((v as any).code); // "chai" — leaks through a cast
+console.log(v.deposit(100));  // 100
+
+// v.code; // ❌ private (TS2341)
+// (v as any).#balance; // ❌ # not allowed outside the class (TS18016)</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Can subclasses read a <code>#</code> field?”</strong> No: it's private to the declaring class, not even protected-like.</li>
+            <li><strong>“Does <code>#</code> show up in serialization?”</strong> No: it isn't a normal property, so <code>JSON.stringify</code> skips it.</li>
+            <li><strong>“Which one should I use?”</strong> <code>private</code> by default; <code>#</code> when runtime privacy matters.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>private</code> is truly private.” <em>Why:</em> <code>(v as any).code</code> prints it; only <code>#</code> is enforced.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>private</code> is a sign on the door; <code>#</code> is a wall.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-readonly-and-accessors">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>readonly</code> and accessors</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>readonly</code> and a getter?” · “How do you validate a property assignment?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>readonly</code> is a one-time assignment: set at the declaration or in the constructor, then writes are blocked. An accessor pair is different: the getter exposes a private backing field, and the setter runs code on every write, so it can validate or normalize. I use <code>readonly</code> for identity values like an id, and a setter when a write needs a rule. Both are compile-time only, and <code>readonly</code> is shallow: nested objects stay mutable.</p>
+          </div>
+
+          <pre><code class="language-typescript">class Cup {
+  readonly capacity: number;
+  constructor(capacity: number) {
+    this.capacity = capacity; // ✅ the one allowed assignment
+  }
+}
+
+class ModernChai {
+  private _sugar: number = 0;
+  get sugar(): number { return this._sugar; }
+  set sugar(value: number) {
+    if (value > 5) throw new Error("Too sweet");
+    this._sugar = value;
+  }
+}
+
+const cup = new Cup(250);
+// cup.capacity = 300; // ❌ read-only (TS2540)
+
+const tea = new ModernChai();
+tea.sugar = 3;                       // setter validates
+console.log(cup.capacity, tea.sugar); // 250 3</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Can a getter exist without a setter?”</strong> Yes: then outside code can read but not assign it.</li>
+            <li><strong>“Is <code>readonly</code> deep?”</strong> No: it protects that property, not nested objects or arrays.</li>
+            <li><strong>“Does the setter's <code>throw</code> show in the type?”</strong> No: the type is still <code>number → void</code>; the error is runtime.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>readonly</code> makes the object immutable.” <em>Why:</em> it's shallow and erased; <code>Object.freeze</code> is the runtime tool.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>readonly</code> = wax seal; an accessor = the receptionist.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-static-members">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Static members</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>static</code> mean?” · “When would you use a static member instead of a module constant?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>static</code> means the member belongs to the class itself, not to instances: one shared copy, reached through the class name. I use it for constants, factory helpers, and counters shared across all instances. The caveats: instances don't have it, and <code>this</code> inside a static method is the class, not an object. If I only need a namespace, a module-level constant is simpler; static earns its place when it's part of the class's API.</p>
+          </div>
+
+          <pre><code class="language-typescript">class ChaiCafe {
+  static shopName: string = "ChaiCode Cafe";
+  static totalCups: number = 0;
+
+  constructor(public flavor: string) {
+    ChaiCafe.totalCups++; // one shared counter
+  }
+
+  static slogan(): string {
+    return `Welcome to ${ChaiCafe.shopName}!`;
+  }
+}
+
+new ChaiCafe("masala");
+new ChaiCafe("ginger");
+console.log(ChaiCafe.totalCups); // 2
+console.log(ChaiCafe.slogan());  // "Welcome to ChaiCode Cafe!"
+
+// const a = new ChaiCafe("lemon");
+// a.shopName; // ❌ static members are not on instances (TS2576)</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Can a static method read instance fields?”</strong> Not directly: <code>this</code> is the class; pass an instance in if you need one.</li>
+            <li><strong>“Are statics inherited?”</strong> Yes: a subclass can read the base's static members (and <code>this</code> in a static method refers to the subclass when called on it).</li>
+            <li><strong>“Static vs module constant?”</strong> Static is part of the class API; a module constant is simpler and easier to tree-shake.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Static members are available on instances.” <em>Why:</em> that's TS2576; access them on the class.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Instance members are cups; static members are the shop sign.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-abstract-classes">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Abstract classes</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What is an abstract class?” · “Abstract class or interface?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>An abstract class can't be instantiated: it exists to be extended. It can mix abstract members, signatures every concrete subclass must implement, with concrete methods and state shared by subclasses. I reach for it when subclasses share implementation, not just shape. If I only need a contract, an interface is better: a class can implement many interfaces but extend only one class, and interfaces add no runtime code.</p>
+          </div>
+
+          <pre><code class="language-typescript">abstract class Drink {
+  abstract make(): void; // signature only
+
+  describe(): string {   // shared implementation
+    return "A hot drink";
+  }
+}
+
+class MyChai extends Drink {
+  make(): void { console.log("Brewing chai"); }
+}
+
+const chai = new MyChai();
+chai.make();                 // "Brewing chai"
+console.log(chai.describe()); // "A hot drink"
+
+// const d = new Drink(); // ❌ abstract (TS2511)
+// class Coffee extends Drink {} // ❌ must implement make (TS2515)</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Can an abstract class have a constructor?”</strong> Yes: subclasses call <code>super()</code>, for example to initialize protected state.</li>
+            <li><strong>“Can an abstract method be private?”</strong> No: subclasses must be able to implement it.</li>
+            <li><strong>“Why not an interface?”</strong> No shared implementation or state, and a class can implement several.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “An abstract class is just an interface.” <em>Why:</em> it carries implementation and state, and it can't be multiply inherited.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“A blank form: you can't serve it, only a filled-in version.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-composition-over-inheritance">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Composition vs inheritance</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Inheritance or composition?” · “Why do people say prefer composition?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Inheritance is an is-a claim: the subclass inherits everything, including what it doesn't want, and the coupling is permanent. Composition is has-a: the class holds a collaborator and delegates to it. I default to composition because it's easier to swap, easier to test with a fake, and changes stay local. I still use inheritance for genuine is-a relationships and abstract template contracts, where a shared base really removes duplication.</p>
+          </div>
+
+          <pre><code class="language-typescript">class Heater {
+  heat(): void { console.log("Heating..."); }
+}
+
+class ChaiMaker {
+  constructor(private heater: Heater) {} // has-a
+  make(): void {
+    this.heater.heat(); // delegate to the dependency
+    console.log("Chai ready");
+  }
+}
+
+new ChaiMaker(new Heater()).make();
+
+// Inheritance claims "is-a" and inherits everything:
+// class ChaiMaker extends Heater {} // a chai maker is not a heater</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How does composition help testing?”</strong> Inject a fake <code>Heater</code>; no subclassing or mocking the hierarchy.</li>
+            <li><strong>“What's a sign inheritance is wrong?”</strong> You override a method just to disable it, or “X is a Y” sounds false in a sentence.</li>
+            <li><strong>“Does composition mean no classes?”</strong> No: classes holding other classes and delegating to them.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Composition is always better.” <em>Why:</em> for a true is-a with shared template code, inheritance is simpler.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“is-a → <code>extends</code>; has-a → hold it and delegate.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-structural-typing">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Are classes nominally typed?</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Are TypeScript classes nominally typed?” · “Can I assign this class to that one?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>TypeScript is structural: two classes with the same public shape are assignable even with no common declaration. The exception is private and protected members, which must come from the same declaration, otherwise the types are incompatible. That makes classes with private state behave a bit like nominal types, and it's why brands work. So: structural by default, nominal-flavored once private state is involved.</p>
+          </div>
+
+          <pre><code class="language-typescript">class CupA { size: number = 1; }
+class CupB { size: number = 1; }
+const a: CupA = new CupB(); // ✅ same shape → assignable
+
+class VaultA { private secret = "a"; }
+class VaultB { private secret = "b"; }
+// const v: VaultA = new VaultB(); // ❌ separate private declarations (TS2322)</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Does a class with only public members match an interface?”</strong> Yes, if the shape matches.</li>
+            <li><strong>“Why the private exception?”</strong> Otherwise any object could fake the shape and break the invariant the private field protects.</li>
+            <li><strong>“How do you get nominal typing on purpose?”</strong> A brand: <code>string &amp; { readonly __brand: "UserId" }</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Classes are nominal because they're classes.” <em>Why:</em> <code>CupB</code> assigns to <code>CupA</code>; only private/protected members add nominal behavior.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Shape matters; private state carries its family name.”</p></div>
+        </article>
+
+        <article class="iq" id="s3-implements-vs-extends">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3><code>extends</code> vs <code>implements</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “<code>extends</code> vs <code>implements</code>?” · “Can a class do both?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>extends</code> inherits implementation, and you can extend only one class. <code>implements</code> only checks a contract: no code is inherited, and you can implement several interfaces. So I extend a base when I want its behavior, and implement interfaces to advertise capability. A class can do both: <code>class MyChai extends Drink implements Beverage</code>. The caveat: <code>implements</code> is erased, so it's a compile-time guarantee, never a runtime check.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface Beverage {
+  serve(): string;
+}
+
+abstract class Drink {
+  describe(): string { return "hot"; }
+  abstract make(): void;
+}
+
+class MyChai extends Drink implements Beverage {
+  make(): void { console.log("Brewing chai"); }
+  serve(): string { return "chai"; }
+}
+
+const chai = new MyChai();
+chai.make();
+console.log(chai.serve(), chai.describe());
+
+// class Bad implements Beverage {} // ❌ missing serve (TS2420)</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Does <code>implements</code> change the emitted JS?”</strong> No: it's erased entirely.</li>
+            <li><strong>“Can an interface extend a class?”</strong> Yes: it takes the class's members, and if the class has private members only that class or its subclasses can implement it.</li>
+            <li><strong>“What if both contracts conflict?”</strong> The class must satisfy both; a conflicting member is an error.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>implements</code> inherits the implementation.” <em>Why:</em> it checks the shape only; no code is copied.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>extends</code> = inherit; <code>implements</code> = promise.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td>Class vs instance?</td><td>Blueprint vs the object made with <code>new</code>.</td></tr>
+            <tr><td>Default access modifier?</td><td><code>public</code>.</td></tr>
+            <tr><td><code>private</code> vs <code>#</code>?</td><td><code>private</code> is erased; <code>#</code> is enforced by the runtime.</td></tr>
+            <tr><td>Is <code>readonly</code> deep?</td><td>No: one property, erased at runtime.</td></tr>
+            <tr><td>Where do static members live?</td><td>On the class, not on instances.</td></tr>
+            <tr><td>Can you instantiate an abstract class?</td><td>No; extend it and implement its abstract members.</td></tr>
+            <tr><td>What does composition mean?</td><td>has-a: hold a collaborator and delegate to it.</td></tr>
+            <tr><td>Two classes with the same shape?</td><td>Assignable, unless private/protected members differ.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🎯 Answer from the relationship</h4><p>is-a → <code>extends</code>/abstract. has-a → composition. Contract only → <code>interface</code>.</p></div>
+          <div class="card"><h4>🗣️ Say the caveat first</h4><p><code>private</code> is erased, <code>#</code> is enforced, <code>readonly</code> is shallow, and an abstract class can't be instantiated.</p></div>
+          <div class="card"><h4>🧱 Types don't run</h4><p>Modifiers, <code>abstract</code>, <code>implements</code> and <code>readonly</code> all vanish at runtime; only <code>#</code> survives.</p></div>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="03-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

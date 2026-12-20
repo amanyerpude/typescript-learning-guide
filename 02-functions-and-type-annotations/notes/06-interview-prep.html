@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for TypeScript functions: parameter and return annotations, void, optional and default parameters, object parameters and destructuring.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 02 · Functions &amp; Type Annotations</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">How function-typing questions get asked — and how to answer them out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “A parameter annotation labels what goes in; a return annotation promises what comes out.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “It turns a wrong argument into a compile error instead of a silent runtime bug.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest example that proves the point. Two lines beat ten.</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “<code>void</code> isn't <code>undefined</code>, and a default fires for <code>undefined</code>, not <code>null</code>.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the language's own terms: parameter, return type, optional, default, rest, <code>void</code>, <code>never</code>, contextual typing.</td></tr>
+              <tr><td>Judgment</td><td>You say when to annotate, when inference is enough, and when to switch to an options object.</td></tr>
+              <tr><td>Evidence</td><td>A small example: <code>"2"</code> vs <code>2</code>, a nullable return, a destructured default.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: defaults skip <code>null</code>, <code>() =&gt; void</code> tolerates returns, <code>?</code> before required is TS1016.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“Inputs and outputs are the two doors: label both, and keep the middle of the parameter list flexible only at the end.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-parameter-annotations">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Parameter annotations</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why do function parameters need type annotations?” · “What happens if I leave a parameter unannotated?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A parameter is the one local variable with no initializer: the value comes from the caller, so there's nothing for inference to look at. If I don't annotate it, it becomes implicit <code>any</code>, and under <code>strict</code> that's a compile error. So I annotate every parameter, which also documents the signature and powers autocomplete at call sites. The caveat: contextually typed callbacks are the exception; there the expected function type supplies the parameter types.</p>
+          </div>
+
+          <pre><code class="language-typescript">// No initializer to infer from → annotate by hand
+function makeChai(type: string, cups: number): string {
+  return `Making ${cups} cups of ${type}`;
+}
+
+makeChai("masala chai", 2); // ✅
+// makeChai("masala chai", "2"); // ❌ string not assignable to number
+
+// function untyped(type, cups) { ... }
+// ❌ Parameter 'type' implicitly has an 'any' type under strict</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why don't locals need annotations?”</strong> They have an initializer, so inference has something to work with.</li>
+            <li><strong>“What does the annotation check?”</strong> Only the caller's argument type; it doesn't validate the value at runtime.</li>
+            <li><strong>“Do arrow functions differ?”</strong> No: the same rule applies, only the syntax around them changes.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “TypeScript infers parameter types from the call.” <em>Why:</em> it checks against the annotation; without one there's nothing to infer from.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“No initializer, no inference: label the parameter.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-return-inference">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Return type inference vs explicit</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Should I always annotate return types?” · “Why annotate a return type if TypeScript can infer it?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>TypeScript infers return types from the <code>return</code> statements, so the annotation is not required. I still write it on exported and public functions because it pins the contract: if a refactor changes what the body returns, the error appears at the function instead of silently changing every caller's type. Nullable returns especially: I write <code>string | null</code> so callers must handle the miss. The caveat: for a private one-liner, inference is fine because the body sits right next to the signature.</p>
+          </div>
+
+          <pre><code class="language-typescript">// Inferred: number
+function add(a: number, b: number) {
+  return a + b;
+}
+
+// Explicit: the contract is frozen
+function addExplicit(a: number, b: number): number {
+  return a + b;
+}
+
+// Drift becomes an error at the function
+function makeOrder(order: string): string | null {
+  if (!order) return null;
+  // return { express: true }; // ❌ object is not assignable to string | null
+  return order;
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What's inferred for a function with no return?”</strong> <code>void</code>.</li>
+            <li><strong>“What if some paths return and some don't?”</strong> With an annotation you get TS2366 (“lacks ending return statement”) instead of a silent <code>undefined</code>.</li>
+            <li><strong>“Does the annotation change runtime behavior?”</strong> No: it's erased; only the checking changes.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Return annotations are just documentation.” <em>Why:</em> they also constrain the body and catch drift at compile time.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Inference reports today; the annotation promises forever.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-void-undefined-never">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>void</code> vs <code>undefined</code> vs <code>never</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>void</code>, <code>undefined</code> and <code>never</code>?” · “When does a function return <code>never</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>void</code> means the caller gets nothing usable back; <code>undefined</code> is an actual value, and it's what a <code>void</code> function evaluates to at runtime; <code>never</code> means the function doesn't return at all, because it throws or loops forever. I use <code>void</code> for side-effect handlers, <code>undefined</code> almost never as a return annotation, and <code>never</code> for functions that always throw or for exhaustiveness checks. The caveat: they're not interchangeable. <code>void</code> isn't assignable to <code>undefined</code>, and <code>never</code> is assignable to everything.</p>
+          </div>
+
+          <pre><code class="language-typescript">function logChai(): void {
+  console.log("Chai is ready"); // returns nothing usable
+}
+
+function logAndReturn(): undefined {
+  console.log("Chai is ready");
+  return undefined; // must return the value undefined
+}
+
+function fail(message: string): never {
+  throw new Error(message); // never returns
+}
+
+const v = logChai(); // v: void
+// const u: undefined = v; // ❌ void is not assignable to undefined</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Which is assignable to which?”</strong> <code>undefined</code> is assignable to <code>void</code>; <code>void</code> is not assignable to <code>undefined</code>. <code>never</code> is assignable to every type.</li>
+            <li><strong>“Where does <code>never</code> show up besides throwing functions?”</strong> The default branch of an exhaustiveness check: <code>const _: never = action</code>.</li>
+            <li><strong>“Does a function that logs and returns nothing return <code>undefined</code>?”</strong> At runtime yes; its type is <code>void</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>void</code> is the same as <code>undefined</code>.” <em>Why:</em> the types differ, and that difference is exactly what the <code>forEach</code>/<code>push</code> pattern relies on.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>void</code> = nothing usable; <code>undefined</code> = the value; <code>never</code> = no return at all.”</p></div>
+        </article>
+
+        <article class="iq" id="w4-optional-vs-default">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Optional vs default parameters</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>a?: string</code> and <code>a = "x"</code>?” · “Does a default apply to <code>null</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>An optional parameter may be omitted, and inside the function it's <code>T | undefined</code>, so I have to narrow it. A default parameter may also be omitted, but the body always receives a value: <code>undefined</code> is replaced by the default, so no check is needed. Two caveats: a default fires for omitted arguments and explicit <code>undefined</code>, but not for <code>null</code>, which is a real value; and if <code>null</code> should also fall back, use <code>p?: T | null</code> plus <code>??</code> inside.</p>
+          </div>
+
+          <pre><code class="language-typescript">function orderChai(type?: string): void {
+  // type: string | undefined → narrow before use
+  console.log(type ?? "plain chai");
+}
+
+function orderChaiDefault(type: string = "masala chai"): void {
+  // type: string → never undefined inside
+  console.log(type);
+}
+
+orderChai();            // "plain chai"
+orderChaiDefault();     // "masala chai"
+orderChaiDefault("ginger");
+
+// A default fires for undefined, not for null:
+function city(home: string | null = "Delhi"): string {
+  return `lives in ${home}`;
+}
+city(undefined); // "lives in Delhi"
+city(null);      // "lives in null" ⚠️</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Can you combine <code>?</code> and <code>=</code>?”</strong> No: TS1015, a default already makes it optional.</li>
+            <li><strong>“Is the default expression evaluated once?”</strong> No: every time the argument is omitted, so a default <code>[]</code> is a fresh array per call.</li>
+            <li><strong>“Where do they go in the list?”</strong> After required parameters; rest last.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A default handles <code>null</code> too.” <em>Why:</em> it doesn't; <code>null</code> skips the default.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>?</code> hands you <code>undefined</code>; <code>=</code> hands you a fallback.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-parameter-order">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Parameter ordering</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why does TypeScript reject <code>function f(a?: string, b: number)</code>?” · “What's the right parameter order?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Required first, then optional and defaults, then rest. The compiler enforces the optional rule: a required parameter can't follow an optional one, TS1016, because a caller couldn't skip the middle slot and still pass the last. A default before a required parameter compiles by JavaScript's rules, but then the only way to pass the required one is <code>undefined</code>, so I treat defaults-last as a hard rule too. Rest is always last, and there's only one.</p>
+          </div>
+
+          <pre><code class="language-typescript">// ✅ required → optional/default → rest
+function serve(cups: number, note?: string, type: string = "masala") {
+  console.log(`${cups} × ${type}, note: ${note ?? "none"}`);
+}
+serve(2);
+serve(2, "extra hot");
+serve(2, "extra hot", "ginger");
+
+// ❌ TS1016: a required parameter cannot follow an optional one
+// function bad(type?: string, cups: number) {}
+
+// ❌ TS1015: no ? and = on the same parameter
+// function bad2(type?: string = "masala") {}
+
+// A default before a required parameter compiles, but is unreadable:
+function awkward(type = "masala", cups: number) {
+  console.log(`${cups} × ${type}`);
+}
+awkward(undefined, 2); // the only way to pass cups</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What's TS1015?”</strong> Using both <code>?</code> and <code>=</code> on the same parameter; pick one.</li>
+            <li><strong>“Why is a default allowed before a required parameter?”</strong> The implementation signature is checked after argument binding, and JavaScript binds positionally; TypeScript permits it but it's unreadable.</li>
+            <li><strong>“How do you skip a middle default?”</strong> Pass <code>undefined</code> explicitly, or switch to an options object.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Optional parameters can go anywhere.” <em>Why:</em> TS1016 rejects a required parameter after an optional one.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Required → flexible → rest; the only legal order.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-question-vs-undefined">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>a?: T</code> vs <code>a: T | undefined</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Is <code>a?: string</code> the same as <code>a: string | undefined</code>?” · “Why does <code>f()</code> error when the parameter is <code>string | undefined</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>They look similar and differ at the call site. <code>a?: string</code> may be omitted; <code>a: string | undefined</code> still requires an argument, even if it's <code>undefined</code>. So <code>optional()</code> compiles and <code>explicit()</code> gives TS2554, while <code>explicit(undefined)</code> makes the caller say it out loud. I use the union form when “I considered it and there's no value” is meaningful information, and the optional form when the parameter is genuinely skippable. Inside the body both are <code>T | undefined</code>, so both need narrowing.</p>
+          </div>
+
+          <pre><code class="language-typescript">function optional(age?: number): string {
+  return `age ${age}`;
+}
+function explicit(age: number | undefined): string {
+  return `age ${age}`;
+}
+
+optional();          // ✅ omission allowed
+// explicit();       // ❌ Expected 1 arguments, but got 0
+explicit(undefined); // ✅ caller had to say it out loud</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Which one should a callback use?”</strong> Neither by default: declare what you'll actually pass. Mark <code>?</code> only if you'll really call without it.</li>
+            <li><strong>“What about default parameters?”</strong> They subsume both for <code>undefined</code>: the argument may be omitted and the body never sees <code>undefined</code>.</li>
+            <li><strong>“Does either accept <code>null</code>?”</strong> No: <code>null</code> is not <code>undefined</code>; add <code>| null</code> if it's a real possibility.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “They're identical because both are <code>T | undefined</code> inside.” <em>Why:</em> the difference is exactly at the call site.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>?</code> lets you omit; <code>| undefined</code> makes you say it.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-options-object">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Object parameters &amp; destructured defaults</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you type a destructured parameter with defaults?” · “Why does my options object throw when omitted?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I annotate after the braces: <code>function f({ a = 1 }: Options = {})</code>. Two layers of defaults do different jobs: the <code>= {}</code> default handles a missing object, and the per-property defaults handle missing fields inside it. Without <code>= {}</code>, the parameter is required, so omitting it is TS2554, and if a caller forces their way past that, destructuring <code>undefined</code> throws a TypeError at runtime. The caveat: defaults live in the destructuring, not in the interface.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface PrintOptions {
+  prefix?: string;
+  upper?: boolean;
+}
+
+function printChai(
+  name: string,
+  { prefix = "-", upper = false }: PrintOptions = {}
+): string {
+  const text = `${prefix} ${name}`;
+  return upper ? text.toUpperCase() : text;
+}
+
+printChai("masala");                 // "- masala"
+printChai("masala", { upper: true }); // "- MASALA"
+
+// Without `= {}`, omitting the object is an arity error:
+function unsafe(name: string, { prefix = "-" }: PrintOptions): string {
+  return `${prefix} ${name}`;
+}
+// unsafe("masala"); // ❌ Expected 2 arguments, but got 1</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Where does the annotation go?”</strong> After the destructuring pattern, not on each binding.</li>
+            <li><strong>“Does a default in the interface apply?”</strong> No: interfaces can't hold defaults; an optional property is just <code>T | undefined</code>.</li>
+            <li><strong>“How do you forward the rest?”</strong> <code>...rest</code> in the pattern, typed by an index signature or a named type.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “The interface default handles it.” <em>Why:</em> interfaces have no defaults; only the destructuring does.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>= {}</code> for the object, <code>= value</code> for its fields.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-function-types">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Function types &amp; contextual typing</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>(string) =&gt; void</code> mean?” · “Why don't callback parameters need annotations?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>In a function type expression the parameter name is required: <code>(s: string) =&gt; void</code>. Writing <code>(string) =&gt; void</code> doesn't mean “takes a string” — it declares a parameter named <code>string</code>, and under strict you get TS7051 telling you it has no type. For callbacks, the expected function type flows inward: <code>map</code> knows its callback, so <code>n</code> is inferred as <code>number</code> and I skip the annotation. The caveat: with no context, I must annotate or the parameter is implicit <code>any</code>.</p>
+          </div>
+
+          <pre><code class="language-typescript">// A function type: the parameter NAME is required
+type Good = (s: string) =&gt; void;
+// type Trap = (string) =&gt; void;
+// ❌ Parameter has a name but no type. Did you mean 'arg0: string'?
+
+// Contextual typing: callbacks get their parameter types for free
+const ratings = [8, 9, 10];
+const doubled = ratings.map((n) =&gt; n * 2); // n: number
+
+document.querySelector("button")?.addEventListener("click", (e) =&gt; {
+  console.log(e.clientX); // e: MouseEvent
+});
+
+// Standalone → no context → annotate
+function double(n: number): number {
+  return n * 2;
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Does the parameter name matter to the type?”</strong> No: <code>(rating: number) =&gt; string</code> and <code>(score: number) =&gt; string</code> are the same type; names are documentation.</li>
+            <li><strong>“When do callback parameters still need annotations?”</strong> When the callback isn't assigned to a known signature, or you pass a standalone function by reference.</li>
+            <li><strong>“What's a call signature?”</strong> An object type with a callable member, like <code>(cups: number): string</code> inside braces, used when a function also has properties.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>(string) =&gt; void</code> takes a string.” <em>Why:</em> it's a parameter named <code>string</code>; the type is <code>any</code>.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“In a function type, always name the parameter.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-void-assignability">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Why <code>() =&gt; void</code> accepts returning functions</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why is <code>forEach(el =&gt; dst.push(el))</code> allowed when <code>push</code> returns a number?” · “Can a <code>() =&gt; void</code> function return a value?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Because a <code>() =&gt; void</code> type only promises the caller won't use the return value: any implementation is assignable, even one that returns something, and the value is discarded. That's what makes <code>forEach(el =&gt; dst.push(el))</code> legal; <code>push</code> returns <code>number</code> but <code>forEach</code>'s callback type is <code>void</code>. The caveat: an explicit <code>: void</code> declaration is different. It's a promise from the function itself, so returning a value is TS2322. Callback types tolerate sloppiness; declarations don't.</p>
+          </div>
+
+          <pre><code class="language-typescript">type VoidFunc = () =&gt; void;
+
+const f1: VoidFunc = () =&gt; {
+  return true;
+}; // ✅ the value is ignored
+const f2: VoidFunc = () =&gt; 42; // ✅ same
+
+const dst: number[] = [];
+[1, 2, 3].forEach((el) =&gt; dst.push(el)); // push returns number; forEach wants void
+
+// But an explicit : void declaration may not return a value
+function f3(): void {
+  // return true; // ❌ boolean is not assignable to void
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Does the returned value exist at runtime?”</strong> Yes: the implementation still returns it; the type just says callers ignore it.</li>
+            <li><strong>“Why is the rule designed that way?”</strong> It lets you pass functions with richer returns where a void callback is expected, like event handlers.</li>
+            <li><strong>“What about async callbacks?”</strong> A Promise-returning function is assignable to <code>() =&gt; void</code> too; rejections in it won't be caught by the caller, which is a real footgun.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>void</code> functions can't return anything.” <em>Why:</em> only explicit <code>: void</code> declarations can't; <code>() =&gt; void</code> types accept returns.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>() =&gt; void</code> is a promise from the caller; <code>: void</code> is a promise from the function.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-callback-optional">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>The callback optional-parameter trap</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Should callback parameters be optional?” · “Why is my callback's index possibly <code>undefined</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>No, unless I genuinely intend to call the callback without that argument. If I declare <code>index?: number</code>, TypeScript believes me and forces every callback to handle <code>undefined</code>, even though my implementation always passes it. So I declare what I actually pass: <code>index: number</code>. The flip side is liberating: a callback may declare fewer parameters than the caller passes, so I never add <code>?</code> just because some callbacks ignore it.</p>
+          </div>
+
+          <pre><code class="language-typescript">// ❌ Tempting, but wrong: "I might call you without the index"
+function myForEach(arr: any[], callback: (arg: any, index?: number) =&gt; void) {
+  for (let i = 0; i &lt; arr.length; i++) callback(arr[i], i);
+}
+
+myForEach([1, 2], (_a, i) =&gt; {
+  // i.toFixed(); // ❌ 'i' is possibly 'undefined'
+});
+
+// ✅ Declare what you always pass
+function myForEachFixed(arr: any[], callback: (arg: any, index: number) =&gt; void) {
+  for (let i = 0; i &lt; arr.length; i++) callback(arr[i], i);
+}
+
+myForEachFixed([1, 2], (_a, i) =&gt; {
+  i.toFixed(); // ✅
+});</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why is <code>i.toFixed()</code> an error in the first callback?”</strong> The callback type says <code>i</code> may be <code>undefined</code>, so you must narrow before calling <code>toFixed</code>.</li>
+            <li><strong>“What if I really call it without the index sometimes?”</strong> Then <code>?</code> is honest, and callbacks must handle it.</li>
+            <li><strong>“What about the array argument <code>map</code> passes?”</strong> A callback declaring only <code>(value)</code> or <code>(value, index)</code> is still assignable; fewer parameters is always fine.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Optional is safer for callbacks.” <em>Why:</em> it pushes <code>undefined</code> handling onto every caller for no reason.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Declare what you pass, not what others might ignore.”</p></div>
+        </article>
+
+        <article class="iq" id="s3-spread-arity">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Spread arguments and arity</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why does <code>Math.atan2(...args)</code> fail with a plain <code>number[]</code>?” · “How do you spread an array into a fixed-arity function?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A spread into a fixed-arity function needs to know how many arguments it produces. <code>number[]</code> has unknown length, so TypeScript can't guarantee the count matches the parameters: TS2556. The fix is to make the array a tuple: <code>as const</code> gives <code>readonly [8, 5]</code>, whose arity is known, and the spread type-checks. The caveat: spreading into a rest parameter is always fine, because rest accepts any number of arguments. So the error is about fixed arity, not spread itself.</p>
+          </div>
+
+          <pre><code class="language-typescript">const args = [8, 5];
+// const angle = Math.atan2(...args); // ❌ TS2556: spread needs a tuple or rest param
+
+const args2 = [8, 5] as const; // readonly [8, 5]
+const angle2 = Math.atan2(...args2); // ✅ arity known</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What if the target takes a rest parameter?”</strong> Then any array works: a rest parameter accepts any number of arguments.</li>
+            <li><strong>“Does <code>as const</code> change the values?”</strong> No: it makes the tuple readonly and literal-typed; the runtime array is the same.</li>
+            <li><strong>“What's the alternative to <code>as const</code>?”</strong> An explicit tuple annotation: <code>const args: [number, number] = [8, 5]</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Spread is broken in TypeScript.” <em>Why:</em> it works when the arity is known or the target is a rest parameter.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Spread needs to know how many: a tuple, or a rest slot.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td>Where do optional/default parameters go?</td><td>After required parameters; rest last.</td></tr>
+            <tr><td>Optional before required?</td><td>TS1016.</td></tr>
+            <tr><td><code>?</code> and <code>=</code> on one parameter?</td><td>TS1015 — pick one.</td></tr>
+            <tr><td>Does <code>null</code> trigger a default?</td><td>No; <code>undefined</code> does.</td></tr>
+            <tr><td>Callback parameter optional “just in case”?</td><td>No: fewer declared parameters is always fine.</td></tr>
+            <tr><td>Can a <code>() =&gt; void</code> implementation return a value?</td><td>Yes; the value is ignored.</td></tr>
+            <tr><td>Can a <code>: void</code> function return a value?</td><td>No — TS2322.</td></tr>
+            <tr><td>Spreading a plain <code>number[]</code> into a fixed-arity function?</td><td>TS2556: use an <code>as const</code> tuple.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🚪 Two doors</h4><p>Annotate every parameter and every public return type; that's where bugs enter and leave. Contextually typed callbacks are the one exception.</p></div>
+          <div class="card"><h4>↕️ Flexible params go last</h4><p>Required → optional/default → rest, and prefer one options object once the positional list stops being readable.</p></div>
+          <div class="card"><h4>🎭 <code>void</code> is a promise, not <code>undefined</code></h4><p><code>() =&gt; void</code> tolerates returning implementations; a <code>: void</code> declaration doesn't; <code>never</code> doesn't return at all.</p></div>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="05-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

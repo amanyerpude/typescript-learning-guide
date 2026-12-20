@@ -150,7 +150,7 @@ makeChai("masala chai", 2); // ✅</code></pre>
         <h2>Function Type Expressions</h2>
         <article>
           <p>Sometimes the thing you annotate is not a value but a <em>function</em>. The syntax looks like an arrow function with the body removed: <code>(a: string) =&gt; void</code> reads as "a function that takes a string and returns nothing".</p>
-          <pre><code class="language-typescript">// 'rate' is a function valued at (number) =&gt; string
+          <pre><code class="language-typescript">// 'rate' is a function typed as (number) =&gt; string
 function tasteTea(rate: (rating: number) => string) {
   console.log(rate(9));
 }
@@ -254,7 +254,7 @@ function OrderForm({ onServe }: { onServe: (cups: number) =&gt; void }) {
             <div class="wrong">
               <h4>❌ Unannotated parameters</h4>
               <pre><code class="language-typescript">function makeChai(type, cups) {
-  console.log(cups * 2);
+  console.log(cups + cups);
 }
 makeChai("masala", "2"); // "22" — silent runtime bug
 // Under strict mode the declaration itself errors
@@ -263,7 +263,7 @@ makeChai("masala", "2"); // "22" — silent runtime bug
             <div class="right">
               <h4>✅ Annotated parameters</h4>
               <pre><code class="language-typescript">function makeChai(type: string, cups: number) {
-  console.log(cups * 2);
+  console.log(cups + cups);
 }
 makeChai("masala", "2"); // ❌ compile error, caught at the door</code></pre>
             </div>

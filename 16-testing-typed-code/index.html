@@ -391,7 +391,8 @@ function pluck&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] { return obj[ke
 // 1) expectTypeOf (Vitest) — runtime no-op, checked at compile time
 import { expectTypeOf } from "vitest";
 expectTypeOf(pluck({ flavor: "masala", price: 20 }, "price")).toEqualTypeOf&lt;number&gt;();
-expectTypeOf(pluck).parameter(0).toEqualTypeOf&lt;Chai&gt;();
+function add(a: number, b: number): number { return a + b; }
+expectTypeOf(add).parameter(0).toEqualTypeOf&lt;number&gt;();
 
 // 2) @ts-expect-error — fails the build if the line is VALID
 // @ts-expect-error - key must exist
@@ -443,7 +444,7 @@ import ChaiForm from "./ChaiForm.vue";
 const wrapper = mount(ChaiForm);
 await wrapper.find("button").trigger("click");
 
-// emitted() is typed from the component's defineEmits
+// emitted("serve") is unknown[] | undefined — assert the payload
 expect(wrapper.emitted("serve")).toHaveLength(1);
 expect(wrapper.emitted("serve")?.[0]).toEqual([1, 2]);</code></pre>
           </div>
@@ -602,7 +603,7 @@ expectTypeOf(first([1, 2, 3])).toEqualTypeOf&lt;number | undefined&gt;();
           <details class="exercise">
             <summary><span class="ex-number">4</span> <span class="ex-title">Use @ts-expect-error</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
             <div class="exercise-prompt">
-              <p>Write a negative test: calling <code>parsePrice("abc")</code> must be a type error... it accepts string, so instead: <code>parsePrice(42)</code> must be rejected.</p>
+              <p>Write a negative type test: <code>parsePrice(42)</code> must be rejected because the function takes a <code>string</code>.</p>
             </div>
             <div class="exercise-hint"><strong>Hint:</strong> Put the comment directly above the line.</div>
             <div class="exercise-solution" hidden>
@@ -818,6 +819,7 @@ it("renders the error message", () =&gt; {
           <div class="card"><h4><a href="notes/02-mocking-and-test-doubles.html">02 · Mocking &amp; Test Doubles</a></h4><p>vi.fn/jest.fn, satisfies, spies, module mocks.</p></div>
           <div class="card"><h4><a href="notes/03-type-level-tests.html">03 · Type-Level Tests</a></h4><p>expectTypeOf, tsd, @ts-expect-error, equality assertions.</p></div>
           <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Test/mock/type-test patterns on one page.</p></div>
+          <div class="card"><h4><a href="notes/05-interview-prep.html">05 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

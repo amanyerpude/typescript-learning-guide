@@ -97,7 +97,7 @@
         <div class="card-grid">
           <div class="card"><h4>Annotate the boundaries</h4><p>Every function parameter and every public return type. Contextually typed callbacks are the only exception.</p></div>
           <div class="card"><h4>Let inference handle the middle</h4><p>Local variables and contextually typed callback params don't need labels — TypeScript sees the value or the expected type.</p></div>
-          <div class="card"><h4>Flexible params go last</h4><p>Required → default/optional → rest. A skippable slot before a required one is a compile error.</p></div>
+          <div class="card"><h4>Flexible params go last</h4><p>Required → flexible → rest. An optional (<code>?</code>) slot before a required one is a compile error; a default before a required one compiles but is unreadable.</p></div>
           <div class="card"><h4>Prefer defaults over <code>?</code></h4><p>If a sensible fallback exists, <code>=</code> removes the <code>undefined</code> check from the body entirely.</p></div>
           <div class="card"><h4>Many knobs? One object</h4><p>More than two or three optional inputs → a destructured options object with <code>= {}</code> as the whole-object default.</p></div>
           <div class="card"><h4><code>void</code> is a promise</h4><p><code>: void</code> means "nothing usable comes back" — not the same as <code>undefined</code>, and not the same as <code>never</code>.</p></div>
@@ -111,7 +111,7 @@
           <thead><tr><th>Target</th><th>Example</th></tr></thead>
           <tbody>
             <tr><td>Parameter</td><td><code>function add(a: number, b: number)</code></td></tr>
-            <tr><td>Return type</td><td><code>function add(): number</code></td></tr>
+            <tr><td>Return type</td><td><code>function add(a: number, b: number): number</code></td></tr>
             <tr><td>Arrow function</td><td><code>const add = (a: number, b: number): number =&gt; a + b</code></td></tr>
             <tr><td>Function variable</td><td><code>const add: (a: number, b: number) =&gt; number = (a, b) =&gt; a + b</code></td></tr>
             <tr><td>Function type alias</td><td><code>type Adder = (a: number, b: number) =&gt; number</code></td></tr>
@@ -142,7 +142,7 @@
           <thead><tr><th>Annotation</th><th>Meaning</th><th>Example</th></tr></thead>
           <tbody>
             <tr><td><code>: number</code> (etc.)</td><td>Predictable output; every return path must match</td><td><code>function price(): number { return 25; }</code></td></tr>
-            <tr><td><code>: string | null</code></td><td>Nullable union — caller must handle the nothing case</td><td><code>findChai(name): Chai | null</code></td></tr>
+            <tr><td><code>: string | null</code></td><td>Nullable union — caller must handle the nothing case</td><td><code>function findChai(name: string): Chai | null</code></td></tr>
             <tr><td><code>: void</code></td><td>Side-effect only; no usable value comes back</td><td><code>function log(msg: string): void</code></td></tr>
             <tr><td><code>: never</code></td><td>Never finishes — always throws or loops forever</td><td><code>function fail(msg: string): never { throw new Error(msg); }</code></td></tr>
             <tr><td><code>: Promise&lt;T&gt;</code></td><td>Async function — promises a <code>T</code> when it settles</td><td><code>async function load(id: number): Promise&lt;User&gt;</code></td></tr>
@@ -183,7 +183,7 @@
       <section id="gotchas">
         <h2>Gotchas</h2>
         <ul>
-          <li><code>"2"</code> vs <code>2</code> — annotate parameters and the compiler catches it; without annotations the string slips through and <code>"2" * 2</code> becomes <code>"22"</code>.</li>
+          <li><code>"2"</code> vs <code>2</code> — annotate parameters and the compiler catches it; without annotations the string slips through and <code>"2" + 2</code> becomes <code>"22"</code>.</li>
           <li>Truthy checks on optional parameters eat valid <code>0</code>, <code>""</code>, and <code>false</code> — compare with <code>=== undefined</code> or use <code>??</code>.</li>
           <li>Defaults fire on omission and on explicit <code>undefined</code> — but <strong>not</strong> on <code>null</code>.</li>
           <li>Default expressions run on <em>every</em> call that omits the argument; a default <code>[]</code> is a fresh array each time.</li>

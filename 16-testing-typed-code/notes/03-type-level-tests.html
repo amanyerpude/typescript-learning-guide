@@ -102,7 +102,10 @@ expectTypeOf(pluck(chai, "price")).not.toEqualTypeOf&lt;string&gt;();
 
 // Function shape
 expectTypeOf(pluck).toBeFunction();
-expectTypeOf(pluck).parameter(1).toEqualTypeOf&lt;"flavor" | "price"&gt;();
+function add(a: number, b: number): number { return a + b; }
+expectTypeOf(add).parameter(0).toEqualTypeOf&lt;number&gt;();
+// For a generic function, parameter() resolves loosely —
+// assert an instantiated call instead: pluck(chai, "price")
 
 // Promise behavior
 async function getChai(): Promise&lt;{ flavor: string }&gt; { return { flavor: "a" }; }
@@ -137,12 +140,14 @@ parsePrice(42);
 type Expect&lt;T extends true&gt; = T;
 
 // Usage:
+type ExtractParams&lt;S extends string&gt; =
+  S extends `${string}:${infer P}` ? P : never;
 type Params = ExtractParams&lt;"/users/:userId"&gt;;
 type _check1 = Expect&lt;Equal&lt;Params, "userId"&gt;&gt;; // ✅ compiles
 
 // type _check2 = Expect&lt;Equal&lt;Params, "id"&gt;&gt;;
 // ❌ Type 'false' does not satisfy the constraint 'true'</code></pre>
-          <p>Why the function indirection? It makes the check symmetric and avoids accidential distribution over unions - a naive <code>A extends B ? true : false</code> gives false positives for unions.</p>
+          <p>Why the function indirection? It makes the check symmetric and avoids accidental distribution over unions - a naive <code>A extends B ? true : false</code> gives false positives for unions.</p>
         </article>
       </section>
 

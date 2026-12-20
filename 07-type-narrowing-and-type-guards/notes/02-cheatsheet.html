@@ -102,14 +102,20 @@
 
       <section id="predicates">
         <h2>Type Predicates &amp; Assertions</h2>
-        <pre><code class="language-typescript">// Type predicate
+        <pre><code class="language-typescript">interface User { id: number; name: string }
+
+// Type predicate
 function isUser(x: unknown): x is User {
-  return typeof x === "object" && x !== null && "id" in x;
+  return (
+    typeof x === "object" && x !== null &&
+    "id" in x && typeof x.id === "number" &&
+    "name" in x && typeof x.name === "string"
+  );
 }
 
 // Assertion function (throws on failure)
 function assertIsUser(x: unknown): asserts x is User {
-  if (typeof x !== "object" || x === null) throw new Error("not object");
+  if (!isUser(x)) throw new Error("not a User");
 }
 
 // Exhaustiveness helper
@@ -147,7 +153,7 @@ function area(s: Shape): number {
 
       <div class="section-nav">
         <span><a href="01-narrowing-and-type-guards.html">← Narrowing &amp; Type Guards</a></span>
-        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+        <span><a href="03-interview-prep.html">Next: Interview Prep →</a></span>
       </div>
       <footer>
         <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>

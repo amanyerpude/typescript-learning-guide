@@ -166,7 +166,7 @@ let narrow: "masala" = wide;          // ❌ narrowing needs proof</code></pre>
       <section id="operations">
         <h2>What You May Do On a Union: Common Members Only</h2>
         <article>
-          <p>With <code>string | number</code>, only operations valid for <em>every</em> member compile. <code>toString()</code> exists on both; <code>toUpperCase()</code> exists only on strings, so it fails. The handbook's framing: a union takes the union of the values but the <em>intersection</em> of the capabilities — in a room where everyone wears a hat, the only safe claim is "someone here is wearing a hat."</p>
+          <p>With <code>string | number</code>, only operations valid for <em>every</em> member compile. <code>toString()</code> exists on both; <code>toUpperCase()</code> exists only on strings, so it fails. The handbook's framing: a union takes the union of the values but the <em>intersection</em> of the capabilities — in a room where everyone wears a hat, the safe claim is that everyone here is wearing one.</p>
           <pre><code class="language-typescript">function printId(id: string | number) {
   console.log(`ID: ${id}`);        // ✅ interpolation works on both
   id.toString();                   // ✅ common member
@@ -327,7 +327,8 @@ function ChaiForm() {
               <pre><code class="language-typescript">type Anything = string | number | boolean | null | undefined
 
 function describe(v: Anything) {
-  // Only members shared by ALL five survive — toString, basically.
+  // null and undefined have no members, so under strictNullChecks
+  // even v.toString() fails without narrowing.
   // You have rebuilt `any` with extra steps.
 }</code></pre>
             </div>

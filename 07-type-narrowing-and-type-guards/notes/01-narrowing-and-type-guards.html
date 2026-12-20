@@ -99,8 +99,11 @@
           <div class="right">
             <h4>✅ Prefer <code>unknown</code></h4>
             <pre><code class="language-typescript">function parse(data: unknown): string {
-  if (typeof data === "object" &amp;&amp; data !== null &amp;&amp; "foo" in data) {
-    // you must prove the shape
+  if (
+    typeof data === "object" &amp;&amp; data !== null &amp;&amp;
+    "foo" in data &amp;&amp; typeof data.foo === "string"
+  ) {
+    return data.foo; // proven: string
   }
   throw new Error("Invalid data");
 }</code></pre>
@@ -126,7 +129,7 @@
       <section id="truthiness">
         <h2>Truthiness Narrowing</h2>
         <article>
-          <p>Values that coerce to <code>false</code>: <code>0</code>, <code>NaN</code>, <code>""</code>, <code>0n</code>, <code>null</code>, <code>undefined</code>. You can coerce with <code>Boolean(x)</code> or the shorter <code>!!x</code>.</p>
+          <p>Values that coerce to <code>false</code>: <code>false</code>, <code>0</code>, <code>0n</code>, <code>""</code>, <code>NaN</code>, <code>null</code>, <code>undefined</code>. You can coerce with <code>Boolean(x)</code> or the shorter <code>!!x</code>.</p>
           <pre><code class="language-typescript">function printAll(strs: string | string[] | null) {
   if (strs &amp;&amp; typeof strs === "object") {
     for (const s of strs) console.log(s); // strs: string[]
@@ -149,7 +152,8 @@
   }
 }</code></pre>
           <p><code>== null</code> / <code>!= null</code> remove <strong>both</strong> <code>null</code> and <code>undefined</code>:</p>
-          <pre><code class="language-typescript">if (container.value != null) {
+          <pre><code class="language-typescript">let container: { value: number | null } = { value: 1 };
+if (container.value != null) {
   container.value *= 2; // value: number
 }</code></pre>
         </article>
@@ -199,13 +203,16 @@ x = "bye";    // x: string
         <article>
           <p>Write a function whose return type is a <em>type predicate</em> — <code>param is Type</code> — for control the built-ins don't give you.</p>
           <pre><code class="language-typescript">function isFish(pet: Fish | Bird): pet is Fish {
-  return (pet as Fish).swim !== undefined;
+  return "swim" in pet;
 }
 
-if (isFish(pet)) pet.swim();
-else pet.fly(); // in the else branch pet is Bird
+function move(pet: Fish | Bird) {
+  if (isFish(pet)) pet.swim();
+  else pet.fly(); // in the else branch pet is Bird
+}
 
 // Works with array filtering too:
+const zoo: (Fish | Bird)[] = [];
 const fish: Fish[] = zoo.filter(isFish);</code></pre>
         </article>
       </section>
@@ -246,12 +253,12 @@ function getArea(shape: Shape) {
       </section>
 
       <div class="section-nav">
-        <span><a href="../../01-type-annotations-and-inference/notes/03-literal-types-and-widening.html">← Literal Types &amp; Widening</a></span>
-        <span><a href="../../01-type-annotations-and-inference/notes/04-cheatsheet.html">Next: Cheat Sheet →</a></span>
+        <span><a href="../index.html">← Guide</a></span>
+        <span><a href="02-cheatsheet.html">Next: Cheat Sheet →</a></span>
       </div>
 
       <footer>
-        <p>Notes based on the <a href="../../01-type-annotations-and-inference/index.html#study-notes">sources</a> · Part of the <a href="../index.html">07 · Type Narrowing &amp; Type Guards</a></p>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">07 · Type Narrowing &amp; Type Guards</a></p>
       </footer>
     </main>
   </div>

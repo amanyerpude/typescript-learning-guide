@@ -245,16 +245,14 @@
             <h4>The Setup, Step by Step</h4>
             <pre><code class="language-bash"># 1) Add TypeScript and a loose initial config
 npm i -D typescript
-npx tsc --init   # then edit:
-
-# 2) Enable mixed JS+TS, but DON'T check JS yet
-# tsconfig.json
+npx tsc --init</code></pre>
+            <pre><code class="language-json">// 2) tsconfig.json: mixed JS+TS, but DON'T check JS yet
 {
   "compilerOptions": {
-    "allowJs": true,        # .js files participate
-    "checkJs": false,       # ...but aren't checked yet
-    "noEmit": true,         # bundler does the build
-    "strict": false,        # ratchet later
+    "allowJs": true,        // .js files participate
+    "checkJs": false,       // ...but aren't checked yet
+    "noEmit": true,         // bundler does the build
+    "strict": false,        // ratchet later
     "esModuleInterop": true
   },
   "include": ["src"]
@@ -348,9 +346,12 @@ function load(data: any) { return data.items; }
 function load(data: any): unknown { return data; }
 
 // Better: unknown at the boundary + narrow where used
-function load2(data: unknown) {
-  if (typeof data === "object" &amp;&amp; data &amp;&amp; "items" in data) {
-    return (data as { items: string[] }).items;
+function load2(data: unknown): string[] {
+  if (typeof data === "object" &amp;&amp; data !== null &amp;&amp; "items" in data) {
+    const items = data.items;
+    if (Array.isArray(items)) {
+      return items.filter((x): x is string =&gt; typeof x === "string");
+    }
   }
   return [];
 }
@@ -394,7 +395,7 @@ legacyCall();</code></pre>
               <tr><td><code>Element implicitly has an 'any' type because expression of type 'string' can't be used to index</code></td><td>Dynamic object access</td><td><code>Record&lt;string, T&gt;</code>, index signature, or <code>keyof</code> + a guard</td></tr>
               <tr><td><code>Could not find a declaration file for module 'x'</code></td><td>Untyped JS lib</td><td><code>npm i -D @types/x</code> or <code>declare module "x"</code></td></tr>
               <tr><td><code>'this' implicitly has type 'any'</code></td><td>Loose callbacks</td><td>Arrow functions, or annotate <code>this: Foo</code> as the first parameter</td></tr>
-              <tr><td><code>Cannot find module 'x' or its corresponding type declarations</code></td><td>CJS/ESM mismatch</td><td><code>esModuleInterop: true</code>, or fix the import form</td></tr>
+              <tr><td><code>Cannot find module 'x' or its corresponding type declarations</code></td><td>Missing package or <code>@types</code>, wrong <code>moduleResolution</code>, or ESM/CJS mismatch</td><td>Install <code>x</code>/<code>@types/x</code>; check <code>moduleResolution</code> and the import form</td></tr>
               <tr><td><code>Type 'X' is not assignable to type 'Y'</code></td><td>Union/object mismatch</td><td>Narrow, or widen the target type; don't cast reflexively</td></tr>
             </tbody>
           </table>
@@ -572,7 +573,8 @@ el.value = "x";</code></pre>
             <div class="exercise-solution" hidden>
               <pre><code class="language-typescript">const el = document.getElementById("input");
 if (el instanceof HTMLInputElement) el.value = "x";
-// or: (el as HTMLInputElement | null)?.value = "x"  ← cast after knowing the id</code></pre>
+// or, when the id guarantees it:
+// (document.getElementById("input") as HTMLInputElement).value = "x";</code></pre>
               <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
             </div>
             <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
@@ -671,7 +673,8 @@ everything it imports is typed</code></pre>
             </div>
             <div class="exercise-hint"><strong>Hint:</strong> With <code>allowJs</code> + <code>checkJs: false</code>, what does TS know?</div>
             <div class="exercise-solution" hidden>
-              <pre><code class="language-typescript">// Without checkJs, legacy.js is typed loosely (any-ish exports).
+              <pre><code class="language-typescript">// Without checkJs, legacy.js is still inferred but not error-checked,
+// so unannotated params become implicit any.
 // Improve without renaming:
 // 1) add // @ts-check at the top of legacy.js
 // 2) add JSDoc: /** @param {string} id @returns {Promise&lt;User&gt;} */
@@ -788,6 +791,7 @@ BASELINE=42   # stored in repo
           <div class="card"><h4><a href="notes/02-jsdoc-and-any-debt.html">02 · JSDoc &amp; any Debt</a></h4><p>Typing JS in place, tracking and paying down any.</p></div>
           <div class="card"><h4><a href="notes/03-fixing-common-errors.html">03 · Fixing Common Errors</a></h4><p>The top strict-mode errors and their honest fixes.</p></div>
           <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>The migration checklist on one page.</p></div>
+          <div class="card"><h4><a href="notes/05-interview-prep.html">05 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

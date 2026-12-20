@@ -82,7 +82,7 @@
             <tr><td>Object shapes</td><td>✅</td><td>✅</td></tr>
             <tr><td>Unions / primitives / tuples</td><td>❌</td><td>✅</td></tr>
             <tr><td>Declaration merging</td><td>✅</td><td>❌</td></tr>
-            <tr><td><code>extends</code> / <code>implements</code></td><td>✅</td><td>via <code>&amp;</code></td></tr>
+            <tr><td><code>extends</code> / <code>implements</code></td><td>✅</td><td>via <code>&amp;</code>; <code>implements</code> works for object aliases</td></tr>
             <tr><td>Mapped / conditional types</td><td>❌</td><td>✅</td></tr>
             <tr><td>Compiler performance (large)</td><td>faster</td><td>slower w/ intersections</td></tr>
           </tbody>
@@ -125,6 +125,9 @@ function handle(s: State) {
     case 'b': return s.code;
     default:  return assertNever(s);
   }
+}
+function assertNever(x: never): never {
+  throw new Error(`Unexpected: ${x}`);
 }</code></pre>
       </section>
 
@@ -142,7 +145,7 @@ function handle(s: State) {
 
       <div class="section-nav">
         <span><a href="04-modifiers-and-composed-types.html">← Modifiers &amp; Composed Types</a></span>
-        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+        <span><a href="06-interview-prep.html">Next: Interview Prep →</a></span>
       </div>
       <footer>
         <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>

@@ -108,8 +108,8 @@ type ToArray2&lt;T&gt; = [T] extends [unknown] ? T[] : never;
 type B = ToArray2&lt;string | number&gt;; // (string | number)[]
 
 // This power is exactly how Exclude works:
-type Exclude&lt;T, U&gt; = T extends U ? never : T;
-type C = Exclude&lt;"a" | "b" | "c", "a"&gt;;
+type MyExclude&lt;T, U&gt; = T extends U ? never : T;
+type C = MyExclude&lt;"a" | "b" | "c", "a"&gt;;
 // "a" → never, "b" → "b", "c" → "c"  ⇒  "b" | "c"
 // (never disappears from a union)</code></pre>
           <div class="callout"><p>Distribution is a feature when filtering unions, and a bug when you meant "does the <em>whole</em> union match?". Wrap both sides in tuples (<code>[T] extends [U]</code>) to switch it off.</p></div>
@@ -211,7 +211,7 @@ type State =
   | { status: 'error'; message: string };
 
 // The member matching a status, derived not retyped
-type Member&lt;S, K extends S['status']&gt; = Extract&lt;S, { status: K }&gt;;
+type Member&lt;S extends { status: string }, K extends S['status']&gt; = Extract&lt;S, { status: K }&gt;;
 type Success = Member&lt;State, 'success'&gt;; // { status: 'success'; data: string[] }
 &lt;/script&gt;</code></pre>
           <div class="framework-label react">⚛️ React — Props That Depend on a Variant</div>

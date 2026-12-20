@@ -323,9 +323,9 @@ function cupsOf(o: Order) {
         <article>
           <ul>
             <li><strong>Non-literal tags don't discriminate.</strong> <code>status: string</code> looks similar but narrows to nothing — every member must use a distinct literal.</li>
-            <li><strong>Optional tags are useless.</strong> An optional discriminant exists on both sides of an <code>in</code> check, so narrowing stalls. Keep the tag required.</li>
+            <li><strong>Optional tags break exhaustiveness.</strong> An optional discriminant exists on both sides of an <code>in</code> check, so that check narrows nothing, and a <code>switch</code> can never reach <code>never</code> (the <code>undefined</code> case remains). Equality checks may still narrow; keep the tag required for the full payoff.</li>
             <li><strong>Duplicate tag values.</strong> Two members sharing a literal make that tag value narrow to <em>both</em> — keep tags unique per union.</li>
-            <li><strong>Mutable tags lie.</strong> Reassigning <code>order.status</code> after narrowing leaves the old narrowing stale; treat tags as read-only (<code>readonly status: "queued"</code>).</li>
+            <li><strong>Mutable tags are fragile.</strong> Narrowing is tied to a reference and assumes the tag stays put; mutation through another reference or a cast can leave an earlier narrowing stale. Mark discriminants <code>readonly</code> (e.g. <code>readonly status: "queued"</code>) or keep the objects immutable.</li>
             <li><strong>The vague symptom.</strong> A missing switch case often surfaces as TS2366 ("function lacks ending return") — the <code>never</code> default names the actual missing member instead.</li>
           </ul>
           <p><strong>Up next:</strong> tags make structured data safe — but not every value arrives structured. The next note is about the value that arrives with no shape at all: <code>any</code>, what it silently does to your types, and the safer alternatives.</p>

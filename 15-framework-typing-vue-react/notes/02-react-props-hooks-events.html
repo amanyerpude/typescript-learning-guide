@@ -139,11 +139,11 @@ setStatus("loading"); // ✅ typos rejected
 const [items, setItems] = useState&lt;string[]&gt;(() =&gt; []);
 
 // useRef: DOM refs vs mutable values
-const inputRef = useRef&lt;HTMLInputElement&gt;(null); // RefObject: .current readonly
+const inputRef = useRef&lt;HTMLInputElement&gt;(null); // element ref: .current is T | null
 inputRef.current?.focus();
 
-const countRef = useRef&lt;number&gt;(0); // MutableRefObject
-countRef.current++; // no re-render, but typed
+const countRef = useRef&lt;number&gt;(0); // plain mutable ref (no re-render)
+countRef.current++; // typed
 
 // useReducer: state + action unions
 type Action = { type: "add"; n: number } | { type: "reset" };

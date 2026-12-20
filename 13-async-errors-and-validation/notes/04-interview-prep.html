@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for typed async TypeScript: Promise and Awaited, Promise.all vs allSettled, narrowing unknown errors, exhaustiveness with never, zod validation, a typed API layer, cancellation and Result types.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 13 · Async, Errors &amp; Validation</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">Typed async, unknown errors and schema validation, answered out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “An async function always returns <code>Promise&lt;T&gt;</code>.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “The wrapper is what lets callers <code>await</code> a value or compose it with <code>Promise.all</code>.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest example that proves the point. Two lines of <code>Promise.all</code> tuple inference beat ten.</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “The catch is a generic on <code>axios.get</code> is only a label; it validates nothing.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the language's own terms: <code>Promise&lt;T&gt;</code>, <code>Awaited</code>, <code>allSettled</code>, <code>unknown</code>, <code>never</code>, <code>z.infer</code>.</td></tr>
+              <tr><td>Judgment</td><td>You say <em>when</em> to use it: <code>parse</code> vs <code>safeParse</code>, <code>all</code> vs <code>allSettled</code>, throw vs <code>Result</code>.</td></tr>
+              <tr><td>Evidence</td><td>A small concrete example, ideally from real code you've written.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: generics are erased, <code>catch</code> is <code>unknown</code>, <code>AbortError</code> is expected, <code>allSettled</code>'s <code>reason</code> is <code>any</code>.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“An interview answer is an async function: lead with the resolved value (the headline), show the work (the example), and handle the rejection (the caveat) before they ask.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-async-returns-promise">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>async</code> always returns a <code>Promise</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does an async function return?” · “What's the type of <code>await getPrice()</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>An async function always returns <code>Promise&lt;T&gt;</code>: whatever you return gets wrapped. <code>await</code> unwraps it at runtime, and <code>Awaited</code> does the same unwrapping in the type system, recursively. That's why I annotate a public async API as <code>Promise&lt;number&gt;</code>, not <code>number</code>, and use <code>Awaited&lt;ReturnType&lt;typeof fn&gt;&gt;</code> when I need a loader's resolved type. The caveat: returning a promise flattens, so you never get <code>Promise&lt;Promise&lt;T&gt;&gt;</code>.</p>
+          </div>
+
+          <pre><code class="language-typescript">async function getPrice(): Promise&lt;number&gt; { return 20; }
+
+// await unwraps at runtime; Awaited does it in the type system
+type Price = Awaited&lt;ReturnType&lt;typeof getPrice&gt;&gt;; // number
+type Nested = Awaited&lt;Promise&lt;Promise&lt;string&gt;&gt;&gt;;    // string (recursive)
+
+async function main(): Promise&lt;Price&gt; {
+  const price = await getPrice();
+  return price;
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Is the annotation required?”</strong> No: inference gives <code>Promise&lt;T&gt;</code>; annotate public boundaries and let locals infer.</li>
+            <li><strong>“What is <code>Awaited&lt;Promise&lt;Promise&lt;string&gt;&gt;&gt;</code>?”</strong> <code>string</code>: it unwraps recursively, not just one level.</li>
+            <li><strong>“What about <code>Promise&lt;void&gt;</code>?”</strong> It resolves with no value; use it for side effects like <code>save()</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “An async function returning 20 has type <code>number</code>.” <em>Why:</em> callers get the promise; forgetting the wrapper is exactly the <code>const n: number = getPrice()</code> error.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>async</code> wraps; <code>await</code> and <code>Awaited</code> unwrap.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-all-vs-allsettled">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>Promise.all</code> vs <code>Promise.allSettled</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “<code>Promise.all</code> or <code>allSettled</code>?” · “What happens if one promise rejects?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>Promise.all</code> is all-or-nothing: tuple order is preserved, but one rejection rejects the whole thing and discards the other results. <code>Promise.allSettled</code> never rejects: you get a status-tagged outcome for every promise, fulfilled with a value or rejected with a reason. I use <code>all</code> when a failure should fail the operation, and <code>allSettled</code> when partial results matter, like a dashboard loading independent widgets. Two caveats: tuple inference needs an array literal, and the <code>reason</code> is typed <code>any</code>.</p>
+          </div>
+
+          <pre><code class="language-typescript">async function fetchChai(id: string): Promise&lt;string&gt; { return `chai ${id}`; }
+
+async function main() {
+  // Promise.all: tuple order preserved, rejects fast
+  const [chai, price] = await Promise.all([fetchChai("1"), Promise.resolve(20)]);
+  const _check: [string, number] = [chai, price];
+
+  // Promise.allSettled: never rejects, every outcome is kept
+  const settled = await Promise.allSettled([Promise.resolve(1), Promise.reject("boom")]);
+  for (const r of settled) {
+    if (r.status === "fulfilled") console.log(r.value);
+    else console.log(r.reason); // `any` per lib typing
+  }
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What's the result type of <code>allSettled</code>?”</strong> <code>PromiseSettledResult&lt;T&gt;[]</code>: a discriminated union on <code>status</code>.</li>
+            <li><strong>“Why did my tuple become <code>(A | B)[]</code>?”</strong> You passed a variable, not an array literal; tuple inference only fires on literals.</li>
+            <li><strong>“How do you get the first success?”</strong> <code>Promise.any</code>, or filter the settled results by <code>status</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>allSettled</code> never fails.” <em>Why:</em> it never <em>rejects</em>, but individual entries can be rejected; you still check <code>status</code>.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>all</code> = every or nothing; <code>allSettled</code> = every outcome, no surprises.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-catch-unknown">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>catch</code> gives you <code>unknown</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why can't I read <code>e.message</code> in catch?” · “What type is the catch variable?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Under <code>strict</code>, the catch variable is <code>unknown</code>, because JavaScript can throw anything: an <code>Error</code>, a string, an object, even <code>undefined</code>. <code>unknown</code> is the safe top type: you can't touch it until you narrow. So I check <code>instanceof Error</code> first, then <code>typeof e === "string"</code>, and fall back to a generic message. The caveat: <code>unknown</code> is not <code>any</code>, and that's the point. <code>any</code> lets <code>e.message</code> compile and crash when a string was thrown.</p>
+          </div>
+
+          <pre><code class="language-typescript">async function risky(): Promise&lt;void&gt; {}
+
+async function main() {
+  try {
+    await risky();
+  } catch (e) {
+    // e: unknown (useUnknownInCatchVariables, implied by strict)
+    // e.message; // ❌ 'e' is of type 'unknown'
+    if (e instanceof Error) console.log(e.message);
+    else if (typeof e === "string") console.log(e);
+    else console.log("Unexpected", e);
+  }
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you turn it off?”</strong> <code>catch (e: any)</code> or <code>useUnknownInCatchVariables: false</code> — but that reopens the crash you just closed.</li>
+            <li><strong>“What if it's a custom error class?”</strong> Narrow with <code>instanceof</code> or a guard returning <code>e is HttpError</code>.</li>
+            <li><strong>“Why does this only happen under strict?”</strong> Without strict the catch variable is <code>any</code>; the bug was always there, the compiler just stopped warning you.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>catch</code> gives you an <code>Error</code>.” <em>Why:</em> anything can be thrown; either narrow or normalize with <code>toError</code>.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>unknown</code> is a sealed box: check what's inside before you use it.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-narrowing-errors">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Narrowing errors: guards and <code>toError</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you handle an unknown error?” · “How would you write a reusable error normalizer?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I narrow and normalize second. For expected failures I write a type guard, like <code>isHttpError</code> returning <code>e is HttpError</code>, so the catch branch gets a typed status. For everything else I normalize with <code>toError</code>: it returns the <code>Error</code> if it already is one, wraps a string, and stringifies anything else. The caveat: a guard is only as good as its check, and <code>instanceof</code> fails across realms or duplicated copies, so for third-party errors I check a discriminant property instead.</p>
+          </div>
+
+          <pre><code class="language-typescript">function toError(e: unknown): Error {
+  if (e instanceof Error) return e;
+  if (typeof e === "string") return new Error(e);
+  return new Error(`Unknown error: ${String(e)}`);
+}
+
+class HttpError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+function isHttpError(e: unknown): e is HttpError { return e instanceof HttpError; }
+
+async function load(): Promise&lt;void&gt; {
+  try {
+    await Promise.reject(new HttpError(404, "not found"));
+  } catch (e) {
+    if (isHttpError(e) &amp;&amp; e.status === 404) console.log(e.message); // HttpError
+    else if (e instanceof Error) console.log(e.message);           // Error
+    else throw toError(e);                                        // normalized
+  }
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why not just cast?”</strong> <code>e as Error</code> compiles and lies the moment a string was thrown.</li>
+            <li><strong>“When is a guard better than <code>toError</code>?”</strong> When the caller must act differently per error, like 404 vs a validation error.</li>
+            <li><strong>“What about <code>AggregateError</code>?”</strong> It's an <code>Error</code> subclass with an <code>errors</code> array; narrow it explicitly if you care about the children.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>instanceof Error</code> always works.” <em>Why:</em> cross-realm errors and non-Error throws exist; normalize the rest instead of assuming.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Narrow what you expect; normalize what you don't.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-exhaustive-async-state">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>never</code> closes the async state machine</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you make sure every async state is handled?” · “What's the default case for?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I model async state as a discriminated union: <code>idle</code>, <code>loading</code>, <code>success</code> with data, <code>error</code> with an <code>Error</code>. The default branch of the switch receives <code>never</code> once every case is handled, so I assign it to a <code>never</code> variable: add a status and that's a compile error, so a missing UI branch is hard to forget. The caveat: it protects the type, not the runtime; the union must be the only source of status values, and you need a runtime fallback.</p>
+          </div>
+
+          <pre><code class="language-typescript">type AsyncState&lt;T&gt; =
+  | { status: "idle" } | { status: "loading" }
+  | { status: "success"; data: T } | { status: "error"; error: Error };
+
+function render&lt;T&gt;(s: AsyncState&lt;T&gt;): string {
+  switch (s.status) {
+    case "idle": return "";
+    case "loading": return "Loading…";
+    case "success": return String(s.data);
+    case "error": return s.error.message;
+    default: {
+      const _exhaustive: never = s; // error if a case is missing
+      return _exhaustive;
+    }
+  }
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why assign to a variable?”</strong> The assignment is what gets checked; an <code>assertNever(s)</code> helper is the same idea wrapped in a function.</li>
+            <li><strong>“What error do you get when a case is missing?”</strong> <code>Type '...' is not assignable to type 'never'</code> (TS2322).</li>
+            <li><strong>“Does it work with if-chains?”</strong> Yes: after all checks the remaining type is <code>never</code>, but a switch over a discriminant is the natural fit.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “The default case is unreachable.” <em>Why:</em> it's reachable until the union is fully handled; <code>never</code> is how you prove it isn't.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Each handled case removes itself from the union; <code>never</code> is what's left when nothing is.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-schema-first">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Schema first, type derived</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you validate API data?” · “What is <code>z.infer</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A generic is only a label; a schema is an inspection. I define the zod schema once, then derive the type with <code>z.infer&lt;typeof Schema&gt;</code>, so type and runtime check can't drift. <code>parse</code> throws on bad input; <code>safeParse</code> returns a discriminated result with <code>success</code>, <code>data</code> or <code>error</code>, which I prefer when the caller renders field errors. The caveat: it validates shape unless I add <code>refine</code>, and <code>z.infer</code> gives the <em>output</em> type, which can differ from the input after defaults or transforms.</p>
+          </div>
+
+          <pre><code class="language-typescript">import { z } from "zod";
+
+const ChaiSchema = z.object({
+  id: z.number().int().positive(),
+  flavor: z.string().min(1),
+  price: z.number().nonnegative(),
+  isHot: z.boolean().default(true),
+});
+type Chai = z.infer&lt;typeof ChaiSchema&gt;;
+// { id: number; flavor: string; price: number; isHot: boolean }
+
+// parse: throws on invalid input
+const chai: Chai = ChaiSchema.parse({ id: 1, flavor: "masala", price: 20 });
+
+// safeParse: returns a discriminated result instead of throwing
+const result = ChaiSchema.safeParse({ id: -1, flavor: "", price: 20 });
+if (result.success) result.data.flavor; // string
+else result.error.issues;               // ZodIssue[]
+
+// transforms: output type can differ from input
+const PriceSchema = z.string().transform(Number).pipe(z.number().positive());
+type Price = z.infer&lt;typeof PriceSchema&gt;; // number
+const price: Price = PriceSchema.parse("20");</code></pre>
+
+          <ul class="follow">
+            <li><strong>“<code>parse</code> or <code>safeParse</code>?”</strong> <code>parse</code> when invalid input is exceptional; <code>safeParse</code> when failure is an expected UI state.</li>
+            <li><strong>“Why <code>typeof</code>?”</strong> A schema is a value; <code>typeof</code> moves it into type position so <code>z.infer</code> can read it.</li>
+            <li><strong>“What about defaults and transforms?”</strong> <code>z.infer</code> is the output type, so <code>isHot</code> is <code>boolean</code>, not optional.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “The type validates the data.” <em>Why:</em> types are erased; only the schema runs, and only at the boundary where you call it.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“The schema is the inspection; <code>z.infer</code> prints the label from it.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-typed-api-layer">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>A typed API layer: schema in, type out</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How would you build a typed fetch wrapper?” · “Where does validation live in your app?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I validate at one boundary and trust inside. A generic <code>request</code> takes the URL and a schema, fetches, throws on a bad status, reads the body as <code>unknown</code>, and returns <code>schema.parse</code> of it. Every endpoint declares its contract, and callers get a typed value, not a label. I pass an <code>AbortSignal</code> through init for cancellation and can wrap calls in a <code>Result</code> helper so failure is explicit. The caveat: one parse per entry point; don't re-validate everywhere.</p>
+          </div>
+
+          <pre><code class="language-typescript">import { z } from "zod";
+
+class HttpError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
+// Generic request: schema in, validated type out
+async function request&lt;S extends z.ZodTypeAny&gt;(
+  url: string, schema: S, init?: RequestInit,
+): Promise&lt;z.infer&lt;S&gt;&gt; {
+  const res = await fetch(url, init);
+  if (!res.ok) throw new HttpError(res.status, `HTTP ${res.status}`);
+  const raw: unknown = await res.json(); // unknown, not any
+  return schema.parse(raw); // the only place runtime data becomes typed
+}
+
+const ChaiSchema = z.object({ flavor: z.string(), price: z.number() });
+type Chai = z.infer&lt;typeof ChaiSchema&gt;;
+
+const api = {
+  getChai: (id: string, signal?: AbortSignal) =&gt;
+    request(`/api/chai/${id}`, ChaiSchema, { signal }),
+};
+
+async function demo(controller: AbortController): Promise&lt;Chai&gt; {
+  return api.getChai("1", controller.signal); // Chai; abort cancels the fetch
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why <code>S extends z.ZodTypeAny</code> instead of passing the inferred type?”</strong> The schema is the runtime value; the type is computed from it, so they can't disagree.</li>
+            <li><strong>“Why read the body as <code>unknown</code>?”</strong> <code>res.json()</code> is <code>any</code>; <code>unknown</code> forces the parse before anything is trusted.</li>
+            <li><strong>“How do you cancel?”</strong> An <code>AbortController</code> per request: pass <code>signal</code>, call <code>abort()</code> on unmount or a newer request, ignore <code>AbortError</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>fetch</code> is typed, so the response is typed.” <em>Why:</em> <code>json()</code> returns <code>any</code>; the schema is the only thing that makes the type true.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Validate once at the door; inside the house everything is trusted.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-generic-label-not-check">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Why <code>axios.get&lt;Todo&gt;()</code> can lie</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Does <code>axios.get&lt;Todo&gt;()</code> validate the response?” · “What's the difference between a generic and a schema?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>No. A generic is erased: <code>axios.get&lt;Todo&gt;()</code> tells the compiler the result is <code>Todo</code>, but nothing inspects what the server sent. If the payload is <code>{ title: 42 }</code>, you still get <code>Todo</code>, and crash later. A schema closes the loop: the body is <code>unknown</code>, the schema parses it, and the type is derived from it. The caveat is cost: one schema per endpoint, which is why I keep it in a single request helper rather than sprinkling parses.</p>
+          </div>
+
+          <pre><code class="language-typescript">import { z } from "zod";
+
+interface Todo { title: string }
+
+async function getTodoUnsafe(): Promise&lt;Todo&gt; {
+  const res = await fetch("/api/todo");
+  return (await res.json()) as Todo; // compiles, checks nothing
+}
+
+const TodoSchema = z.object({ title: z.string() });
+type SafeTodo = z.infer&lt;typeof TodoSchema&gt;;
+
+async function getTodoSafe(): Promise&lt;SafeTodo&gt; {
+  const res = await fetch("/api/todo");
+  const raw: unknown = await res.json();
+  // raw.title; // ❌ 'raw' is of type 'unknown'
+  return TodoSchema.parse(raw); // throws if the server lied
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Where has this bitten you?”</strong> A server shape change: <code>title</code> becomes <code>null</code>, the compiler stays quiet, the UI crashes.</li>
+            <li><strong>“Is <code>as</code> ever fine?”</strong> For values you genuinely know, like after a manual check; never for network data.</li>
+            <li><strong>“What about generated types from OpenAPI?”</strong> Great for the type, still no runtime validation.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “TypeScript checks the JSON.” <em>Why:</em> it doesn't even type <code>res.json()</code> beyond <code>any</code>.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“A generic is a sticker; a schema is the lab test.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-abort-signal">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Cancellation is part of the contract</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you cancel a fetch?” · “Why does my abort show up as an error?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I pass an <code>AbortSignal</code> through the request layer and abort the controller when the request is stale, on unmount or when a newer one starts. Aborting rejects with a <code>DOMException</code> named <code>AbortError</code>, and that's expected, not a failure: the catch checks for it and returns quietly, anything else rethrows. The caveat: an abort is not a rollback; the server may still process the request, so mutations still need server-side idempotency.</p>
+          </div>
+
+          <pre><code class="language-typescript">async function fetchChai(signal: AbortSignal): Promise&lt;string&gt; {
+  const res = await fetch("/api/chai", { signal });
+  return (await res.json()) as string;
+}
+
+async function load(controller: AbortController): Promise&lt;string | null&gt; {
+  try {
+    return await fetchChai(controller.signal);
+  } catch (e) {
+    // AbortError is the expected outcome of a cancellation, not a failure
+    if (e instanceof DOMException &amp;&amp; e.name === "AbortError") return null;
+    throw e;
+  }
+}
+
+// const controller = new AbortController();
+// controller.abort(); // cancels the in-flight request</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Where does the controller live?”</strong> One per request or per effect, aborted in cleanup or before the next request.</li>
+            <li><strong>“How do you tell abort from a network error?”</strong> <code>e instanceof DOMException &amp;&amp; e.name === "AbortError"</code>.</li>
+            <li><strong>“Does abort work with <code>Promise.all</code>?”</strong> Yes: aborting rejects the fetches, which rejects the <code>all</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Aborted requests are failures to log.” <em>Why:</em> they're expected; logging them as errors is exactly the noise that hides real failures.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Abort the signal, ignore <code>AbortError</code>, rethrow the rest.”</p></div>
+        </article>
+
+        <article class="iq" id="s3-result-wrapper">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Exceptions or a <code>Result</code> type?</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why return a <code>Result</code> instead of throwing?” · “How do you type a fallible operation?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A <code>Result</code> makes failure part of the return type: <code>{ ok: true; value: T } | { ok: false; error: E }</code>. Callers must check <code>ok</code> before reading <code>value</code>, and the compiler enforces it, nice where failure is expected, like a form submit or an API call the UI renders. Exceptions are better for bugs. My <code>safe</code> helper awaits in try, returns the success member, and normalizes the catch into the error member. The caveat: verbose if every call branches.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Result&lt;T, E = Error&gt; = { ok: true; value: T } | { ok: false; error: E };
+
+function toError(e: unknown): Error {
+  return e instanceof Error ? e : new Error(String(e));
+}
+
+async function safe&lt;T&gt;(fn: () =&gt; Promise&lt;T&gt;): Promise&lt;Result&lt;T&gt;&gt; {
+  try { return { ok: true, value: await fn() }; }
+  catch (e) { return { ok: false, error: toError(e) }; }
+}
+
+async function demo(): Promise&lt;string&gt; {
+  const r = await safe(() =&gt; Promise.resolve("masala"));
+  return r.ok ? r.value : r.error.message; // both branches typed
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why is it better than try/catch here?”</strong> The type system tracks the failure; nothing escapes silently, and the caller can't forget to handle it.</li>
+            <li><strong>“What's <code>E</code> for?”</strong> A specific error union, like <code>HttpError | ZodError</code>, instead of a generic <code>Error</code>.</li>
+            <li><strong>“Does it replace exceptions?”</strong> No: use it at expected-failure boundaries; let real bugs throw.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>Result</code> makes errors impossible.” <em>Why:</em> it makes them explicit; you still handle them.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Throw for bugs; return a <code>Result</code> for outcomes you expect.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td>What does an async function return?</td><td><code>Promise&lt;T&gt;</code>: the return value is always wrapped.</td></tr>
+            <tr><td><code>await</code> vs <code>Awaited</code>?</td><td>Runtime unwrap vs type-level unwrap.</td></tr>
+            <tr><td><code>Promise.all</code> when one rejects?</td><td>It rejects fast; the other results are discarded.</td></tr>
+            <tr><td>Result of <code>allSettled</code>?</td><td>Status-tagged outcomes (<code>PromiseSettledResult&lt;T&gt;[]</code>); it never rejects.</td></tr>
+            <tr><td>Type of the catch variable under strict?</td><td><code>unknown</code>.</td></tr>
+            <tr><td>First move in a catch?</td><td>Narrow with <code>instanceof</code> / <code>typeof</code>, or normalize with <code>toError</code>.</td></tr>
+            <tr><td>What is <code>z.infer&lt;typeof S&gt;</code>?</td><td>The schema's output type.</td></tr>
+            <tr><td><code>parse</code> vs <code>safeParse</code>?</td><td>Throws vs returns <code>{ success, data | error }</code>.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🎯 <code>async</code> wraps, <code>await</code> unwraps</h4><p>Annotate boundaries with <code>Promise&lt;T&gt;</code>; derive resolved types with <code>Awaited&lt;ReturnType&lt;...&gt;&gt;</code>. <code>all</code> keeps order and fails fast; <code>allSettled</code> keeps every outcome.</p></div>
+          <div class="card"><h4>🧯 <code>catch</code> is <code>unknown</code></h4><p>Narrow what you expect with guards, normalize what you don't with <code>toError</code>, and close switches over unions with <code>never</code>.</p></div>
+          <div class="card"><h4>🏷️ Generics label, schemas inspect</h4><p><code>axios.get&lt;Todo&gt;</code> trusts; <code>TodoSchema.parse</code> verifies. Derive the type with <code>z.infer</code> so the label can't lie.</p></div>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="03-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

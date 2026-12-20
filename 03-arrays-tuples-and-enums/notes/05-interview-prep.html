@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for TypeScript arrays, tuples and enums: how each question is asked, a spoken answer to say out loud, the example to give, likely follow-ups, and the traps to avoid.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 03 · Arrays, Tuples &amp; Enums</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">How arrays, tuples and enums get asked about — and how to answer them out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “A tuple is an array with a fixed length where each position has its own type.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “It turns ‘first the name, then the price’ into something the compiler checks.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest example that proves the point. Two lines beat ten.</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “The catch is a mutable tuple still allows <code>push</code>, so I mark it <code>readonly</code>.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the language's own terms: tuple, optional element, rest element, reverse mapping, inlined, erased.</td></tr>
+              <tr><td>Judgment</td><td>You say <em>when</em> to use a tuple instead of an object, or a literal union instead of an enum.</td></tr>
+              <tr><td>Evidence</td><td>A small concrete example, ideally from real code you've written.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: mutable tuples still <code>push</code>, numeric enums shift, enums emit runtime code.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“An interview answer is a mini lesson: headline first, example second, caveat last. If you get cut off after the headline, it should still be correct.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-array-syntax">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>T[]</code> vs <code>Array&lt;T&gt;</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>string[]</code> and <code>Array&lt;string&gt;</code>?” · “When would you use one over the other?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>They're the same type: <code>string[]</code> is shorthand for <code>Array&lt;string&gt;</code>. I use the shorthand for simple element types and switch to the generic form when the element type is long or I want it to read like a list of one thing. The one real difference is parsing: the brackets bind tightly, so for a union element type I have to parenthesize it. <code>(string | number)[]</code> is an array of either; <code>string | number[]</code> is a string or an array of numbers.</p>
+          </div>
+
+          <pre><code class="language-typescript">// These two are the same type
+let a: string[] = ["masala", "adrak"];
+let b: Array&lt;string&gt; = ["masala", "adrak"];
+let f: readonly string[] = a;
+let g: ReadonlyArray&lt;string&gt; = a;      // same as readonly string[]
+
+// Precedence is the one real difference: [] binds tightly
+let c: (string | number)[] = ["masala", 20]; // array of string OR number
+let d: string | number[] = "masala";          // string OR array of numbers
+// let e: (string | number)[] = "masala";     // ❌ TS2322: a string is not an array</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Which is preferred?”</strong> Style, not semantics: teams usually pick one. <code>T[]</code> is the more common default for simple types.</li>
+            <li><strong>“What's the readonly form?”</strong> <code>readonly T[]</code> or <code>ReadonlyArray&lt;T&gt;</code> — again the same type, and <code>push</code> disappears.</li>
+            <li><strong>“Does <code>Array&lt;T&gt;</code> exist at runtime?”</strong> Yes, <code>Array</code> is the JavaScript constructor; the annotation is erased.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “They behave differently.” <em>Why:</em> they're the same type — the only trap is parsing precedence with unions.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>T[]</code> is sugar for <code>Array&lt;T&gt;</code>; parentheses are the only real trap.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-tuple-vs-array">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Tuple vs array</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What is a tuple?” · “How is <code>[string, number]</code> different from <code>(string | number)[]</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A tuple is an array with a fixed length where each position has its own type; an array is any number of one element type. So <code>[string, number]</code> is exactly two slots, string then number, while <code>(string | number)[]</code> is any length in any order. I reach for tuples for positional data: coordinates, a name-price pair, a hook's value-setter return. The caveat is that a tuple is compile-time only — at runtime it's a plain array, and a mutable one still accepts <code>push</code>.</p>
+          </div>
+
+          <pre><code class="language-typescript">let pair: [string, number] = ["masala", 20]; // exactly 2 slots: string, then number
+let list: (string | number)[] = ["masala", 20, "adrak"]; // any length
+
+pair = ["adrak", 25];        // ✅ correct order and types
+// pair = [20, "masala"];    // ❌ wrong order
+// pair = ["masala"];       // ❌ wrong length
+
+const [teaName, teaPrice] = pair;  // teaName: string, teaPrice: number
+console.log(Array.isArray(pair)); // true at runtime</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What's a tuple at runtime?”</strong> A plain JavaScript array — the length and order are a type-level contract only.</li>
+            <li><strong>“When would you not use one?”</strong> Past three or four elements: positions stop being obvious, so a named object reads better.</li>
+            <li><strong>“Where does TypeScript itself use tuples?”</strong> Rest parameters, <code>Parameters&lt;F&gt;</code>, and the <code>[value, setter]</code> pattern of hooks like <code>useState</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A tuple is a new data structure.” <em>Why:</em> it's an array with a stricter type — <code>Array.isArray</code> returns true.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“An array is a list; a tuple is an order slip with fixed slots.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-tuple-modifiers">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Optional, <code>readonly</code> &amp; named elements</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you make a tuple element optional?” · “Does <code>readonly</code> on a tuple do anything?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Three modifiers. <code>?</code> marks a trailing element optional: you can omit it, and reading it gives <code>boolean | undefined</code>. <code>readonly</code> removes the mutating methods and blocks index assignment. Names like <code>[name: string, price: number]</code> label each slot for autocomplete — purely documentation, the type is still assignable to the unnamed version. All three are compile-time only: no runtime enforcement, and <code>readonly</code> disappears after compilation.</p>
+          </div>
+
+          <pre><code class="language-typescript">let userInfo: [string, number, boolean?] = ["Hitesh", 100];
+userInfo = ["Hitesh", 100, true];     // ✅ optional provided
+const flag = userInfo[2];             // boolean | undefined
+
+const coord: readonly [number, number] = [28.66, 32.22];
+// coord[0] = 30;                   // ❌ read-only
+// coord.push(1);                  // ❌ no push on a readonly tuple
+
+let named: [name: string, price: number] = ["masala", 25];
+let plain: [string, number] = named;  // labels don't change assignability</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Can an optional element come first?”</strong> No: required elements can't follow optional ones.</li>
+            <li><strong>“Do labels affect type identity?”</strong> No: they show up in the editor and error messages, but two tuples with the same types are interchangeable.</li>
+            <li><strong>“Is <code>readonly</code> enforced at runtime?”</strong> No. For that, <code>Object.freeze</code> the array.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>readonly</code> makes the tuple immutable at runtime.” <em>Why:</em> it's erased; it only removes methods at compile time.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>?</code> = may be missing (at the end), <code>readonly</code> = no mutation, labels = documentation.”</p></div>
+        </article>
+
+        <article class="iq" id="w4-string-vs-numeric">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>String vs numeric enums</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why prefer string enums?” · “What's the difference between numeric and string enums?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Numeric enums auto-increment from zero, which is convenient but fragile: insert a member and every value below shifts, and a stored number silently changes meaning. They also get reverse mapping, value to name. String enums force an explicit value per member, so they're stable, readable in logs and JSON, and have no reverse mapping. I default to string enums, or a literal union, and keep numeric enums for flags or when I actually need the reverse lookup. Both kinds emit runtime objects.</p>
+          </div>
+
+          <pre><code class="language-typescript">enum CupSize { SMALL, MEDIUM, LARGE }       // 0, 1, 2
+enum ChaiType { MASALA = "MASALA", GINGER = "GINGER" }
+
+const size = CupSize.LARGE;                 // 2
+const sizeName = CupSize[2];                // "LARGE" (reverse mapping)
+
+function makeChai(type: ChaiType) { console.log(`Making ${type}`); }
+makeChai(ChaiType.MASALA);                  // ✅
+// makeChai("MASALA");                     // ❌ TS2345: raw string is not ChaiType
+
+// Insert a member and numeric values silently shift:
+enum CupSizeV2 { SMALL, TRAVEL, MEDIUM, LARGE } // MEDIUM is now 2, not 1</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why not just a union of literals?”</strong> Often better: it's type-only, with no runtime object. Enums win when you want a named namespace or numeric reverse mapping.</li>
+            <li><strong>“Are enums erased?”</strong> No: they're one of the few TypeScript features that emit JavaScript (const enums excepted).</li>
+            <li><strong>“Can a string enum member be compared to a raw string?”</strong> It's assignable to the literal union, but the raw string isn't assignable back to the enum.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Enums are just constants with no runtime cost.” <em>Why:</em> they emit a real object, and numeric ones emit a bidirectional one.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Numeric enums number themselves and shift; string enums name themselves and stay put.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-tuple-push">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Why a tuple still accepts <code>.push()</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “If a tuple has a fixed length, why can I push to it?” · “How do you make a tuple truly fixed?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Because a tuple is an array under the hood, it inherits the array methods, and <code>push</code> only checks its argument against the element union. So a <code>[string, number]</code> accepts a string or a number and grows past its declared length. The type still claims length two, which is the dangerous part. The fix is a readonly tuple: <code>readonly [string, number]</code> has no mutating methods. And remember readonly is compile-time only.</p>
+          </div>
+
+          <pre><code class="language-typescript">let pair: [string, number] = ["masala", 20];
+pair.push(30);              // ⚠️ allowed: number is a valid element type
+pair.push("extra");         // ⚠️ allowed too
+// pair.push(true);         // ❌ TS2345: boolean is not string | number
+
+const len: 2 = pair.length;  // the type still claims length 2…
+console.log(len, pair.length); // …but at runtime it's 4
+
+let fixed: readonly [string, number] = ["masala", 20];
+// fixed.push(30);          // ❌ TS2339: no push on a readonly tuple</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Does push change the tuple type?”</strong> No: the type stays the same, which is exactly why the runtime can drift from it.</li>
+            <li><strong>“Same story for optional elements?”</strong> Yes: reading an optional slot is <code>T | undefined</code>, but push still accepts a plain <code>T</code>.</li>
+            <li><strong>“Is there a runtime check?”</strong> No: nothing stops a plain JavaScript caller from pushing.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “The tuple enforces its length at runtime.” <em>Why:</em> it's a compile-time promise, and <code>push</code> bypasses it.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“A tuple is a promise about length; <code>readonly</code> is what keeps the promise.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-const-vs-readonly">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>const</code> vs <code>readonly</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Does <code>const</code> make an array immutable?” · “What's the difference between <code>const</code> and <code>readonly</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>const</code> only stops you reassigning the variable to a different array; the contents stay fully mutable, so push and index assignment compile fine. <code>readonly string[]</code> is what blocks mutation: the mutating methods disappear and index assignment is rejected. Use <code>const</code> for the binding and <code>readonly</code> for the contents. Both are compile-time only, and <code>as const</code> goes further by producing a readonly tuple of literal types.</p>
+          </div>
+
+          <pre><code class="language-typescript">const flavors = ["masala", "adrak"];
+flavors.push("lemon");      // ✅ const ≠ immutable
+flavors[0] = "ginger";      // ✅ allowed
+
+const frozen: readonly string[] = ["masala", "adrak"];
+// frozen.push("lemon");   // ❌ TS2339: push doesn't exist
+// frozen[0] = "ginger";   // ❌ TS2542: only permits reading
+// const mut: string[] = frozen; // ❌ TS4104: readonly → mutable is blocked
+
+const sizes = ["small", "large"] as const; // readonly ["small", "large"]</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Is <code>readonly</code> deep?”</strong> No: <code>readonly</code> on an object property protects that property, not nested objects.</li>
+            <li><strong>“How do you get runtime immutability?”</strong> <code>Object.freeze</code> — and it's shallow too unless you deep-freeze.</li>
+            <li><strong>“Can a readonly array be passed where a mutable one is expected?”</strong> No, that's TS4104; the reverse direction is allowed.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>const</code> arrays are immutable.” <em>Why:</em> push and index assignment still compile — <code>const</code> locks the binding only.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>const</code> locks the variable; <code>readonly</code> locks the contents.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-reverse-mapping">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Enum reverse mapping</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>CupSize[2]</code> return?” · “Do string enums have reverse mapping?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A numeric enum compiles to a bidirectional object: name to number and number to name. So <code>CupSize.LARGE</code> is 2 and <code>CupSize[2]</code> is the string "LARGE" — note the reverse lookup gives a string, not the enum type. String enums compile to a one-way object, name to value, so there's no reverse mapping to index. That's why numeric enums are twice the size and why Object.keys on them includes numeric strings.</p>
+          </div>
+
+          <pre><code class="language-typescript">enum CupSize { SMALL, MEDIUM, LARGE }
+
+const forward = CupSize.LARGE;    // 2
+const backward = CupSize[2];      // "LARGE" (a string!)
+// const bad: CupSize = CupSize[2]; // ❌ TS2322: string is not CupSize
+
+enum Flavor { Sweet = "sweet" }
+const sweet = Flavor.Sweet;       // "sweet"
+// const nope = Flavor["sweet"];  // ❌ TS2551: string enums have no reverse map</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why does <code>Object.keys(CupSize)</code> include <code>"0"</code>, <code>"1"</code>?”</strong> The reverse entries are real object properties, so they show up in enumeration.</li>
+            <li><strong>“Does a heterogeneous enum reverse-map?”</strong> Only its numeric members; string members have no reverse entry.</li>
+            <li><strong>“When is reverse mapping useful?”</strong> APIs that accept both a code and a name, or debugging output — otherwise it's just extra bytes.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Enums are plain objects.” <em>Why:</em> numeric enums are bidirectional, string enums are one-way, and const enums have no object at all.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Numeric enums are two-way maps; string enums are one-way.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-enum-vs-union">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Enum vs literal union</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “When would you use an enum instead of a union of literals?” · “Why do some teams avoid enums?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>They model the same set of choices with different runtime cost. A literal union, or an <code>as const</code> object with <code>typeof obj[keyof typeof obj]</code>, is type-only: nothing is emitted, it tree-shakes, and it serializes cleanly. An enum gives you a named runtime object, member types, and numeric reverse mapping. I reach for a union by default and use an enum when I want the runtime object or an external contract that uses one. The caveat: raw strings aren't assignable to a string enum, only to the union.</p>
+          </div>
+
+          <pre><code class="language-typescript">// Enum: a runtime object plus member types
+enum Status { Pending = "PENDING", Served = "SERVED" }
+function handle(s: Status) { return s; }
+handle(Status.Pending);
+// handle("PENDING");              // ❌ TS2345: raw string is not Status
+
+// Union of literals: no runtime code
+type StatusU = "PENDING" | "SERVED";
+function handleU(s: StatusU) { return s; }
+handleU("PENDING");                // ✅
+const fromEnum: StatusU = Status.Pending; // ✅ enum → union works
+
+// const object: runtime values plus a derived union
+const STATUS = { Pending: "PENDING", Served: "SERVED" } as const;
+type StatusFromObj = typeof STATUS[keyof typeof STATUS]; // "PENDING" | "SERVED"
+const s: StatusFromObj = "SERVED";  // ✅</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Which for a public API?”</strong> Usually the union or const object: no runtime artifact, and consumers can pass plain strings.</li>
+            <li><strong>“Are enum members assignable to the literal union?”</strong> Yes, one way. The reverse is not true.</li>
+            <li><strong>“Is an enum tree-shakeable?”</strong> Regular enums emit an object that's hard to shake; const enums inline but break across packages.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Enums are the TypeScript way to do constants.” <em>Why:</em> literal unions and const objects are often preferred, and enums emit code.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Enum = named runtime object; union = type-only set. Same choices, different cost.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-const-enum">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3><code>const enum</code> pitfalls</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's a <code>const enum</code>?” · “Why are const enums discouraged in libraries?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A const enum is fully inlined: <code>Sugars.MEDIUM</code> is replaced by 2 at compile time, and no runtime object is emitted. That's great for bundle size inside one project, but it means the consumer's compiler has to see the declaration. File-by-file transpilers and published packages can't reliably inline across module boundaries, so it breaks in shared code. I avoid const enums in libraries and use a const object or union instead. Also, enums aren't erasable syntax, so type-stripping rejects them entirely.</p>
+          </div>
+
+          <pre><code class="language-typescript">const enum Sugars { LOW = 1, MEDIUM = 2, HIGH = 3 }
+const s = Sugars.MEDIUM;     // emitted as: const s = 2;  (no runtime object)
+// console.log(Sugars);     // ❌ TS2475: a const enum has no value to inspect
+
+enum CupSize { SMALL, LARGE }
+const c = CupSize.LARGE;     // reads a real emitted object: 1
+
+// With --preserveConstEnums the object is emitted as well, for debugging.</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What does <code>preserveConstEnums</code> do?”</strong> Keeps the runtime object for debugging while still inlining uses.</li>
+            <li><strong>“Why does type stripping reject enums?”</strong> Enums generate runtime code, so they aren't erasable syntax; <code>erasableSyntaxOnly</code> reports TS1294.</li>
+            <li><strong>“What replaces a const enum?”</strong> An <code>as const</code> object with a derived union, or just a literal union.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A const enum is just an enum with smaller syntax.” <em>Why:</em> its uses are inlined and the object disappears by default.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>const enum</code> = paste the value at each use; that's why it breaks across packages.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-as-const">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3><code>as const</code> on arrays</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>as const</code> do to an array?” · “Why is <code>sizes[0]</code> a literal type?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>On an array literal, <code>as const</code> produces a readonly tuple of literal types: the narrowest possible form. Every element keeps its exact literal and the whole thing becomes readonly, so push disappears. On an object it's readonly properties with literal values. It only applies to literals or enum members, not variables, and it's compile-time only. The common payoff is deriving a union: <code>typeof sizes[number]</code> gives the element union, which is how const objects replace enums.</p>
+          </div>
+
+          <pre><code class="language-typescript">const sizes = ["small", "large"] as const;
+// type: readonly ["small", "large"]
+const first: "small" = sizes[0];    // the literal survives
+type Size = typeof sizes[number];   // "small" | "large"
+const s: Size = "large";            // ✅
+// sizes.push("medium");           // ❌ TS2339: readonly tuple has no push
+
+let mutable = ["small", "large"];   // string[] (widened)
+// const bad: "small" = mutable[0]; // ❌ TS2322: string is not "small"
+
+let v = "small";
+// const ca = v as const;          // ❌ TS1355: as const only applies to literals</code></pre>
+
+          <ul class="follow">
+            <li><strong>“<code>as const</code> vs a readonly annotation?”</strong> The annotation marks readonly but widens values; <code>as const</code> keeps literal types too.</li>
+            <li><strong>“Does it freeze the array at runtime?”</strong> No: it's a type-level assertion, the value is untouched.</li>
+            <li><strong>“How do you get the element union?”</strong> <code>typeof arr[number]</code> for arrays, <code>typeof obj[keyof typeof obj]</code> for objects.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>as const</code> changes the value.” <em>Why:</em> it only narrows the inferred type; the runtime array is identical.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>as const</code> turns inference to maximum: readonly plus literal.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td><code>string[]</code> vs <code>Array&lt;string&gt;</code>?</td><td>Same type; shorthand vs generic.</td></tr>
+            <tr><td>Tuple vs array?</td><td>Fixed length and per-position types vs homogeneous, any length.</td></tr>
+            <tr><td>Mutable tuple <code>.push()</code>?</td><td>Allowed — it's still an array; <code>readonly</code> removes it.</td></tr>
+            <tr><td>Numeric enum <code>E[2]</code>?</td><td>Reverse mapping → the member name.</td></tr>
+            <tr><td>String enum reverse mapping?</td><td>None.</td></tr>
+            <tr><td>Raw string to a string enum?</td><td>Not assignable.</td></tr>
+            <tr><td><code>const enum</code> at runtime?</td><td>Inlined; no object unless <code>preserveConstEnums</code>.</td></tr>
+            <tr><td><code>as const</code> on an array?</td><td>A readonly tuple of literal types.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🧱 Arrays are lists, tuples are slots</h4><p><code>T[]</code> for any number of one type; <code>[string, number]</code> fixes length, order and per-slot types. Past three or four slots, an object reads better.</p></div>
+          <div class="card"><h4>🔒 <code>readonly</code> keeps the promise</h4><p><code>const</code> only locks the binding, and mutable tuples still <code>push</code>. <code>readonly</code> removes the mutation methods — at compile time only.</p></div>
+          <div class="card"><h4>🔤 Prefer stable enum values</h4><p>String enums (or literal unions) don't shift when members change. Enums emit runtime code; numeric ones also reverse-map.</p></div>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="04-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

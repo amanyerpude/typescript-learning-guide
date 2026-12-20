@@ -144,7 +144,7 @@ const brewer = {
           <pre><code class="language-typescript">type Recipe = { name: string; sugar: number };
 
 // ❌ Object literal may only specify known properties,
-//    but 'suger' does not exist in type 'Recipe'. Did you mean 'sugar'?
+//    but 'suger' does not exist in type 'Recipe'. Did you mean to write 'sugar'?
 const bad: Recipe = { name: "Masala", suger: 2 };
 
 // ✅ The typo fixed
@@ -174,7 +174,7 @@ const brew: Brew = coffee; // ✅ structural fit, extras ignored</code></pre>
             <li><strong>Type assertion:</strong> <code>{ … } as Brew</code> overrides the check — deliberate, and your responsibility.</li>
             <li><strong>Spread:</strong> properties arriving via <code>...spread</code> are not flagged; only explicitly written ones are.</li>
           </ul>
-          <div class="callout"><p>The mirror image of excess checking is the <strong>weak type</strong> check: assigning a non-empty object with <em>zero</em> properties in common to an all-optional type errors with "has no properties in common" (TS2559). The empty object literal <code>{}</code> is the one object allowed through.</p></div>
+          <div class="callout"><p>The mirror image of excess checking is the <strong>weak type</strong> check: assigning an existing object with <em>zero</em> properties in common to an all-optional type errors with "has no properties in common" (TS2559). The empty object literal <code>{}</code> is the one object allowed through.</p></div>
           <p>Treat most excess property errors as the compiler catching a real typo. Fix the literal or widen the type — reach for an assertion only when the extra data is genuinely intentional.</p>
         </article>
       </section>
@@ -292,7 +292,7 @@ function Badge({ chai }: { chai: Chai }) { return &lt;span&gt;{chai.name}&lt;/sp
         <article>
           <ul>
             <li>Believing <code>readonly</code> freezes the object — it is shallow and compile-time only; nested members stay mutable.</li>
-            <li>Reading an optional property without narrowing — <code>order.note.length</code> is TS18048, "'note' is possibly 'undefined'".</li>
+            <li>Reading an optional property without narrowing — <code>order.note.length</code> is TS18048, "'order.note' is possibly 'undefined'".</li>
             <li>Annotating every object "just in case" — inference already knows the shape; annotate at boundaries instead.</li>
             <li>Silencing an excess property error with <code>as</code> when the real bug is a typo like <code>suger</code>.</li>
             <li>Leaving an empty array or object literal to inference — it has no values to read; write <code>const cart: Item[] = []</code>.</li>

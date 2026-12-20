@@ -552,7 +552,7 @@ function LoginForm() {
       <!-- Concept 3: never -->
       <article id="concept-never">
         <h3><code>never</code> — The Bottom Type</h3>
-        <p><code>never</code> represents values that <em>never</em> occur. It's the bottom type — every type is assignable from <code>never</code>, but <code>never</code> is not assignable to anything except itself. Functions that throw, loop infinitely, or exit the process return <code>never</code>. Use it in exhaustive checks to catch missing branches at compile time.</p>
+        <p><code>never</code> represents values that <em>never</em> occur. It's the bottom type — <code>never</code> is assignable to every type, but only <code>never</code> is assignable to <code>never</code>. Functions that throw, loop infinitely, or exit the process return <code>never</code>. Use it in exhaustive checks to catch missing branches at compile time.</p>
 
         <div class="mental-model">
           <h4>💡 Mental Model</h4>
@@ -588,6 +588,8 @@ function infiniteLoop(): never {
 function assertNever(x: never): never {
   throw new Error(`Unhandled case: ${x}`);
 }
+
+type Status = "idle" | "loading" | "success";
 
 function getMessage(s: Status): string {
   switch (s) {
@@ -630,7 +632,7 @@ function getSoundStrict(a: Animal): string {
 // ...but add | { kind: "fish" } and this line stops compiling,
 // forcing you to handle the new case. That's never at work.
 
-type NonNullable&lt;T&gt; = T extends null | undefined ? never : T;</code></pre>
+type NonNullish&lt;T&gt; = T extends null | undefined ? never : T;</code></pre>
         </div>
 
         <div class="framework-example vue">
@@ -781,10 +783,13 @@ import { ref, readonly } from 'vue'
 
 interface Product { id: number; title: string; price: number }
 
+type ProductState =
+  | { status: 'idle' | 'loading' }
+  | { status: 'success'; data: Product }
+  | { status: 'error'; error: string }
+
 function useProduct(id: number) {
-  const state = ref&lt;{ status: string; data?: Product; error?: string }&gt;({
-    status: 'idle'
-  })
+  const state = ref&lt;ProductState&gt;({ status: 'idle' })
 
   async function load() {
     state.value = { status: 'loading' }
@@ -998,14 +1003,16 @@ const valid = parseForm(input)
 
         <div class="framework-example react">
           <div class="framework-label react">⚛️ React — API Client with Assertion</div>
-          <pre><code class="language-tsx">interface Config { host: string; port: number }
+          <pre><code class="language-tsx">import { useState, useEffect } from 'react';
+
+interface Config { host: string; port: number }
 
 function validateConfig(raw: unknown): Config {
   if (typeof raw !== 'object' || raw === null) throw new Error('not object');
   const obj = raw as Record&lt;string, unknown&gt;;
   if (typeof obj.host !== 'string') throw new Error('host must be string');
   if (typeof obj.port !== 'number') throw new Error('port must be number');
-  return obj as Config;
+  return obj as unknown as Config;
 }
 
 function AppConfig() {
@@ -1162,7 +1169,8 @@ function loadConfig(): Config {
 }
 
 localStorage.removeItem("app-config");
-loadConfig();  // ❌ ???</code></pre>
+const config = loadConfig();
+config.host.toUpperCase();  // ❌ ???</code></pre>
           </div>
           <div class="exercise-hint"><strong>Hint:</strong> <code>localStorage.getItem</code> returns <code>string | null</code>. The <code>as string</code> assertion hides the null case. <code>JSON.parse(null)</code> doesn't crash, but <code>JSON.parse(undefined)</code> does.</div>
           <div class="exercise-solution" hidden>
@@ -1340,7 +1348,7 @@ function parseOrThrow(input: string): number {
         <details class="exercise">
           <summary><span class="ex-number">3</span> <span class="ex-title">Fix incorrect return type annotations</span><span class="ex-difficulty intermediate">Intermediate</span></summary>
           <div class="exercise-prompt">
-            <p>Three functions have incorrect return type annotations. Fix them:</p>
+            <p>Two of these three return type annotations need fixing. Fix them:</p>
             <pre><code class="language-typescript">// Function 1: Throws on null/undefined, otherwise returns without a value
 function assertExists(value: unknown): void {
   if (value === null || value === undefined) {
@@ -1360,9 +1368,9 @@ function panic(msg: string): never {
   console.error(msg);
 }
 
-// TODO: Fix all three return type annotations</code></pre>
+// TODO: Fix the two incorrect return type annotations</code></pre>
           </div>
-          <div class="exercise-hint"><strong>Hint:</strong> Function 1 only throws conditionally, so <code>never</code> is wrong — it's an assertion helper, so use an assertion signature: <code>asserts value is NonNullable&lt;T&gt;</code> (with a generic <code>T</code> so the narrowing actually means something). Function 2 should be <code>number</code> (it might throw but the return type is still <code>number</code>). Function 3 is <code>void</code> (always returns undefined).</div>
+          <div class="exercise-hint"><strong>Hint:</strong> Function 1 only throws conditionally, so <code>void</code> is imprecise — it's an assertion helper, so use an assertion signature: <code>asserts value is NonNullable&lt;T&gt;</code> (with a generic <code>T</code> so the narrowing actually means something). Function 2 is already correct: it might throw, but its return type is still <code>number</code>. Function 3 is <code>void</code> (always returns undefined), not <code>never</code>.</div>
           <div class="exercise-solution" hidden>
             <pre><code class="language-typescript">// ✅ Fixed: assertion signature — the function doesn't always throw.
 // After it returns without throwing, TypeScript knows value is
@@ -1586,11 +1594,11 @@ console.log(primaryColor);  // #2b6cb0
 
 // Bonus: button style without as
 const buttonStyle = {
-  color: '#1a202c' as const,
+  color: '#1a202c',
   padding: '0.5rem 1rem',
-} satisfies { color: string; padding: string };
+} satisfies { color: Color; padding: string };
 
-console.log(buttonStyle.color);   // string
+console.log(buttonStyle.color);   // "#1a202c" (literal)
 console.log(buttonStyle.padding); // string</code></pre>
           <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
         </div>
@@ -1651,8 +1659,7 @@ function getArea(s: Shape): number {
 console.log(getArea({ kind: "circle", radius: 5 }));         // 78.5398...
 console.log(getArea({ kind: "rectangle", width: 3, height: 4 })); // 12
 
-// If you uncomment the following type, getArea breaks — perfect!
-// type Shape = ... | { kind: "square"; side: number };
+// If you add `| { kind: "square"; side: number }` to Shape, getArea breaks:
 // 💥 Type '{ kind: "square"; side: number; }' is not assignable to type 'never'</code></pre>
           <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
         </div>
@@ -1806,11 +1813,12 @@ console.log(handleEvent({ type: "loaded", config }));
       <!-- ===== STUDY NOTES & SOURCES ===== -->
       <section id="study-notes">
         <h2>Study Notes &amp; Sources</h2>
-        <p class="section-intro">Quick-revision notes for this topic — two pages that expand the guide with the finer rules — plus where the material comes from.</p>
+        <p class="section-intro">Quick-revision notes for this topic — three pages that expand the guide with the finer rules — plus where the material comes from.</p>
 
         <div class="card-grid">
           <div class="card"><h4><a href="notes/01-type-assertion-unknown-never.html">01 · Type Assertion, unknown &amp; never</a></h4><p><code>unknown</code> vault, assertion spectrum, <code>as const</code>, <code>satisfies</code>, <code>never</code>, defensive pipeline, framework examples.</p></div>
           <div class="card"><h4><a href="notes/02-cheatsheet.html">02 · Cheat Sheet</a></h4><p>Everything on one page — assertions table, unknown vs never, pipeline, gotchas.</p></div>
+          <div class="card"><h4><a href="notes/03-interview-prep.html">03 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

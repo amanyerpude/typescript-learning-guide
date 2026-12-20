@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for TypeScript objects and utility types: how each question is asked, a spoken answer to say out loud, the example to give, likely follow-ups, and the traps to avoid.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 05 · Objects &amp; Utility Types</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">How object-shape and utility-type questions get asked — and how to answer them out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “<code>Partial&lt;T&gt;</code> is a mapped type that makes every property optional.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “An update endpoint should accept only the fields that changed.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest example that proves the point. Two lines beat ten.</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “The catch is <code>Partial</code> allows <code>{}</code> and every read is <code>T | undefined</code>, so I guard before using a field.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the language's own terms: union of keys, indexed access, mapped type, structural, excess property check, distributive.</td></tr>
+              <tr><td>Judgment</td><td>You say <em>when</em> to derive a view instead of redeclaring a shape, or when a union needs distributing.</td></tr>
+              <tr><td>Evidence</td><td>A small concrete example: <code>Partial&lt;Pick&lt;Chai, "name" | "price"&gt;&gt;</code>.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: <code>Partial</code> allows <code>{}</code>, <code>Required</code> overrides <code>?</code>, <code>Omit</code> doesn't distribute, <code>readonly</code> is shallow.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“An interview answer is a mini lesson: headline first, example second, caveat last. If you get cut off after the headline, it should still be correct.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-object-inference">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Inference from an object literal</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What type does TypeScript infer for this object?” · “Why is <code>name</code> <code>string</code> and not <code>"Masala Chai"</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>It infers one type per property from the value, then combines them into an object type. Literal values widen in mutable positions: <code>"Masala Chai"</code> becomes <code>string</code> because the property could be reassigned. Nested objects get their own inferred shape recursively. If I want the literal kept, I add <code>as const</code>. And an empty literal infers nothing useful, so I annotate empty objects and arrays at the boundary.</p>
+          </div>
+
+          <pre><code class="language-typescript">const chai = { name: "Masala Chai", price: 20, isHot: true };
+// { name: string; price: number; isHot: boolean }
+
+const frozen = { name: "Masala Chai", price: 20 } as const;
+// { readonly name: "Masala Chai"; readonly price: 20 }
+
+const empty = {};
+// empty.name = "x"; // ❌ TS2339: Property 'name' does not exist on type '{}'</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why does a nested object differ?”</strong> Inference is recursive: each nested literal gets its own shape.</li>
+            <li><strong>“When should you annotate instead?”</strong> At boundaries: function parameters and returns, exported surfaces, and empty containers.</li>
+            <li><strong>“Does an annotation change the inferred type?”</strong> No: it checks the literal against a template, it doesn't convert values.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “TypeScript infers literal types by default.” <em>Why:</em> mutable properties widen to <code>string</code>, <code>number</code>, <code>boolean</code> unless you use <code>as const</code>.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Inference photographs the literal: each value becomes a type, and literals widen unless frozen.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-structural-typing">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Structural typing</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What is structural typing?” · “Why is this object assignable even though its type has extra fields?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>TypeScript compares shapes, not names: a value fits a type if it has every required member with a compatible type. Extra properties are fine when I assign an existing variable. The exception is a fresh object literal, which gets the excess property check to catch typos. Classes are structural too, unless private members make them nominal-ish. In a nominal language like Java you'd need an explicit declaration; here a cup with bonus material is still a Cup.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Cup = { size: string };
+const bigCup = { size: "500ml", material: "steel" };
+const myCup: Cup = bigCup;      // ✅ extra 'material' tolerated
+
+type Brew = { brewTime: number };
+const coffee = { brewTime: 5, beans: "Arabica" };
+const chaiBrew: Brew = coffee;  // ✅
+
+// const badCup: Cup = { size: "300ml", color: "red" }; // ❌ TS2353: fresh literal excess check</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Nominal vs structural?”</strong> Java and C# compare declared names; TypeScript compares members.</li>
+            <li><strong>“Can two unrelated classes be interchangeable?”</strong> Yes if their shapes match — private and protected members are the exception.</li>
+            <li><strong>“Why does an extra property still error here?”</strong> Freshness: direct literals are checked strictly, variables are not.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “TypeScript checks the type name.” <em>Why:</em> it's structural — names never enter the comparison.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“If it has what's needed, it fits — names don't matter.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-partial-required">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>Partial</code> and <code>Required</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>Partial&lt;T&gt;</code> do?” · “What's the difference between <code>Partial</code> and <code>Required</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>They're mapped types over the keys: <code>Partial</code> adds <code>?</code> to every property, <code>Required</code> strips it. I use <code>Partial</code> for update payloads and edit forms, and <code>Required</code> for final submission when everything must be present. Two caveats: <code>Partial</code> is shallow, so nested objects keep their required fields, and it allows <code>{}</code> plus <code>T | undefined</code> reads. <code>Required</code> also overrides fields you deliberately marked optional.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean };
+
+function updateTea(updates: Partial&lt;Chai&gt;) { return updates; }
+updateTea({ price: 25 });   // ✅
+updateTea({});             // ⚠️ allowed — every field is optional
+// updateTea({ price: "25" }); // ❌ TS2322: wrong type
+
+type ChaiOrder = { name?: string; quantity?: number };
+function placeOrder(order: Required&lt;ChaiOrder&gt;) { return order; }
+placeOrder({ name: "Masala", quantity: 2 }); // ✅
+// placeOrder({ name: "Masala" });           // ❌ TS2741: Missing 'quantity'</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Shallow or deep?”</strong> Shallow: a nested object's own required properties stay required.</li>
+            <li><strong>“How do you make every field readonly?”</strong> <code>Readonly&lt;T&gt;</code>, or compose: <code>Readonly&lt;Partial&lt;T&gt;&gt;</code>.</li>
+            <li><strong>“How do you stop <code>{}</code>?”</strong> A custom “at least one key” type or a runtime check: the built-in <code>Partial</code> allows it.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>Partial</code> makes properties optional at runtime.” <em>Why:</em> types are erased; you still need <code>??</code> guards for actual values.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>Partial</code> adds <code>?</code> to every key; <code>Required</code> strips it.”</p></div>
+        </article>
+
+        <article class="iq" id="w4-pick-omit">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>Pick</code> and <code>Omit</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>Pick</code> and <code>Omit</code>?” · “How do you derive a public view of an object?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>Pick&lt;T, K&gt;</code> keeps a list of keys, <code>Omit&lt;T, K&gt;</code> drops a list of keys. The point is deriving views from one base type so they stay in sync instead of redeclaring fields. I use <code>Pick</code> for compact summaries and <code>Omit</code> to strip secrets or internal fields. They compose with the others, for example <code>Partial&lt;Pick&lt;Chai, "name" | "price"&gt;&gt;</code>. The caveats: both are shallow, <code>Pick</code> checks its keys, but <code>Omit</code> silently accepts a key that doesn't exist.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean; secretIngredient: string };
+
+type Basic = Pick&lt;Chai, "name" | "price"&gt;;       // { name; price }
+type Public = Omit&lt;Chai, "secretIngredient"&gt;;   // name, price, isHot
+
+type UpdateView = Partial&lt;Pick&lt;Chai, "name" | "price"&gt;&gt;;
+// { name?: string; price?: number }
+
+// type Bad = Pick&lt;Chai, "size"&gt;; // ❌ TS2344: not a key
+type OmitMissing = Omit&lt;Chai, "nope"&gt;; // ✅ no error — silently a no-op</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why does <code>Omit</code> not check the key?”</strong> Its constraint is <code>PropertyKey</code>, not <code>keyof T</code>; <code>Pick</code> constrains to <code>keyof T</code>.</li>
+            <li><strong>“Do they distribute over unions?”</strong> No: see the senior question on <code>Omit</code> and unions.</li>
+            <li><strong>“Which for props?”</strong> <code>Pick</code> for a minimal prop set, <code>Omit</code> to extend a base type minus a field.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>Omit</code> errors if the key doesn't exist.” <em>Why:</em> it's a no-op; only <code>Pick</code> enforces its keys.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>Pick</code> is a keep list; <code>Omit</code> is a block list.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-excess-property">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Excess property checks</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why does this object literal error with ‘Object literal may only specify known properties’?” · “Why is it fine when I store it in a variable first?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>It's about freshness. A direct object literal is checked against the target type for unknown properties, because an extra key is usually a typo like <code>suger</code> for <code>sugar</code>. Once the literal lives in a variable, its type is the inferred wider shape, and normal structural compatibility applies: extras are tolerated. The escapes are a variable, a spread, an index signature, or an assertion. A related edge is the weak type check: an existing object with zero properties in common with an all-optional type errors too.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Brew = { brewTime: number };
+
+const coffee = { brewTime: 5, beans: "Arabica" };
+const brew: Brew = coffee;            // ✅ extras tolerated via a variable
+const spread: Brew = { ...coffee };    // ✅ spread properties aren't flagged
+// const fresh: Brew = { brewTime: 5, beans: "Arabica" }; // ❌ TS2353
+
+type Options = { a?: string; b?: number };
+const source = { c: true };
+// const opts: Options = source;      // ❌ TS2559: no properties in common</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you allow extras on purpose?”</strong> Add an index signature to the target, or include the fields in the type.</li>
+            <li><strong>“Does it apply to function arguments?”</strong> Yes: a fresh literal passed as an argument is checked the same way.</li>
+            <li><strong>“When should you use an assertion?”</strong> Rarely: only when the extra data is genuinely intentional, not to silence a typo.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “The object doesn't satisfy the type.” <em>Why:</em> it does structurally — the error is about freshness and unknown keys.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Fresh literals are checked for extras; variables are checked for requirements.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-keyof-typeof">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>keyof</code>, <code>typeof</code> &amp; indexed access</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you type a function that takes an object and one of its keys?” · “What does <code>keyof T</code> give you?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>keyof T</code> is the union of T's keys, <code>typeof value</code> in a type position copies a value's type, and <code>T[K]</code> reads the value type at one key. Together they type a safe getter: constrain K to <code>keyof T</code> and return <code>T[K]</code>, so the return type follows the key you pass and a typo is rejected. Two edges worth knowing: <code>keyof</code> a union is only the keys common to all members, and <code>typeof</code> in an expression is the JavaScript runtime operator.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean };
+type ChaiKey = keyof Chai;           // "name" | "price" | "isHot"
+type PriceType = Chai["price"];      // number
+type ChaiValues = Chai[keyof Chai];  // string | number | boolean
+
+const chai = { name: "Masala", price: 20, isHot: true };
+type ChaiFromValue = typeof chai;    // same shape
+
+function get&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] {
+  return obj[key];
+}
+const price = get(chai, "price");    // number
+// get(chai, "prcie");              // ❌ TS2345: typo caught
+
+// keyof a union = only the keys common to all members
+type A = { shared: string; a: number };
+type B = { shared: string; b: number };
+type CommonKeys = keyof (A | B);     // "shared"
+type AllKeys = keyof (A &amp; B);      // "shared" | "a" | "b"</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why is <code>keyof { [k: string]: number }</code> <code>string | number</code>?”</strong> Numeric keys are allowed on a string index signature.</li>
+            <li><strong>“What does <code>T[keyof T]</code> give?”</strong> The union of all property value types.</li>
+            <li><strong>“Does <code>T[K]</code> work for arrays?”</strong> Yes: <code>Tea[number]</code> is the element type.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>typeof</code> always means the runtime check.” <em>Why:</em> in a type position it copies a value's type; same keyword, different world.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>keyof</code> = keys, <code>T[K]</code> = value at key, <code>typeof</code> = copy a value's type.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-exclude-extract">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>Exclude</code> vs <code>Extract</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>Exclude</code> and <code>Extract</code>?” · “How do you filter a union?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Both are distributive conditional types over a union: <code>Exclude</code> drops the members assignable to U, <code>Extract</code> keeps only those. So <code>Exclude&lt;Status, "loading"&gt;</code> removes one status and <code>Extract&lt;Shape, { kind: "circle" }&gt;</code> narrows a discriminated union to one member. They filter unions, not object keys — for that it's <code>Omit</code> and <code>Pick</code>. The subtlety is that they test assignability, not equality, and <code>NonNullable</code> is just <code>Exclude&lt;T, null | undefined&gt;</code>.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Status = "loading" | "success" | "error" | "idle";
+type Done = Exclude&lt;Status, "loading" | "idle"&gt;;   // "success" | "error"
+type Problem = Extract&lt;Status, "error" | "idle"&gt;;  // "error" | "idle"
+
+type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "square"; side: number }
+  | { kind: "line"; length: number };
+
+type Round = Extract&lt;Shape, { kind: "circle" }&gt;;  // the circle member
+type NotLine = Exclude&lt;Shape, { kind: "line" }&gt;;  // circle | square
+
+type Maybe = string | null | undefined;
+type Always = NonNullable&lt;Maybe&gt;;                 // string
+type Same = Exclude&lt;Maybe, null | undefined&gt;;      // string</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Are they object utilities?”</strong> No: they operate on unions of any type.</li>
+            <li><strong>“Why do they distribute?”</strong> A conditional type distributes when its checked type is a naked type parameter.</li>
+            <li><strong>“<code>Exclude</code> vs <code>Omit</code>?”</strong> <code>Exclude</code> removes union members; <code>Omit</code> removes object keys.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>Exclude</code> removes keys from an object.” <em>Why:</em> that's <code>Omit</code>; <code>Exclude</code> works on unions.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>Exclude</code> is the sieve that drops; <code>Extract</code> is the sieve that keeps.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-record">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>Record&lt;K, V&gt;</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>Record&lt;K, V&gt;</code> do?” · “How do you type a dictionary keyed by a union?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>It builds an object type with keys K and values V. With a union of keys it's a complete map: every key is required, so it's great for lookup tables keyed by a known union. With <code>string</code> it's just an index signature. I use it for dictionaries, caches and grouped data. The caveats: it's compile-time only, an object literal gets excess checks but a variable doesn't, and if entries can be missing you want <code>Partial&lt;Record&lt;K, V&gt;&gt;</code>.</p>
+          </div>
+
+          <pre><code class="language-typescript">type CatName = "miffy" | "boris";
+type CatInfo = { age: number; breed: string };
+
+const cats: Record&lt;CatName, CatInfo&gt; = {
+  miffy: { age: 10, breed: "Persian" },
+  boris: { age: 5, breed: "Maine Coon" },
+};
+// const missing: Record&lt;CatName, CatInfo&gt; = { miffy: { age: 1, breed: "x" } }; // ❌ TS2741: missing boris
+
+const maybeCats: Partial&lt;Record&lt;CatName, CatInfo&gt;&gt; = { miffy: cats.miffy };
+
+const scores: Record&lt;string, number&gt; = { masala: 5 };
+scores.adrak = 4; // ✅ any string key</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Record vs index signature?”</strong> For string keys they're equivalent; with a union, Record is exhaustive.</li>
+            <li><strong>“Can keys be numbers or symbols?”</strong> Yes: K can be any key type, including <code>number</code> and <code>symbol</code>.</li>
+            <li><strong>“Does it validate runtime keys?”</strong> No: only the type-level shape of the values you write.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>Record&lt;K, V&gt;</code> only allows K at runtime.” <em>Why:</em> it's erased; runtime objects can hold anything without a check.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>Record&lt;K, V&gt;</code> is a complete map from K to V.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-omit-union">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3><code>Omit</code> doesn't distribute over unions</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why did <code>Omit&lt;A | B, "shared"&gt;</code> lose my fields?” · “How do you remove a key from every member of a union?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Because <code>Omit</code> is <code>Pick&lt;T, Exclude&lt;keyof T, K&gt;&gt;</code>, and <code>keyof</code> a union is only the keys common to every member. So member-specific fields aren't in the key set and disappear. The fix is to distribute first with a conditional type: <code>T extends unknown ? Omit&lt;T, K&gt; : never</code>. The same problem applies to <code>Pick</code>. I do this whenever I'm transforming a discriminated union, like stripping a field from every event shape.</p>
+          </div>
+
+          <pre><code class="language-typescript">type A = { kind: "a"; a: number; shared: string };
+type B = { kind: "b"; b: number; shared: string };
+type U = A | B;
+
+type OmitU = Omit&lt;U, "shared"&gt;;   // { kind: "a" | "b" } — 'a' and 'b' are gone
+// const bad: OmitU = { kind: "a", a: 1 }; // ❌ TS2353: excess property 'a'
+
+type DistOmit&lt;T, K extends PropertyKey&gt; = T extends unknown ? Omit&lt;T, K&gt; : never;
+type Dist = DistOmit&lt;U, "shared"&gt;; // each member keeps its own fields
+const d1: Dist = { kind: "a", a: 1 };
+const d2: Dist = { kind: "b", b: 2 };
+// type BadPick = Pick&lt;U, "a"&gt;;    // ❌ TS2344: "a" is not in keyof U</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why is <code>keyof (A | B)</code> so small?”</strong> Only a key present on every member is safe to access on the union.</li>
+            <li><strong>“Does <code>Pick</code> have the same problem?”</strong> Yes: it's constrained to the union's common keys.</li>
+            <li><strong>“Any alternative to the distributive helper?”</strong> Map over the union manually, or reshape the union with a mapped type on a discriminant.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>Omit</code> distributes over unions.” <em>Why:</em> it treats the union as one type and collapses to common keys.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>Omit</code> sees only the union's common keys — distribute first to keep members.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-function-introspection">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3><code>ReturnType</code>, <code>Parameters</code> &amp; <code>Awaited</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you get a function's return type without calling it?” · “What does <code>Awaited</code> do?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>ReturnType&lt;typeof fn&gt;</code> and <code>Parameters&lt;typeof fn&gt;</code> read a function's signature at the type level. You need <code>typeof</code> whenever you hold a function value, because the name alone is a value, not a type. <code>Awaited</code> recursively unwraps promises, so <code>Awaited&lt;Promise&lt;Promise&lt;number&gt;&gt;&gt;</code> is just number. The combo I use constantly is <code>Awaited&lt;ReturnType&lt;typeof loadChai&gt;&gt;</code> to derive a state type from an async loader instead of retyping it.</p>
+          </div>
+
+          <pre><code class="language-typescript">function brewChai(name: string, strong: boolean) {
+  return { name, price: strong ? 25 : 20, isHot: true };
+}
+type BrewResult = ReturnType&lt;typeof brewChai&gt;; // { name: string; price: number; isHot: boolean }
+type BrewArgs = Parameters&lt;typeof brewChai&gt;;   // [name: string, strong: boolean]
+const args: BrewArgs = ["Masala", true];
+
+// type Bad = ReturnType&lt;brewChai&gt;; // ❌ TS2749: needs typeof
+
+async function loadChai() { return { name: "Masala", price: 20 }; }
+type State = Awaited&lt;ReturnType&lt;typeof loadChai&gt;&gt;; // { name: string; price: number }
+type Nested = Awaited&lt;Promise&lt;Promise&lt;number&gt;&gt;&gt;;    // number</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why <code>typeof</code>?”</strong> In a type position, a function identifier is not a type; <code>typeof</code> reads the type of the value.</li>
+            <li><strong>“<code>Awaited</code> on a non-promise?”</strong> It returns the type unchanged.</li>
+            <li><strong>“What about overloads?”</strong> <code>ReturnType</code> and <code>Parameters</code> use the last overload signature.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>ReturnType</code> runs the function.” <em>Why:</em> it's purely type-level; nothing executes.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>typeof</code> reads the value, <code>ReturnType</code>/<code>Parameters</code> read the signature, <code>Awaited</code> unwraps the promise.”</p></div>
+        </article>
+
+        <article class="iq" id="s3-readonly-shallow">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Does <code>readonly</code> actually prevent mutation?</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Does <code>readonly</code> make an object immutable?” · “Why can I still mutate a readonly object?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Not really. <code>readonly</code> is a compile-time modifier on one property: it blocks reassigning that property, but nested objects stay mutable, and it's ignored for assignability, so a writable alias can mutate the same object. Arrays are the partial exception: a readonly array isn't assignable to a mutable one, so the readonly-ness does propagate there. For real immutability I use <code>Object.freeze</code> at runtime, and a recursive readonly type plus deep freeze if I need depth. It's intent, not a lock.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Menu = { readonly item: string; price: number; inner: { n: number } };
+const entry: Menu = { item: "Masala", price: 20, inner: { n: 1 } };
+// entry.item = "Ginger";      // ❌ TS2540: read-only property
+entry.inner.n = 2;             // ✅ shallow: nested member is mutable
+
+type Writable = { item: string; price: number; inner: { n: number } };
+const alias: Writable = entry; // ✅ readonly is ignored for assignability
+alias.item = "Ginger";        // mutates the same object
+
+const roArr: readonly string[] = ["a"];
+// const mutArr: string[] = roArr; // ❌ TS4104: readonly not assignable to mutable</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you get deep immutability?”</strong> A recursive <code>Readonly</code> mapped type at the type level, and a deep freeze at runtime.</li>
+            <li><strong>“Why is readonly ignored in assignability?”</strong> It's erased and not part of structural compatibility — except for arrays, where it's tracked.</li>
+            <li><strong>“Does <code>Object.freeze</code> solve it?”</strong> At runtime, yes for one level; it's also shallow and returns a readonly type.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>readonly</code> makes the object immutable.” <em>Why:</em> it's shallow, erased, and ignored when assigning to a mutable alias.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>readonly</code> is intent at one level — not a runtime lock.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td><code>keyof (A | B)</code>?</td><td>Only the keys common to both members.</td></tr>
+            <tr><td>Reading a <code>Partial&lt;T&gt;</code> field?</td><td><code>T | undefined</code>.</td></tr>
+            <tr><td>Does <code>Required&lt;T&gt;</code> keep <code>?</code>?</td><td>No, it strips them.</td></tr>
+            <tr><td><code>Pick</code> vs <code>Omit</code>?</td><td>Keep a key list vs drop a key list.</td></tr>
+            <tr><td><code>Omit</code> on a union?</td><td>Not distributive; member-specific keys disappear.</td></tr>
+            <tr><td><code>Exclude</code> vs <code>Extract</code>?</td><td>Drop union members vs keep them.</td></tr>
+            <tr><td><code>Record&lt;K, V&gt;</code> with a union K?</td><td>A complete map: every key required.</td></tr>
+            <tr><td><code>ReturnType</code> of a function value?</td><td>Needs <code>typeof fn</code>.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🦆 Shape beats name</h4><p>Structural typing only needs the required members. Fresh literals get the strict excess-property check; variables don't.</p></div>
+          <div class="card"><h4>🪄 Derive, don't duplicate</h4><p><code>Partial</code>, <code>Pick</code>, <code>Omit</code>, <code>Record</code> and <code>ReturnType</code> all build views from one base type. One source of truth stays in sync.</p></div>
+          <div class="card"><h4>🧠 Utilities are type-level only</h4><p>They're erased at runtime and mostly shallow: guard <code>Partial</code> reads, and don't expect <code>readonly</code> to freeze anything.</p></div>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="05-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

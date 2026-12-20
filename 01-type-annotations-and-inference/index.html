@@ -300,15 +300,15 @@
         <!-- Concept 1: Type Annotations -->
         <article id="concept-annotations">
           <h3>Type Annotations</h3>
-          <p>Explicit types you write to tell TypeScript what something should be. This is the most basic way to add types to your code.</p>
+          <p>An annotation is a type you write yourself, right after a colon. It tells TypeScript what a value is supposed to be.</p>
 
           <div class="mental-model">
             <h4>💡 Mental Model</h4>
-            <p>"Type annotations are like labeling boxes before you move. You tell TypeScript what goes in each box so it catches mistakes before anything breaks."</p>
+            <p>"Type annotations are like labeling boxes before you move. You write what goes in each box, and TypeScript checks that you never put the wrong thing in."</p>
           </div>
 
           <figure class="diagram">
-            <svg viewBox="0 0 500 130" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+            <svg viewBox="0 0 500 132" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
               <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
               <rect x="20" y="20" width="130" height="55" rx="8" fill="var(--code-bg)" stroke="var(--border)" stroke-width="1.5"/>
               <text x="85" y="42" text-anchor="middle" font-size="11" fill="var(--muted)">Input</text>
@@ -325,26 +325,33 @@
               <line x1="150" y1="45" x2="188" y2="45" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow)"/>
               <line x1="310" y1="45" x2="348" y2="45" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-              <text x="250" y="110" text-anchor="middle" font-size="10" fill="var(--muted)">Annotations on both sides act as a contract</text>
+              <rect x="150" y="92" width="200" height="30" rx="6" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5"/>
+              <text x="250" y="111" text-anchor="middle" font-size="11" fill="var(--error)" font-weight="600">greet(42) → ❌ rejected</text>
             </svg>
-            <figcaption>Type annotation as a contract between input and output</figcaption>
+            <figcaption>Type annotation as a contract: the wrong input type is rejected</figcaption>
           </figure>
+          <p>Read the colon as <strong>“is a”</strong>: <code>name: string</code> means <em>name is a string</em>.</p>
 
           <div class="code-example">
             <h4>Basic Syntax</h4>
-            <pre><code class="language-typescript">// Annotation on a parameter and return type
+            <pre><code class="language-typescript">// Annotate function boundaries: parameters in, return type out
 function greet(name: string): string {
   return `Hello, ${name}`;
 }
 
-// Annotation on a variable
-const age: number = 30;
-const isActive: boolean = true;
+// Variables usually don't need annotations...
+const age = 30;             // inferred: number
+const isActive = true;      // inferred: boolean
 
-// TypeScript will error if you try:
-// greet(42);       // Error: number is not string
-// age = "hello";    // Error: string is not number</code></pre>
+// ...but annotate when TypeScript has nothing to infer from
+let userId: number;         // no value yet → you must say the type
+userId = 42;
+
+// Mistakes are caught at compile time
+greet(42);                  // ❌ number is not assignable to string
+userId = "hello";           // ❌ string is not assignable to number</code></pre>
           </div>
+          <p><strong>Remember:</strong> annotations are erased when TypeScript compiles to JavaScript. They are a compile-time contract, not runtime validation.</p>
 
           <div class="framework-example vue">
             <div class="framework-label vue">🟢 Vue 3 — Props Type</div>
@@ -354,7 +361,12 @@ interface Props {
   count?: number;  // optional
 }
 const props = defineProps&lt;Props&gt;();
-&lt;/script&gt;</code></pre>
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;h1&gt;{{ props.title }}&lt;/h1&gt;
+  &lt;p v-if="props.count"&gt;{{ props.count }} items&lt;/p&gt;
+&lt;/template&gt;</code></pre>
           </div>
 
           <div class="framework-example react">
@@ -365,14 +377,39 @@ const props = defineProps&lt;Props&gt;();
   size?: 'sm' | 'md' | 'lg';
 }
 
-function Button({ label, onClick, size }: ButtonProps) {
-  return &lt;button className={size} onClick={onClick}&gt;{label}&lt;/button&gt;;
-}</code></pre>
+function Button({ label, onClick, size = 'md' }: ButtonProps) {
+  return (
+    &lt;button className={`btn btn-${size}`} onClick={onClick}&gt;
+      {label}
+    &lt;/button&gt;
+  );
+}
+
+// Usage — TypeScript checks props at the call site
+&lt;Button label="Save" onClick={save} /&gt;             // size defaults to 'md'
+&lt;Button label="Delete" onClick={remove} size="sm" /&gt;
+&lt;Button label="Oops" onClick={save} size="xl" /&gt;    // ❌ 'xl' is not allowed</code></pre>
           </div>
 
-          <details class="when-it-fails">
-            <summary>⚠️ When inference isn't enough (edge cases)</summary>
-            <p>Sometimes TypeScript can't infer the type from context alone — like empty arrays or callbacks passed to libraries. In those cases, explicit annotations help TypeScript understand your intent.</p>
+          <details class="exercise">
+            <summary><span class="ex-number">?</span> <span class="ex-title">Check yourself before moving on</span><span class="ex-difficulty beginner">3 questions</span></summary>
+            <div class="exercise-prompt">
+              <ol>
+                <li>In <code>greet(name: string): string</code>, what does each <code>: string</code> mean?</li>
+                <li>Why doesn't <code>const age = 30</code> need an annotation?</li>
+                <li>Why does <code>let id: number = 5; id = "user-1";</code> error?</li>
+              </ol>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Answer out loud first, then reveal.</div>
+            <div class="exercise-solution" hidden>
+              <ol>
+                <li>Parameter <code>name</code> must be a string; the function must return a string.</li>
+                <li>TypeScript infers <code>number</code> from the value — an annotation would be redundant.</li>
+                <li>The annotation locks <code>id</code> to <code>number</code>. Without it, <code>let</code> would widen to <code>number | string</code>.</li>
+              </ol>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answers</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answers</button>
           </details>
 
           <a href="https://www.typescriptlang.org/play?#code/GYVwdgxgLglg9mABAQwAYBsC2A7Angb3QG8BYAKFEigF8oBeOBAvADQFEBvAWACgppQAvDgG0oA3LADe6AN4AoRABQBKZClQBKVAMbYA-DAD8uIAGYQwI0gENGAKwgwAJgF8yZctRq06y5YuXrNmzZs2bNmDU1NTHwAvMgA5ABECYnIKCgBKYlJYh0Y3Ny8vD1oGJlZ2jgC+YMGQ4PjE1MT0jIzsnJy8orLymnqGxkaGJkZk5RTU1QDM4kqq6po6eIA" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
@@ -381,11 +418,11 @@ function Button({ label, onClick, size }: ButtonProps) {
         <!-- Concept 2: Type Inference -->
         <article id="concept-inference">
           <h3>Type Inference</h3>
-          <p>TypeScript's superpower — it watches what you do and figures out types automatically. You don't need to annotate every variable.</p>
+          <p>Inference is TypeScript filling in the types you don't write. You write the value; it writes the type.</p>
 
           <div class="mental-model">
             <h4>💡 Mental Model</h4>
-            <p>"TypeScript reads your code like you read English — it understands context. When you write <code>let count = 5</code>, TypeScript thinks 'okay, count holds a number' just like you would."</p>
+            <p>"TypeScript reads your code like you read English. <code>let count = 5</code> says 'count holds a number' — and because <code>let</code> can change, it widens to <code>number</code>; because <code>const</code> can't, it keeps the exact literal."</p>
           </div>
 
           <figure class="diagram">
@@ -407,18 +444,34 @@ function Button({ label, onClick, size }: ButtonProps) {
               <text x="415" y="40" text-anchor="middle" font-size="10" fill="var(--text)">count: number</text>
               <text x="415" y="53" text-anchor="middle" font-size="9" fill="var(--muted)">inferred type</text>
             </svg>
-            <figcaption>TypeScript infers types from your code automatically</figcaption>
+            <figcaption>Inference writes the type for you: <code>let count = 5</code> → <code>number</code>, while <code>const count = 5</code> stays <code>5</code>.</figcaption>
           </figure>
 
           <div class="code-example">
             <h4>Inference in Action</h4>
             <pre><code class="language-typescript">// TypeScript infers these types — no annotation needed
-let count = 5;                          // number
-const name = "Ada";                     // string
+let count = 5;                          // number  (let can change → widened)
+const name = "Ada";                     // "Ada"   (const can't change → literal kept)
 const users = ["Alice", "Bob"];         // string[]
-const items = [1, true, "hello"];       // (number | boolean | string)[]
-const doubled = users.map(u =&gt; u.toUpperCase()); // string[]</code></pre>
+const items = [1, true, "hello"];       // (string | number | boolean)[]
+const matrix = [[1, 2], [3, 4]];        // number[][]
+
+// Contextual typing: the array tells the callback what "u" is
+const doubled = users.map(u =&gt; u.toUpperCase()); // u: string → string[]</code></pre>
           </div>
+
+          <table>
+            <thead>
+              <tr><th>You write</th><th>TypeScript infers</th><th>Rule</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>let count = 5</code></td><td><code>number</code></td><td><code>let</code> can change → widen to the general type</td></tr>
+              <tr><td><code>const name = "Ada"</code></td><td><code>"Ada"</code></td><td><code>const</code> can't change → keep the literal</td></tr>
+              <tr><td><code>const users = ["Alice"]</code></td><td><code>string[]</code></td><td>Array elements are widened</td></tr>
+              <tr><td><code>const items = [1, "a"]</code></td><td><code>(string | number)[]</code></td><td>Best common type = union of elements</td></tr>
+              <tr><td><code>const ids = []</code></td><td><code>never[]</code></td><td>Nothing to infer from → annotate it</td></tr>
+            </tbody>
+          </table>
 
           <div class="framework-example vue">
             <div class="framework-label vue">🟢 Vue 3 — Inferred State</div>
@@ -436,25 +489,55 @@ const names = ref(['Ada', 'Bob', 'Eve'])
 const startsWithA = computed(() =&gt;
   names.value.filter(n =&gt; n.startsWith('A'))
 ) // computed as string[]
+
+// Inference can't help here: ref(null) is Ref&lt;null&gt; → annotate
+const selected = ref&lt;string | null&gt;(null)
 &lt;/script&gt;</code></pre>
           </div>
 
           <div class="framework-example react">
             <div class="framework-label react">⚛️ React — Inferred State</div>
-            <pre><code class="language-tsx">import { useState, useMemo } from 'react'
+            <pre><code class="language-tsx">import { useState } from 'react'
 
-// TypeScript infers count is number, setCount is Dispatch&lt;SetStateAction&lt;number&gt;&gt;
+// TypeScript infers count: number, setCount: Dispatch&lt;SetStateAction&lt;number&gt;&gt;
 const [count, setCount] = useState(0)
 
-// TypeScript infers the filtered result is string[]
+// Inference falls short: null tells TypeScript nothing → annotate
+const [user, setUser] = useState&lt;User | null&gt;(null)
+
+// Contextual typing: "n" is inferred as string from the array
 const names = ['Ada', 'Bob', 'Eve']
-const startsWithA = useMemo(
-  () =&gt; names.filter(n =&gt; n.startsWith('A')),
-  [names]
-) // inferred as string[]</code></pre>
+const startsWithA = names.filter(n =&gt; n.startsWith('A')) // string[]</code></pre>
           </div>
 
-          <p><strong>When inference falls short:</strong> TypeScript sometimes gets confused — especially with empty arrays (<code>let x = []</code> becomes <code>never[]</code>) or callbacks. In those cases, add a type annotation or type assertion.</p>
+          <p><strong>When inference falls short:</strong> some values give TypeScript nothing to work with. Annotate those instead of forcing a type with <code>as</code>:</p>
+          <ul>
+            <li><strong>Empty arrays:</strong> <code>const ids = []</code> → <code>never[]</code>. Write <code>const ids: number[] = []</code>.</li>
+            <li><strong><code>null</code> initial state:</strong> <code>useState(null)</code> → <code>null</code>. Write <code>useState&lt;User | null&gt;(null)</code>.</li>
+            <li><strong>Uncontextual callbacks:</strong> <code>function log(value)</code> → implicit <code>any</code>. Annotate the parameter.</li>
+            <li><strong>Recursive functions:</strong> annotate the return type so the compiler can stop circling.</li>
+          </ul>
+
+          <details class="exercise">
+            <summary><span class="ex-number">?</span> <span class="ex-title">Check yourself before moving on</span><span class="ex-difficulty beginner">3 questions</span></summary>
+            <div class="exercise-prompt">
+              <ol>
+                <li>What type does <code>const name = "Ada"</code> get, and why isn't it <code>string</code>?</li>
+                <li>What type does <code>let count = 5</code> get, and why is it different?</li>
+                <li><code>const ids = []</code> is <code>never[]</code>. How do you fix it?</li>
+              </ol>
+            </div>
+            <div class="exercise-hint"><strong>Hint:</strong> Answer out loud first, then reveal.</div>
+            <div class="exercise-solution" hidden>
+              <ol>
+                <li><code>"Ada"</code> — <code>const</code> can't be reassigned, so TypeScript keeps the exact literal type.</li>
+                <li><code>number</code> — <code>let</code> can be reassigned, so the literal <code>5</code> is widened to its general type.</li>
+                <li>Annotate it: <code>const ids: number[] = []</code>.</li>
+              </ol>
+              <button class="btn-hide" onclick="hideSolution(this)">Hide Answers</button>
+            </div>
+            <button class="btn-show" onclick="showSolution(this)">Show Answers</button>
+          </details>
 
           <a href="https://www.typescriptlang.org/play?#code/GYVwdgxgLglg9mABAQwAYBsC2A7Angb3QG8BYAKFEigF8oBeOBAvADQFEBvAWACgppQAvDgG0oA3LADe6AN4AoRABQBKZClQBKVAMbYATAKxQAjYqQD02XHAAUAxhwD6UAN4BQjJgF8yZctTq06y5YuXrNmzeY1MgA" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground — See Inference in Action</a>
         </article>
@@ -475,12 +558,13 @@ const startsWithA = useMemo(
           <h3>1️⃣ Start with Function Signatures</h3>
           <p>Every function parameter and return type should be annotated. These are the "boundaries" of your code — the gates where data enters and exits.</p>
           <pre><code class="language-typescript">// ✅ Annotated — TypeScript checks everything at the boundary
-function fetchUser(id: number): Promise&lt;User&gt; { ... }
-function saveUser(user: User): Promise&lt;void&gt; { ... }
-function updateUser(id: number, changes: Partial&lt;User&gt;): User { ... }
+function fetchUser(id: number): Promise&lt;User&gt; { /* ... */ }
+function saveUser(user: User): Promise&lt;void&gt; { /* ... */ }
+function updateUser(id: number, changes: Partial&lt;User&gt;): User { /* ... */ }
 
-// ❌ No annotations — TypeScript gives up and uses 'any'
-function fetchUser(id) { return fetch(`/api/users/${id}`).then(r =&gt; r.json()) }</code></pre>
+// ❌ No annotations — the boundary is unchecked
+function loadUser(id) { return fetch(`/api/users/${id}`).then(r =&gt; r.json()) }
+// ❌ Parameter 'id' implicitly has an 'any' type (with noImplicitAny)</code></pre>
 
           <div class="framework-example vue">
             <div class="framework-label vue">🟢 Vue 3 — Composable API</div>
@@ -504,7 +588,8 @@ export function useUser() {
   async function fetchUser(id: number): Promise&lt;User&gt; {
     state.value.loading = true
     const res = await fetch(`/api/users/${id}`)
-    const data: User = await res.json()
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const data = (await res.json()) as User // ⚠️ cast: trust the API shape (see step 3)
     state.value = { data, loading: false, error: null }
     return data
   }
@@ -527,8 +612,8 @@ export function useUser(id: number) {
   useEffect(() =&gt; {
     setState({ data: null, loading: true, error: null })
     fetch(&#96;/api/users/${id}&#96;)
-      .then(r =&gt; r.json())
-      .then((data: User) =&gt; setState({ data, loading: false, error: null }))
+      .then(r =&gt; r.json() as Promise&lt;User&gt;) // ⚠️ cast: trust the API shape (see step 3)
+      .then(data =&gt; setState({ data, loading: false, error: null }))
   }, [id])
 
   return state
@@ -544,10 +629,10 @@ export function useUser(id: number) {
             <h4>✅ Good — TypeScript Infers</h4>
             <pre><code class="language-typescript">async function getUser(id: number): Promise&lt;User&gt; {
   const response = await fetch(`/api/users/${id}`)  // inferred: Response
-  const data = await response.json()                 // TypeScript infers User (with a type assertion if needed)
+  const data = (await response.json()) as User      // json() is any → you assert the shape
   const name = data.name                            // inferred: string
   const activeUsers = getAllUsers().filter(u =&gt; u.active)  // inferred: User[]
-  return { ...data, isActive: true }                // TypeScript checks structure
+  return { ...data, isActive: true }                // checked against Promise&lt;User&gt;
 }</code></pre>
           </div>
 
@@ -574,8 +659,9 @@ function isFoo(data: unknown): data is Foo {
   return (
     typeof data === "object" && data !== null &&
     "bar" in data &&
-    typeof (data as Foo).bar === "object" &&
-    "baz" in (data as Foo).bar
+    typeof data.bar === "object" && data.bar !== null &&
+    "baz" in data.bar &&
+    typeof data.bar.baz === "string"
   );
 }
 
@@ -620,17 +706,20 @@ async function fetchUser(id: number): Promise&lt;any&gt; {
   return res.json()  // any — no type checking
 }
 
-// ✅ Good
-async function fetchUser&lt;T&gt;(url: string): Promise&lt;T&gt; {
+// ✅ Good: keep the unsafe edge small
+async function fetchJson&lt;T&gt;(url: string): Promise&lt;T&gt; {
   const res = await fetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  const data: unknown = await res.json()  // unknown — safe!
-  return data as T  // Cast only after validation
+  const data: unknown = await res.json()  // unknown at the boundary
+  return data as T  // ⚠️ a promise, not proof: validate when it matters
 }
 
-// Usage — TypeScript knows the exact type
-const user = await fetchUser&lt;User&gt;('/api/users/1')  // User, not any
-const posts = await fetchUser&lt;Post[]&gt;('/api/posts')  // Post[], not any</code></pre>
+// Usage
+const user = await fetchJson&lt;User&gt;('/api/users/1')   // User, not any
+const posts = await fetchJson&lt;Post[]&gt;('/api/posts')  // Post[], not any
+
+// For untrusted data, validate before casting:
+// if (!isUser(data)) throw new Error('Invalid user')</code></pre>
           </div>
         </article>
 
@@ -684,6 +773,7 @@ interface Window {
   close(): void;
 }
 // Result: Window = { title: string; close(): void }
+// In a module file, wrap these in: declare global { interface Window { ... } }
 
 // ❌ Type alias — cannot merge, this is an error
 type Box = { size: number };
@@ -763,24 +853,27 @@ const myColor: "red" | "green" | "blue" = getColor(0)  // ✅ Works!</code></pre
 
         <!-- Gotcha 2 -->
         <article class="gotcha">
-          <h3>⚠️ Function Return Types Aren't Always Inferred</h3>
-          <p>Annotate return types explicitly — especially for public functions and APIs. It clarifies intent and catches bugs earlier.</p>
+          <h3>⚠️ Annotate Return Types on Purpose</h3>
+          <p>Return types are usually inferred correctly. Annotate them anyway on public functions and APIs: it documents intent and catches accidental changes to what you return.</p>
 
           <div class="comparison">
             <div class="wrong">
               <h4>❌ Ambiguous Return</h4>
-              <pre><code class="language-typescript">function getUser(id: number) {
+              <pre><code class="language-typescript">interface User { id: number; name: string }
+const users: User[] = [{ id: 1, name: "Ada" }]
+
+function getUser(id: number) {
   return users.find(u =&gt; u.id === id)
-  // TypeScript infers: User | undefined
-  // But you don't know from reading the function signature!
+  // inferred: User | undefined
+  // but the signature doesn't say so
 }</code></pre>
             </div>
             <div class="right">
               <h4>✅ Explicit Return</h4>
               <pre><code class="language-typescript">function getUser(id: number): User | undefined {
   return users.find(u =&gt; u.id === id)
-  // Now readers know instantly: returns User or undefined
-  // If someone accidentally returns a string → ERROR!
+  // readers know instantly: User or undefined
+  // if someone returns a string → ERROR
 }</code></pre>
             </div>
           </div>
@@ -825,37 +918,46 @@ function getPostCount(): number {
 
         <!-- Gotcha 3 -->
         <article class="gotcha">
-          <h3>⚠️ Reassignment Widens Types</h3>
-          <p><code>let x = 5; x = "hello"</code> makes <code>x</code> type <code>number | string</code>. The type grows wider each time you reassign to a different type. Avoid this — use separate variables instead.</p>
+          <h3>⚠️ Reassignment Doesn't Widen — It Errors</h3>
+          <p><code>let id = 5</code> locks <code>id</code> to <code>number</code>. Assigning a string doesn't "widen" it — TypeScript rejects the assignment. If a variable truly needs both types, declare the union up front (and narrow before use), or use separate variables.</p>
 
           <div class="comparison">
             <div class="wrong">
-              <h4>❌ Reassignment Widens</h4>
+              <h4>❌ One variable, two types</h4>
               <pre><code class="language-typescript">let id = 5           // type: number
-id = "user-123"      // type becomes: number | string
-// Now you can't do number-only operations without checking:
-id.toFixed()         // ❌ TypeScript error — could be string
-// You'd need: if (typeof id === "number") { id.toFixed() }</code></pre>
+id = "user-123"      // ❌ Error: string is not assignable to number
+
+// A union doesn't remove the problem:
+function printId(id: number | string) {
+  id.toFixed(2)      // ❌ toFixed doesn't exist on string
+  id.toUpperCase()   // ❌ toUpperCase doesn't exist on number
+}</code></pre>
             </div>
             <div class="right">
-              <h4>✅ Separate Variables</h4>
-              <pre><code class="language-typescript">const numericId = 5     // type: number (always)
-const stringId = "user-123" // type: string (always)
-// Each variable has a clear, stable type:
-numericId.toFixed()   // ✅ No issue
-stringId.toUpperCase() // ✅ No issue</code></pre>
+              <h4>✅ Split it, or narrow it</h4>
+              <pre><code class="language-typescript">// Prefer two values with one type each:
+const numericId = 5        // number
+const stringId = "user-123" // string
+numericId.toFixed()        // ✅
+stringId.toUpperCase()     // ✅
+
+// If a union is unavoidable, narrow before use:
+function printId(id: number | string) {
+  if (typeof id === "number") id.toFixed()
+  else id.toUpperCase()
+}</code></pre>
             </div>
           </div>
 
           <details class="exercise">
             <summary><span class="ex-number">Ex 3</span> <span class="ex-title">Refactor this to use separate variables</span><span class="ex-difficulty beginner">Beginner</span></summary>
             <div class="exercise-prompt">
-              <p>This code reassigns <code>id</code> to different types. Refactor it to use two separate variables with clear types:</p>
+              <p>This code errors on the second assignment. Refactor it so both values keep their own type:</p>
               <pre><code class="language-typescript">let id = 5
 console.log("Numeric ID:", id.toFixed(2))
 
 // ... later in code ...
-id = "user-123"
+id = "user-123"   // ❌ Error: string is not assignable to number
 console.log("String ID:", id.toUpperCase())</code></pre>
             </div>
             <div class="exercise-hint"><strong>Hint:</strong> Create <code>numericId</code> for the number and <code>stringId</code> for the string. Don't reuse the same variable.</div>
@@ -921,16 +1023,16 @@ const items = [1, 2, 3]
 const mixed = [1, "hello", true]
 const matrix = [[1, 2], [3, 4]]</code></pre>
           </div>
-          <div class="exercise-hint"><strong>Hint:</strong> TypeScript uses the simplest type that fits. Arrays with all same values get a homogeneous type; mixed values get a union.</div>
+          <div class="exercise-hint"><strong>Hint:</strong> Widening rules: <code>let</code> widens, <code>const</code> keeps literals, and arrays take the union of their elements.</div>
           <div class="exercise-solution" hidden>
-            <pre><code class="language-typescript">// count: number
-// greeting: "Hello" (literal string type, inferred from const)
+            <pre><code class="language-typescript">// count: 42         (literal kept: const)
+// greeting: "Hello" (literal kept: const)
 // items: number[]
-// mixed: (number | string | boolean)[]
+// mixed: (string | number | boolean)[]
 // matrix: number[][]
 
-// Bonus question: why is greeting a literal "Hello" and not just string?
-// Because of const declaration + TypeScript's literal narrowing!</code></pre>
+// Bonus: why are count and greeting literals, not number/string?
+// Because a const binding can never hold anything else.</code></pre>
             <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
           </div>
           <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
@@ -985,7 +1087,7 @@ type Status = typeof statuses[number]
 // Status = "idle" | "loading" | "success" | "error"
 
 // Now you can use it:
-function setStatus(s: Status) { ... }
+function setStatus(s: Status) { /* ... */ }
 setStatus("loading")  // ✅
 setStatus("invalid")  // ❌ Error!</code></pre>
             <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
@@ -995,27 +1097,22 @@ setStatus("invalid")  // ❌ Error!</code></pre>
 
         <!-- Exercise 5 -->
         <details class="exercise">
-          <summary><span class="ex-number">5</span> <span class="ex-title">Fix type-widening from reassignment</span><span class="ex-difficulty beginner">Beginner</span></summary>
+          <summary><span class="ex-number">5</span> <span class="ex-title">Narrow a union before using it</span><span class="ex-difficulty beginner">Beginner</span></summary>
           <div class="exercise-prompt">
-            <p>This code causes a type error. Fix it without losing the two values:</p>
-            <pre><code class="language-typescript">let id = 5
-console.log(id.toFixed(2))   // ✅ works
-
-id = "user-123"
-console.log(id.toUpperCase()) // ✅ works now, but...
-
-id.toFixed() // ❌ Error! id is now number | string
-// TypeScript doesn't know which one id is</code></pre>
+            <p>This function accepts a union, but the line errors. Make it work without changing the parameter type:</p>
+            <pre><code class="language-typescript">function formatId(id: number | string): string {
+  return id.toFixed(2)   // ❌ toFixed doesn't exist on string
+}</code></pre>
           </div>
-          <div class="exercise-hint"><strong>Hint:</strong> Don't reuse the same variable for different types. Create separate variables with precise types.</div>
+          <div class="exercise-hint"><strong>Hint:</strong> Use <code>typeof</code> to narrow the value first. If the value never really is two types at once, don't create the union at all.</div>
           <div class="exercise-solution" hidden>
-            <pre><code class="language-typescript">const numericId = 5
-console.log(numericId.toFixed(2))   // ✅ works — always a number
+            <pre><code class="language-typescript">function formatId(id: number | string): string {
+  return typeof id === "number" ? id.toFixed(2) : id.toUpperCase()
+}
 
-const stringId = "user-123"
-console.log(stringId.toUpperCase()) // ✅ works — always a string
-
-// No type confusion — each variable has exactly one type!</code></pre>
+// Or avoid the union entirely when the two values are unrelated:
+const numericId = 5
+const stringId = "user-123"</code></pre>
             <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
           </div>
           <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
@@ -1037,12 +1134,12 @@ console.log(stringId.toUpperCase()) // ✅ works — always a string
             <p>Type annotations are explicit promises about what data your code expects and returns. Write them at function boundaries (parameters and return types) to let TypeScript catch mismatches early.</p>
           </div>
           <div class="card">
-            <h4>🔍 Inference = Context</h4>
-            <p>TypeScript reads your code like a human would — it infers types from context. Trust inference for local variables but annotate at module boundaries for clarity and safety.</p>
+            <h4>🔍 Inference = Rules, Not Guessing</h4>
+            <p>TypeScript derives types from the value and the context: <code>let</code> widens, <code>const</code> keeps literals, arrays take the union of their elements, and callbacks get types from where they're used. Trust inference for locals; annotate boundaries.</p>
           </div>
           <div class="card">
             <h4>⚠️ Watch for Widening</h4>
-            <p><code>let</code> variables widen their type each time you assign a different type. Use <code>const</code> for stable types or separate variables to avoid unexpected unions.</p>
+            <p><code>let</code> widens literals at declaration (<code>let x = 5</code> → <code>number</code>); <code>const</code> keeps them (<code>const x = 5</code> → <code>5</code>). Reassigning a different type is still an error unless you declared a union. Prefer <code>const</code>; split variables instead of forcing unions.</p>
           </div>
           <div class="card">
             <h4>🚫 <code>unknown</code> over <code>any</code></h4>
@@ -1061,6 +1158,7 @@ console.log(stringId.toUpperCase()) // ✅ works — always a string
           <div class="card"><h4><a href="notes/02-type-inference.html">02 · Type Inference</a></h4><p>Best common type, contextual typing, generics, and where inference falls short.</p></div>
           <div class="card"><h4><a href="notes/03-literal-types-and-widening.html">03 · Literal Types &amp; Widening</a></h4><p>Widening rules, non-widening literals, <code>as const</code>, and <code>satisfies</code>.</p></div>
           <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Everything on one page — syntax tables, inferred types, narrowing toolkit.</p></div>
+          <div class="card"><h4><a href="notes/05-interview-prep.html">05 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
           <div class="card"><h4><a href="../07-type-narrowing-and-type-guards/notes/01-narrowing-and-type-guards.html">Narrowing &amp; Type Guards</a></h4><p>unknown vs any, guards, predicates, discriminated unions, never. <em>(lives in the 07 topic folder)</em></p></div>
         </div>
 

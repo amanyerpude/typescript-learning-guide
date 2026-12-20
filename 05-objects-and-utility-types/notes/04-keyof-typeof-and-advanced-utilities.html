@@ -120,7 +120,9 @@ if (typeof chai.price === "number") { /* runtime, not a type */ }</code></pre>
           <div class="comparison">
             <div class="wrong">
               <h4>❌ Loose getter</h4>
-              <pre><code class="language-typescript">function get(obj: any, key: string) {
+              <pre><code class="language-typescript">const chai = { name: "Masala", price: 20, isHot: true };
+
+function get(obj: any, key: string) {
   return obj[key]; // returns any
 }
 get(chai, "prcie"); // typo compiles!
@@ -129,7 +131,9 @@ const x = get(chai, "price");
             </div>
             <div class="right">
               <h4>✅ Key-constrained getter</h4>
-              <pre><code class="language-typescript">function get&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] {
+              <pre><code class="language-typescript">const chai = { name: "Masala", price: 20, isHot: true };
+
+function get&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] {
   return obj[key];
 }
 get(chai, "price");  // number
@@ -145,7 +149,8 @@ get(chai, "price");  // number
         <article>
           <h3>Shape modifiers and union filters</h3>
           <p>The standard library utilities fall into three families. <strong>Shape modifiers</strong> (<code>Readonly</code>, <code>NonNullable</code>) adjust an existing type. <strong>Union filters</strong> (<code>Exclude</code>, <code>Extract</code>) keep or drop members of a union. <strong>Introspection</strong> (<code>ReturnType</code>, <code>Parameters</code>, <code>Awaited</code>) reads the result type out of a function or promise without calling it.</p>
-          <pre><code class="language-typescript">type Status = "loading" | "success" | "error" | "idle";
+          <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean };
+type Status = "loading" | "success" | "error" | "idle";
 
 // Union filters
 type DoneStatus = Exclude&lt;Status, "loading" | "idle"&gt;;  // "success" | "error"

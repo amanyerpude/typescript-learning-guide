@@ -102,7 +102,7 @@
           <pre><code class="language-typescript">let x = 3;                  // inferred: number
 const greeting = "hello";   // inferred: "hello" (literal, because const)
 const items = [1, 2, 3];    // inferred: number[]</code></pre>
-          <div class="mental-model"><h4>💡 Mental Model</h4><p>"TypeScript reads your code like you read English — it understands context."</p></div>
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>"Inference is TypeScript writing the type you would have written. It follows rules — widening, best common type, context — it doesn't guess."</p></div>
         </article>
       </section>
 
@@ -133,7 +133,7 @@ let zoo = [new Rhino(), new Elephant(), new Snake()];
   console.log(mouseEvent.button);   // ✅
   console.log(mouseEvent.kangaroo); // ❌ Property 'kangaroo' does not exist
 };</code></pre>
-          <p>Assigning to <code>window.onscroll</code> instead infers <code>uiEvent</code> as <code>UIEvent</code> (which has no <code>button</code>), so the same body errors. Contextual typing applies to function-call arguments, right-hand sides of assignments, type assertions, and object/array literals.</p>
+          <p>Assigning the same function to <code>window.onscroll</code> instead infers the parameter as <code>Event</code> (which has no <code>button</code>), so the same body errors. Contextual typing applies to function-call arguments, right-hand sides of assignments, type assertions, and object/array literals.</p>
           <p>Contextual types also count as a candidate in best-common-type:</p>
           <pre><code class="language-typescript">function createZoo(): Animal[] {
   return [new Rhino(), new Elephant(), new Snake()]; // Animal is a candidate → Animal[]
@@ -184,7 +184,9 @@ let b = "https";   // type string</code></pre>
             <thead><tr><th>Situation</th><th>What happens</th><th>Fix</th></tr></thead>
             <tbody>
               <tr><td><code>let x = []</code></td><td>infers <code>never[]</code></td><td><code>let x: string[] = []</code></td></tr>
+              <tr><td><code>useState(null)</code></td><td>infers <code>null</code></td><td><code>useState&lt;User | null&gt;(null)</code></td></tr>
               <tr><td>Callback with no context</td><td>parameter is implicit <code>any</code></td><td>annotate the parameter</td></tr>
+              <tr><td>Recursive function</td><td>return type can't be resolved</td><td>annotate the return type</td></tr>
               <tr><td>Untyped JS / no annotation</td><td><code>any</code> leaks in</td><td>add types or use <code>unknown</code> + guarding</td></tr>
             </tbody>
           </table>

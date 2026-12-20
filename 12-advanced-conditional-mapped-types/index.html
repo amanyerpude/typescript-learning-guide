@@ -266,7 +266,7 @@ type State =
   | { status: 'error'; message: string };
 
 // Conditional type: pull out the member for a given status
-type Member&lt;S, K extends S['status']&gt; = Extract&lt;S, { status: K }&gt;;
+type Member&lt;S extends { status: string }, K extends S['status']&gt; = Extract&lt;S, { status: K }&gt;;
 
 type Success = Member&lt;State, 'success'&gt;; // { status: 'success'; data: string[] }
 &lt;/script&gt;</code></pre>
@@ -511,7 +511,7 @@ type Params = ExtractParams&lt;"/users/:userId/posts/:postId"&gt;;
 const routes = {
   home: "/",
   chai: "/chai",
-} satisfies Record&lt;string, string&gt;;
+} as const satisfies Record&lt;string, string&gt;;
 // routes.chai is still "/chai" (literal), not just `string`
 
 // Compare with a plain annotation, which widens:
@@ -596,12 +596,12 @@ type Payload&lt;S extends Status&gt; = S extends "success"
           <h3>2️⃣ Name the Intermediate Types</h3>
           <p>Deeply nested conditional and mapped types produce error messages nobody can read. Break the chain into named aliases, each one doing a single job.</p>
           <pre><code class="language-typescript">// ❌ One unreadable chain
-type Bad&lt;T&gt; = { [K in keyof T as T[K] extends (...a: never[]) =&gt; infer R ? K : never]: R };
+type Bad&lt;T&gt; = { [K in keyof T as T[K] extends (...a: never[]) =&gt; unknown ? K : never]: T[K] extends (...a: never[]) =&gt; infer R ? R : never };
 
 // ✅ Same result, named steps
 type FunctionKeys&lt;T&gt; = { [K in keyof T]: T[K] extends (...a: never[]) =&gt; unknown ? K : never }[keyof T];
 type Methods&lt;T&gt; = Pick&lt;T, FunctionKeys&lt;T&gt;&gt;;
-type MethodResults&lt;T&gt; = { [K in keyof Methods&lt;T&gt;]: ReturnType&lt;Methods&lt;T&gt;[K]&gt; };
+type MethodResults&lt;T&gt; = { [K in keyof Methods&lt;T&gt;]: Methods&lt;T&gt;[K] extends (...a: never[]) =&gt; infer R ? R : never };
 
 interface Model { id: number; save(): Promise&lt;void&gt;; remove(): void }
 type Results = MethodResults&lt;Model&gt;; // { save: Promise&lt;void&gt;; remove: void }</code></pre>
@@ -622,7 +622,7 @@ type Params = ExtractParams&lt;"/users/:userId"&gt;;
 type _check = Expect&lt;Equal&lt;Params, "userId"&gt;&gt;; // ✅ compiles
 
 // If the derivation is wrong, the error points right here:
-// type _bad = Expect&lt;Equal&lt;Params, "id"&gt;&gt;; // ❌ Type 'false' does not satisfy 'true'</code></pre>
+// type _bad = Expect&lt;Equal&lt;Params, "id"&gt;&gt;; // ❌ Type 'false' does not satisfy the constraint 'true'</code></pre>
         </article>
       </section>
 
@@ -669,7 +669,7 @@ type R = Wrap&lt;"a" | 1&gt;;</code></pre>
             <div class="exercise-hint"><strong>Hint:</strong> <code>T</code> is naked, so the conditional distributes over each member of the union.</div>
             <div class="exercise-solution" hidden>
               <pre><code class="language-typescript">// Distributed:
-// "a" extends string → `str:"a"` = "str:a"
+// "a" extends string → "str:a"
 // 1 extends string   → 1
 type R = "str:a" | 1;</code></pre>
               <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
@@ -698,7 +698,7 @@ type R = Wrap&lt;"a" | 1&gt;; // "a" | 1
         <!-- Gotcha 2 -->
         <article class="gotcha">
           <h3>⚠️ <code>infer</code> Only Works Inside a Conditional</h3>
-          <p><code>infer</code> is not a general type operator: it's only legal in the <code>extends</code> clause of a conditional type. A close cousin of this mistake is forgetting that <code>infer</code> patterns must match exactly — <code>(infer E)[]</code> does not match a <code>readonly</code> array or a tuple.</p>
+          <p><code>infer</code> is not a general type operator: it's only legal in the <code>extends</code> clause of a conditional type. A close cousin of this mistake is forgetting that <code>infer</code> patterns must match exactly — <code>(infer E)[]</code> does not match a <code>readonly</code> array (a mutable tuple still matches, since a tuple is an array).</p>
 
           <div class="comparison">
             <div class="wrong">
@@ -830,7 +830,7 @@ type K = StringKeys&lt;{ name: string; age: number; city: string }&gt;;
           <div class="comparison">
             <div class="wrong">
               <h4>❌ <code>as</code> silences the checker</h4>
-              <pre><code class="language-typescript">const config = { port: "3000" } as { port: number };
+              <pre><code class="language-typescript">const config = { port: "3000" } as unknown as { port: number };
 // compiles, but config.port is actually a string!
 
 // Brand without validation:
@@ -852,16 +852,16 @@ function toUserId(raw: string): UserId {
           <details class="exercise">
             <summary><span class="ex-number">7</span> <span class="ex-title">satisfies vs annotation</span><span class="ex-difficulty beginner">Beginner</span></summary>
             <div class="exercise-prompt">
-              <p>What is the type of <code>routes.home</code> in each case?</p>
+              <p>What is the type of <code>a.home</code> and <code>b.home</code>?</p>
               <pre><code class="language-typescript">const a: Record&lt;string, string&gt; = { home: "/" };
-const b = { home: "/" } satisfies Record&lt;string, string&gt;;</code></pre>
+const b = { home: "/" } as const satisfies Record&lt;string, string&gt;;</code></pre>
             </div>
             <div class="exercise-hint"><strong>Hint:</strong> An annotation sets the type; <code>satisfies</code> only checks it.</div>
             <div class="exercise-solution" hidden>
               <pre><code class="language-typescript">type A = typeof a.home; // string   ← widened by the annotation
-type B = typeof b.home; // "/"      ← literal preserved by satisfies
+type B = typeof b.home; // "/"      ← as const keeps the literal; satisfies validates it
 
-// satisfies validates the shape but keeps the most precise inferred type.</code></pre>
+// satisfies checks the shape without changing the inferred type.</code></pre>
               <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
             </div>
             <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
@@ -875,8 +875,8 @@ type B = typeof b.home; // "/"      ← literal preserved by satisfies
             <div class="exercise-hint"><strong>Hint:</strong> Map keys to <code>`get${Capitalize&lt;string &amp; K&gt;}`</code> and index with <code>[keyof T]</code>.</div>
             <div class="exercise-solution" hidden>
               <pre><code class="language-typescript">type GetterNames&lt;T&gt; = {
-  [K in keyof T as `get${Capitalize&lt;string &amp; K&gt;}`]: T[K];
-}[keyof T] &amp; string;
+  [K in keyof T]: `get${Capitalize&lt;string &amp; K&gt;}`;
+}[keyof T];
 
 // Simpler union-only version:
 type GetterUnion&lt;T&gt; = `get${Capitalize&lt;string &amp; keyof T&gt;}`;
@@ -989,6 +989,7 @@ const e = toEmail("chai@example.com"); // Email
           <div class="card"><h4><a href="notes/02-mapped-template-literal-satisfies.html">02 · Mapped Types, Template Literals &amp; satisfies</a></h4><p>Key loops, modifiers, remapping, and string-type generation.</p></div>
           <div class="card"><h4><a href="notes/03-branded-types-and-wrappers.html">03 · Branded Types &amp; Wrappers</a></h4><p>Nominal-ish typing for IDs and validated primitives.</p></div>
           <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Every operator and pattern on one page.</p></div>
+          <div class="card"><h4><a href="notes/05-interview-prep.html">05 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

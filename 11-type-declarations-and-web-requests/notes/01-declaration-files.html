@@ -83,12 +83,12 @@
     <main class="content">
       <section id="idea">
         <h2>The Idea</h2>
-        <p class="lede">A <strong>declaration file</strong> (<code>.d.ts</code>) describes types — nothing else. It contains <em>no runtime code</em>: no function bodies, only signatures. All of TypeScript's autocomplete and compile-time errors come from declaration files somewhere. Nothing is magic.</p>
+        <p class="lede">A <strong>declaration file</strong> (<code>.d.ts</code>) describes types — nothing else. It contains <em>no runtime code</em>: no function bodies, only signatures. All of TypeScript's autocomplete and compile-time errors come from type declarations somewhere. Nothing is magic.</p>
         <article>
           <p><strong>Recap:</strong> the <a href="../index.html">guide</a> introduced .d.ts files, the three sources of types (bundled, @types, custom), and how Axios ships its own. This note goes finer — what lives inside a .d.ts, how the standard library's files power the editor, and how to write your own.</p>
           <div class="mental-model"><h4>💡 Mental Model</h4><p>"A <code>.d.ts</code> file is the menu, not the kitchen. It tells you the dish names and what goes into them — but it never cooks. TypeScript reads the menu to check your order."</p></div>
           <pre><code class="language-typescript">// From TypeScript's own lib (simplified)
-// dom.d.ts — the DOM's method signatures
+// lib.dom.d.ts — the DOM's method signatures
 interface EventTarget {
   addEventListener(
     type: string,
@@ -122,10 +122,9 @@ interface Array&lt;T&gt; {
           <pre><code class="language-bash"># 1) Bundled — nothing to do (axios ships its own types)
 
 # 2) No bundled types? Install from @types:
-npm install -D @types/lodash
-
-# 3) No package or @types? Write a local declaration:
-#    my-lib.d.ts (place where tsconfig "include" can see it)
+npm install -D @types/lodash</code></pre>
+          <pre><code class="language-typescript">// 3) No package or @types? Write a local declaration:
+//    my-lib.d.ts (place where tsconfig "include" can see it)
 declare module "my-lib" {
   export function doThing(input: string): number;
   export interface Options { verbose?: boolean; }

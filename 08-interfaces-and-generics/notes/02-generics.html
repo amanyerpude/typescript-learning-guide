@@ -309,7 +309,7 @@ const chai = useApi&lt;{ flavor: string }&gt;('/api/chai');
         <article>
           <div class="framework-label vue">🟢 Vue 3 — Generic Composable</div>
           <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
-import { ref } from 'vue';
+import { ref, type Ref } from 'vue';
 
 function useList&lt;T&gt;(initial: T[]): Ref&lt;T[]&gt; {
   return ref&lt;T[]&gt;(initial);

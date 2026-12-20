@@ -431,7 +431,7 @@ function handleClick(e: Event) {
   function handleSubmit(e: React.FormEvent) {
     const target = e.target;
 
-    // typeof guard before accessing value
+    // instanceof guard before accessing value
     if (target instanceof HTMLInputElement) {
       console.log('Input:', target.value);
     }
@@ -446,7 +446,7 @@ function handleClick(e: Event) {
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 2: Control Flow Analysis -->
@@ -561,7 +561,7 @@ function List({ data }: Props) {
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 3: Custom Type Predicates -->
@@ -584,8 +584,8 @@ function List({ data }: Props) {
   return `${name} is ${age} years old`;
 }
 
-// Runtime crash if shape is wrong:
-process({}); // Cannot read properties of undefined</code></pre>
+// No crash even if shape is wrong:
+process({}); // silently returns "undefined is undefined years old"</code></pre>
             </div>
             <div class="right">
               <h4>✅ Reusable Type Predicate</h4>
@@ -683,7 +683,7 @@ function TodoList({ raw }: { raw: unknown[] }) {
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code=C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 4: Assertion Functions & Exhaustive Checks -->
@@ -824,7 +824,7 @@ function TodoApp() {
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
       </section>
 
@@ -1140,7 +1140,7 @@ function isOptions(value: unknown): value is { mode: string; timeout: number } {
 
 // Test cases:
 console.log(isOptions({ mode: "auto", timeout: 5000 }));  // should be ✅ true
-console.log(isOptions(null));  // should be ❌ false (but currently passes!)</code></pre>
+console.log(isOptions(null));  // should be ❌ false (but currently throws!)</code></pre>
             </div>
             <div class="exercise-hint"><strong>Hint:</strong> After the <code>typeof value !== "object"</code> check, add <code>|| value === null</code> to the condition, or add a separate <code>if (value === null) return false</code>.</div>
             <div class="exercise-solution" hidden>
@@ -1251,14 +1251,14 @@ console.log(isProduct({ id: 1, title: "Hat", price: 29.99 }));  // ✅ true</cod
         <!-- Gotcha 3 -->
         <article class="gotcha">
           <h3>⚠️ Missing Case in a Discriminated Union</h3>
-          <p>A <code>switch</code> without an exhaustive check silently ignores new union variants. If you add a variant later, TypeScript won't warn you about unhandled cases unless you use a <code>never</code> assertion in the <code>default</code> branch.</p>
+          <p>A <code>switch</code> without an exhaustive check can silently ignore new union variants. If you add a variant later, TypeScript may not warn you about unhandled cases unless you use a <code>never</code> assertion in the <code>default</code> branch.</p>
 
           <div class="comparison">
             <div class="wrong">
               <h4>❌ No Exhaustive Check</h4>
               <pre><code class="language-typescript">type Status = "idle" | "loading" | "success";
 
-function getMessage(s: Status): string {
+function getMessage(s: Status): string | undefined {
   switch (s) {
     case "idle": return "Waiting";
     case "loading": return "Fetching...";
@@ -1438,11 +1438,11 @@ console.log(classify(false));   // "False"
             <pre><code class="language-typescript">// TODO: Write function isNumberArray(value: unknown): value is number[]
 
 // Test:
-const mixed: unknown[] = [1, "hello", 2, true, 3, null, 4];
+const mixed: unknown[] = [[1, 2], "hello", [3], true, [], null, [4]];
 
-// TODO: Use filter with isNumberArray to get typed number[]
-// const numbers: number[] = mixed.filter(isNumberArray);
-// console.log(numbers);  // [1, 2, 3, 4]</code></pre>
+// TODO: Use filter with isNumberArray to get typed number[][]
+// const numberArrays: number[][] = mixed.filter(isNumberArray);
+// console.log(numberArrays);  // [[1, 2], [3], [], [4]]</code></pre>
           </div>
           <div class="exercise-hint"><strong>Hint:</strong> Check <code>Array.isArray(value)</code> first, then <code>value.every(item => typeof item === "number")</code>. The <code>Array.filter</code> with a type predicate narrows automatically.</div>
           <div class="exercise-solution" hidden>
@@ -1452,13 +1452,14 @@ const mixed: unknown[] = [1, "hello", 2, true, 3, null, 4];
   );
 }
 
-const mixed: unknown[] = [1, "hello", 2, true, 3, null, 4];
-const numbers: number[] = mixed.filter(isNumberArray);
-console.log(numbers);  // [1, 2, 3, 4]
+const mixed: unknown[] = [[1, 2], "hello", [3], true, [], null, [4]];
+const numberArrays: number[][] = mixed.filter(isNumberArray);
+console.log(numberArrays);  // [[1, 2], [3], [], [4]]
 
-// TypeScript knows numbers is number[] — safe to use array methods:
-console.log(numbers.reduce((a, b) => a + b, 0));  // 10
-console.log(numbers.map(n => n * 2));  // [2, 4, 6, 8]</code></pre>
+// TypeScript knows numberArrays is number[][] — safe to use array methods:
+const total = numberArrays.reduce((sum, a) => sum + a.reduce((x, y) => x + y, 0), 0);
+console.log(total);  // 10
+console.log(numberArrays.map(a => a.length));  // [2, 1, 0, 1]</code></pre>
             <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
           </div>
           <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
@@ -1677,11 +1678,12 @@ console.log(validateConfig({ host: "localhost", port: 3000, timeout: 5000 }));
       <!-- ===== STUDY NOTES & SOURCES ===== -->
       <section id="study-notes">
         <h2>Study Notes &amp; Sources</h2>
-        <p class="section-intro">Quick-revision notes for this topic — two pages that expand the guide with the finer rules — plus where the material comes from.</p>
+        <p class="section-intro">Quick-revision notes for this topic — three pages that expand the guide with the finer rules — plus where the material comes from.</p>
 
         <div class="card-grid">
           <div class="card"><h4><a href="notes/01-narrowing-and-type-guards.html">01 · Narrowing &amp; Type Guards</a></h4><p><code>unknown</code> vs <code>any</code>, <code>typeof</code>, truthiness, equality, <code>in</code>, <code>instanceof</code>, predicates, discriminated unions, <code>never</code>.</p></div>
           <div class="card"><h4><a href="notes/02-cheatsheet.html">02 · Cheat Sheet</a></h4><p>Everything on one page — type guards table, control flow, predicates, discriminated unions, gotchas.</p></div>
+          <div class="card"><h4><a href="notes/03-interview-prep.html">03 · Interview Prep</a></h4><p>Guard, predicate and assertion questions, spoken answers, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

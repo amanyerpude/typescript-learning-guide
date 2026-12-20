@@ -105,7 +105,7 @@
       <section id="optional">
         <h2>Optional Parameters — <code>?</code></h2>
         <article>
-          <p>A question mark after the parameter name tells the compiler the caller may omit the argument. Inside the function, the parameter's type is automatically widened to <code>T | undefined</code> — and under <code>strict</code> mode you must narrow it before use.</p>
+          <p>A question mark after the parameter name tells the compiler the caller may omit the argument. Inside the function, the parameter's type automatically becomes <code>T | undefined</code> — and under <code>strict</code> mode you must narrow it before use.</p>
           <pre><code class="language-typescript">function describeAge(age?: number): string {
   if (age === undefined) {
     return "age unknown";
@@ -168,7 +168,7 @@ greet("Ada", "Namaste"); // "Namaste, Ada!" — default overridden</code></pre>
           <p>TypeScript infers the parameter's type from the default value, so <code>greeting</code> is a <code>string</code> without any annotation — and <code>greet("Ada", 42)</code> is a compile error.</p>
           <h3>When does the default kick in?</h3>
           <p>Exactly two situations trigger a default: the argument is omitted, or the caller explicitly passes <code>undefined</code>. Crucially, <code>null</code> does <em>not</em> trigger it — <code>null</code> is a real value, not a missing one. This bites people reading data from JSON or databases, where "absent" often arrives as <code>null</code>:</p>
-          <pre><code class="language-typescript">function city(name: string, home = "Delhi"): string {
+          <pre><code class="language-typescript">function city(name: string, home: string | null = "Delhi"): string {
   return `${name} lives in ${home}`;
 }
 
@@ -196,7 +196,7 @@ addFruit("banana"); // ["banana"]   — not ["apple", "banana"]</code></pre>
       <section id="ordering">
         <h2>Ordering Rules &amp; Compiler Errors</h2>
         <article>
-          <p>TypeScript enforces where flexible parameters may sit. The canonical order is <strong>required → optional/default → rest</strong>, and the compiler backs it up with specific error codes:</p>
+          <p>TypeScript enforces where flexible parameters may sit. The canonical order is <strong>required → optional/default → rest</strong>. The compiler catches the impossible orders with specific error codes:</p>
           <table>
             <thead><tr><th>Mistake</th><th>Error</th><th>Why</th></tr></thead>
             <tbody>
@@ -253,7 +253,7 @@ const angle = Math.atan2(...args);
 
 const args2 = [8, 5] as const; // readonly [8, 5] — a 2-tuple
 const angle2 = Math.atan2(...args2); // ✅ exactly two known values</code></pre>
-          <p>The fix pattern — <code>as const</code> — comes from lesson 01's notes on literal types; the key idea is that spreading needs to know the arity, and only tuples promise that.</p>
+          <p>The fix pattern — <code>as const</code> — comes from the earlier notes on literal types and widening; the key idea is that spreading needs to know the arity, and only tuples promise that.</p>
         </article>
       </section>
 

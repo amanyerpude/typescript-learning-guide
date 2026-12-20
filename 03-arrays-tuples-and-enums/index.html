@@ -350,7 +350,7 @@ let prices = [10, 20, 30]; // inferred as number[]
 
 // Empty arrays need an explicit element type
 let empty: string[] = [];  // ✅ typed as string[]
-// let loose = [];         // ⚠️ inferred as any[] — avoid</code></pre>
+// let loose = [];         // ⚠️ empty array: nothing to infer from — annotate</code></pre>
           </div>
 
           <div class="framework-example vue">
@@ -425,8 +425,8 @@ let menu: Tea[] = [
 // menu.push({ name: "lemon" });       // ❌ missing price
 // menu.push({ name: "lemon", price: 10 }); // ✅ full shape
 
-// readonly array — no push/pop/splice/reassignment
-let cities: readonly string[] = ["Delhi", "Jaipur"];
+// readonly array locks the contents (const also locks the binding)
+const cities: readonly string[] = ["Delhi", "Jaipur"];
 // cities.push("Pune");   // ❌ Property 'push' does not exist on 'readonly string[]'
 // cities[0] = "Agra";    // ❌ Index signature in type 'readonly string[]' only permits reading
 
@@ -454,8 +454,10 @@ interface Tea {
 // A list of Tea objects passed in as a prop
 const props = defineProps&lt;{ menu: Tea[] }&gt;();
 
-// props.menu is readonly in Vue — you don't mutate props
-// props.menu.push({ name: "x", price: 1 }); // ❌ props are read-only
+// Don't mutate props in Vue. The prop itself is readonly:
+// props.menu = []; // ❌ cannot assign to a readonly property
+// Mutating the array (props.menu.push) touches shared parent state.
+// To change the list, emit an event and let the parent update it.
 &lt;/script&gt;</code></pre>
           </div>
 
@@ -477,7 +479,7 @@ function addTea(tea: Tea) {
 // addTea({ name: "lemon" }); // ❌ missing 'price'</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Open the TypeScript Playground</a>
         </article>
 
         <!-- Concept 3: Tuples -->
@@ -526,7 +528,7 @@ teaTuple = ["adrak", 25];
 
 // ❌ Wrong length
 // teaTuple = ["masala"];        // Source has 1 element(s) but target requires 2
-// teaTuple = ["masala", 20, 1]; // Source has 3 element(s) but target requires 2
+// teaTuple = ["masala", 20, 1]; // Source has 3 element(s) but target allows only 2
 
 // Access by index carries the position's type
 let name = teaTuple[0];  // string
@@ -579,8 +581,8 @@ const [count, setCount] = useChaiCount(); // destructured in order
 let userInfo: [string, number, boolean?] = ["Hitesh", 100];
 userInfo = ["Hitesh", 100, true]; // ✅ optional provided
 
-// Readonly tuple — immutable after creation
-let location: readonly [number, number] = [28.66, 32.22];
+// Readonly tuple — contents are read-only
+const location: readonly [number, number] = [28.66, 32.22];
 // location[0] = 30;    // ❌ Cannot assign to '0' — read-only
 // location.push(1);    // ❌ Property 'push' does not exist on 'readonly [number, number]'
 
@@ -620,7 +622,7 @@ function ChaiMap({ center }: MapProps) {
 // center[0] would be blocked inside the component if you tried to assign</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Open the TypeScript Playground</a>
         </article>
 
         <!-- Concept 5: Enums -->
@@ -724,7 +726,9 @@ const enum Sugars {
   MEDIUM = 2,
   HIGH = 3,
 }
-let mySugar = Sugars.MEDIUM; // compiled to: let mySugar = 2;</code></pre>
+let mySugar = Sugars.MEDIUM; // compiled to: let mySugar = 2;
+// ⚠️ const enums are inlined by tsc, but bundlers using type-stripping
+//    or isolatedModules may reject them. Avoid them in shared/published code.</code></pre>
           </div>
 
           <div class="framework-example vue">
@@ -754,11 +758,11 @@ function ChaiCup({ size }: { size: CupSize }) {
   return &lt;span&gt;{size} cup&lt;/span&gt;;
 }
 
-&lt;ChaiCup size={CupSize.LARGE} /&gt;; // ✅
+&lt;ChaiCup size={CupSize.LARGE} /&gt; // ✅
 // &lt;ChaiCup size="large" /&gt;;       // ❌ "large" is not a CupSize member</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Open the TypeScript Playground</a>
         </article>
       </section>
 
@@ -1387,13 +1391,14 @@ console.log(flavors[0]);     // "masala" — readable, not mutable</code></pre>
       <!-- ===== STUDY NOTES & SOURCES ===== -->
       <section id="study-notes">
         <h2>Study Notes &amp; Sources</h2>
-        <p class="section-intro">Quick-revision notes for this topic — four short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+        <p class="section-intro">Quick-revision notes for this topic — five short pages that expand the guide with the finer rules — plus where the material comes from.</p>
 
         <div class="card-grid">
           <div class="card"><h4><a href="notes/01-arrays.html">01 · Arrays</a></h4><p>Typed arrays, <code>T[]</code> vs <code>Array&lt;T&gt;</code>, arrays of objects, <code>readonly</code>, multi-dimensional arrays.</p></div>
           <div class="card"><h4><a href="notes/02-tuples.html">02 · Tuples</a></h4><p>Fixed length &amp; order, optional/readonly/named elements, rest elements, when to prefer objects.</p></div>
           <div class="card"><h4><a href="notes/03-enums.html">03 · Enums</a></h4><p>Numeric, string, heterogeneous, <code>const</code>, ambient enums, objects vs enums, the controversy.</p></div>
           <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Everything on one page — array/tuple/enum syntax tables, gotchas, rules of thumb.</p></div>
+          <div class="card"><h4><a href="notes/05-interview-prep.html">05 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

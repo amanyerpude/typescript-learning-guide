@@ -98,7 +98,7 @@
               <tr><td>Element implicitly has 'any' because expression of type 'string' can't index</td><td>Dynamic access</td><td><code>Record&lt;string, T&gt;</code>, index signature, or <code>keyof</code> + guard</td></tr>
               <tr><td>Could not find declaration file for module</td><td>Untyped package</td><td><code>@types/x</code> or <code>declare module "x"</code></td></tr>
               <tr><td>'this' implicitly has type 'any'</td><td>Loose callback</td><td>Arrow function or annotate <code>this</code> as first param</td></tr>
-              <tr><td>Cannot find module</td><td>ESM/CJS mismatch</td><td><code>esModuleInterop</code>, fix import form</td></tr>
+              <tr><td>Cannot find module</td><td>Missing package/<code>@types</code>, wrong <code>moduleResolution</code>, or ESM/CJS mismatch</td><td>Install it; check <code>moduleResolution</code> and the import form</td></tr>
             </tbody>
           </table>
         </article>
@@ -182,13 +182,15 @@ function get2(cfg: Record&lt;string, unknown&gt;, key: string): unknown {
         <article>
           <pre><code class="language-typescript">// Untyped package:
 // npm i -D @types/lodash            ← if it exists on DefinitelyTyped
+// typings/some-js-lib.d.ts (global script: no imports)
 declare module "some-js-lib" {       // otherwise
   export function doThing(input: string): number;
 }
 
-// CJS interop:
-import express from "express";       // esModuleInterop: true
-import * as express from "express";  // works either way
+// CJS interop (esModuleInterop is on by default in modern TS):
+import express from "express";      // ✅ callable default
+// CommonJS emit alternative:
+// import express = require("express");
 
 // this in callbacks:
 const obj = {

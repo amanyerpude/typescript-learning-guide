@@ -84,7 +84,7 @@
             <tr><td><code>Tea[]</code></td><td>array of <code>Tea</code> objects</td></tr>
             <tr><td><code>readonly string[]</code></td><td>immutable array (no push/pop/splice)</td></tr>
             <tr><td><code>number[][]</code></td><td>2D grid of numbers</td></tr>
-            <tr><td><code>let x: string[] = []</code></td><td>typed empty array (avoid <code>any[]</code>)</td></tr>
+            <tr><td><code>let x: string[] = []</code></td><td>typed empty array (nothing to infer from <code>[]</code>)</td></tr>
           </tbody>
         </table>
         <div class="mental-model"><h4>💡 Mental Model</h4><p>"An array is a row of identical cups. <code>readonly</code> shrink-wraps the row."</p></div>
@@ -129,13 +129,13 @@
           <li>Numeric enum values shift when members are inserted/reordered — use string enums for persisted/logged values.</li>
           <li><code>as const</code> only applies to literal expressions, not variables.</li>
           <li>Enums are not erased — they ship runtime code and break tree-shaking (regular enums) or module boundaries (<code>const</code> enums).</li>
-          <li>Empty arrays infer <code>never[]</code> or <code>any[]</code> — annotate explicitly.</li>
+          <li>Empty arrays have nothing to infer from — annotate them explicitly.</li>
         </ul>
       </section>
 
       <div class="section-nav">
         <span><a href="03-enums.html">← Enums</a></span>
-        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+        <span><a href="05-interview-prep.html">Next: Interview Prep →</a></span>
       </div>
       <footer>
         <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>

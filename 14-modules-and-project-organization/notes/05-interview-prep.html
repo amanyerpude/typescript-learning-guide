@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for TypeScript modules and project organization: module vs script, type-only imports, dynamic imports, ESM vs CommonJS, barrel files, path aliases, global declarations and module augmentation.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 14 · Modules &amp; Project Organization</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">Modules, type-only imports and project layout, answered out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “A file with a top-level import or export is a module.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “Module scope is what stops two interfaces with the same name from clashing.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest example that proves the point. One <code>export {}</code> line beats a paragraph.</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “The catch is <code>declare module</code> means something different in a script file.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the language's own terms: module, script, type-only, erased, ambient declaration, augmentation, barrel, path mapping.</td></tr>
+              <tr><td>Judgment</td><td>You say <em>when</em>: when <code>import type</code> matters, when a barrel earns its keep, alias vs relative.</td></tr>
+              <tr><td>Evidence</td><td>A small concrete example, ideally from real code you've written.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: barrel cycles, aliases must be mirrored, augmentation files must be modules, Node ESM needs extensions.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“An interview answer is a module with a public API: export the headline, keep the details private, and document the edge cases at the boundary.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-module-vs-script">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Module or script?</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What makes a file a module?” · “Why is my interface visible everywhere?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A file is a module exactly when it has a top-level import or export; otherwise it's a script, and its declarations are global. That's why an interface in one file can clash with another, and why adding a single export fixes it: the whole file becomes module-scoped. I make every file a module, even with an empty export. The caveat: <code>export {}</code> also changes how <code>declare module</code> behaves, which matters for augmentation files.</p>
+          </div>
+
+          <pre><code class="language-typescript">// script.ts (no top-level import/export): declarations are global
+interface Chai { flavor: string }
+
+// module.ts: a single export scopes the whole file
+export interface Chai { flavor: string; price: number }</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you make a file a module without exporting anything?”</strong> <code>export {};</code> is the minimal opt-in.</li>
+            <li><strong>“Why does the same interface merge in one file but not across files?”</strong> Within one file interfaces merge; module scope isolates each file.</li>
+            <li><strong>“Does a <code>.d.ts</code> change the rule?”</strong> No: module-ness comes from import/export, not the extension.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “All <code>.ts</code> files are modules.” <em>Why:</em> without a top-level import or export a file is a global script, and its names leak.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“No import, no export → global script. One export → private room.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-type-only-import">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>import type</code> vs <code>import</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why <code>import type</code>?” · “What does <code>verbatimModuleSyntax</code> enforce?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Types are erased at compile time; values survive to runtime. <code>import type</code> says the import exists only for the compiler, so bundlers can delete it, and with <code>verbatimModuleSyntax</code> the compiler errors if I import a type as a value. In a mixed import I use the inline form: <code>import { brew, type Chai }</code>. The caveat: without that setting it may compile anyway, shipping a useless import, or failing at runtime when the bundler keeps it.</p>
+          </div>
+
+          <pre><code class="language-typescript">// chai.ts
+export interface Chai { flavor: string }
+export const DEFAULT_PRICE = 20;
+
+// app.ts
+import { DEFAULT_PRICE, type Chai } from "./chai"; // value kept, type erased
+const cup: Chai = { flavor: "masala" };
+console.log(DEFAULT_PRICE, cup.flavor);</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Does <code>import type</code> change the emitted JS?”</strong> It removes the import entirely.</li>
+            <li><strong>“What about <code>export type *</code>?”</strong> TS 5.0+: a barrel re-exports only the types from a module.</li>
+            <li><strong>“What if I need the type at runtime?”</strong> You don't: types don't exist at runtime. If you need a value, import the class or enum.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>import type</code> is just style.” <em>Why:</em> under <code>verbatimModuleSyntax</code> it's an error, and it decides what ships in the bundle.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Types are sticky notes; values are parcels. Mark the sticky notes.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-dynamic-import">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Dynamic import and <code>typeof import</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you lazy-load a module with types?” · “What does <code>typeof import('./x')</code> give you?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>await import('./heavy')</code> returns the module namespace at runtime, and its type is exactly <code>typeof import('./heavy')</code>, written in type position. So I can type the whole module, or one member, without importing it eagerly: <code>type Compute = typeof import('./heavy')['default']</code>. I use it for code splitting, like <code>React.lazy</code>, not for ordinary dependencies, because it makes loading asynchronous. The caveat: the module is cached, so dynamic doesn't mean fresh.</p>
+          </div>
+
+          <pre><code class="language-typescript">// heavy.ts
+export default function compute(n: number): number { return n * 2; }
+
+// app.ts
+async function loadCompute() {
+  const mod = await import("./heavy"); // Promise of the module namespace
+  return mod.default; // (n: number) =&gt; number
+}
+type HeavyModule = typeof import("./heavy"); // no runtime import
+type Compute = HeavyModule["default"];</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Does <code>typeof import</code> emit anything?”</strong> No: it's type-only and fully erased.</li>
+            <li><strong>“Why not always lazy?”</strong> It defers work but adds loading states and error handling for a chunk that may fail.</li>
+            <li><strong>“Is the import a promise?”</strong> Yes: a promise of the namespace; await it or chain from it.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Dynamic import re-runs the module.” <em>Why:</em> modules are cached; it resolves the same namespace every time.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Dynamic import = the module as a value; <code>typeof import</code> = the module as a type.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-esm-vs-cjs">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>ESM vs CommonJS</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between ESM and CommonJS?” · “Why doesn't <code>require</code> work here?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Two module systems. ESM uses import/export, is static and hoisted, tree-shakeable, and is the standard in browsers, bundlers and modern Node. CommonJS uses require/module.exports, runs at call time, and is the older Node format. I write ESM and let the bundler handle CJS dependencies: interop problems are settings-shaped, not cast-shaped. The caveats: Node ESM needs file extensions, and a package's 'type' field decides how its .js files are read.</p>
+          </div>
+
+          <pre><code class="language-typescript">// brew.ts
+export const brew = (n: string) =&gt; `Brewing ${n}`;
+
+// esm.ts
+import { brew } from "./brew";
+export const cup = brew("masala");
+
+// cjs.ts
+const { brew } = require("./brew");
+module.exports = { cup: brew("masala") };</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Which one do I write?”</strong> ESM in your own code; let the bundler interop with CJS dependencies.</li>
+            <li><strong>“What does a package's <code>type</code> field do?”</strong> <code>"module"</code> makes its <code>.js</code> files ESM; absent, they're CommonJS.</li>
+            <li><strong>“How do I import a CJS package?”</strong> <code>import express from "express"</code> with interop, or <code>import * as x</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “It's a type error, I'll cast it away.” <em>Why:</em> interop errors are settings or import-form problems; a cast just hides the mismatch.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“ESM is mail declared up front; CJS is the vending machine at call time.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-barrels">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Barrel files: public entrance only</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What is a barrel file?” · “Why do I get <code>undefined</code> from an import?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A barrel is an <code>index.ts</code> that re-exports a folder's public surface, so consumers import from the front door instead of deep paths. It's great for encapsulation: internals move without touching callers. My rule is outside only: inside the folder, files import siblings directly, never their own barrel. Otherwise a imports the barrel, the barrel re-exports b, b imports the barrel again, and the cycle shows up as <code>undefined</code> at import time. The caveat: fat barrels can also hurt tree-shaking.</p>
+          </div>
+
+          <pre><code class="language-typescript">// features/chai/types.ts
+export interface Chai { flavor: string }
+
+// features/chai/useChai.ts
+import type { Chai } from "./types"; // sibling, not the barrel
+export function useChai(): Chai { return { flavor: "masala" }; }
+
+// features/chai/index.ts (the public surface)
+export type { Chai } from "./types";
+export { useChai } from "./useChai";</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you re-export only types?”</strong> <code>export type { Chai } from "./types"</code>, or <code>export type *</code> for all of them.</li>
+            <li><strong>“Does a barrel change the runtime?”</strong> For values, yes: it adds a module that loads what it re-exports, unless it's tree-shaken.</li>
+            <li><strong>“How do you break the cycle?”</strong> Import the sibling file directly; keep the barrel for outside consumers.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A barrel is just a convenience.” <em>Why:</em> it defines the public API and can create cycles; it's a design decision.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Barrel = lobby for visitors; residents use the back doors.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-path-aliases">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Path aliases must be mirrored</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you set up <code>@/</code> imports?” · “Why do aliases work in the editor but fail at runtime?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>TypeScript only understands the alias; something else has to resolve it at runtime. So I set <code>paths</code> in tsconfig for the editor and compiler, and the same alias in the bundler, Vite's <code>resolve.alias</code> or webpack. Then <code>@/features/chai</code> is stable regardless of depth, and moving a file doesn't rewrite a chain of <code>../../</code>. The caveat: the two configs must agree; the classic bug is an alias that type-checks but 404s in the browser.</p>
+          </div>
+
+          <pre><code class="language-typescript">// tsconfig.json: "paths": { "@/*": ["./src/*"] }
+// ...and mirror it in the bundler (Vite resolve.alias), or it fails at runtime.
+// src/consumer.ts
+import { useChai, type Chai } from "@/features/chai";
+
+const chai: Chai = useChai();</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Where does the alias value point?”</strong> A path relative to the tsconfig file in modern TS (TS 7 removed <code>baseUrl</code>).</li>
+            <li><strong>“Does Node understand it?”</strong> Not by default: use a bundler/loader or Node's package imports.</li>
+            <li><strong>“Alias or relative?”</strong> Alias for cross-folder, relative for siblings.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>paths</code> changes runtime resolution.” <em>Why:</em> it only informs the type checker; the bundler does the runtime work.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“An alias is a nickname: both the address book (tsconfig) and the post office (bundler) must know it.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-global-vs-augmentation">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Global declarations vs module augmentation</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you add <code>window.chai</code>?” · “What's the difference between <code>declare global</code> and <code>declare module</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Two different moves. A global script <code>.d.ts</code> with no imports or exports declares a global directly: <code>interface Window { chai: ... }</code>. In a module file, globals must be wrapped in <code>declare global</code>, and the file must be a module, so I end with <code>export {}</code> to be explicit. Module augmentation is different: <code>declare module '@vue/runtime-core'</code> adds to an existing library's types. The caveat: <code>declare module</code> in a non-module file is an ambient declaration, not an augmentation.</p>
+          </div>
+
+          <pre><code class="language-typescript">// api.ts
+export interface ChaiApi { brew(): void }
+
+// augment.ts (a module)
+import type { ChaiApi } from "./api";
+declare global {
+  interface Window { chai: ChaiApi } // typed in every file
+}
+export {}; // explicit: this file is a module
+
+// usage.ts
+window.chai.brew(); // ✅ Window knows about chai</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Global interface or <code>declare global</code>?”</strong> In a script <code>.d.ts</code>, <code>interface Window</code> directly; in a module, <code>declare global</code>.</li>
+            <li><strong>“Why <code>export {}</code>?”</strong> It forces module semantics, so <code>declare module</code> augments instead of declaring.</li>
+            <li><strong>“Where do <code>NodeJS.ProcessEnv</code> types go?”</strong> <code>declare namespace NodeJS</code> in a global file, or inside <code>declare global</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>declare module</code> always augments.” <em>Why:</em> in a script file it declares an ambient module from scratch.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Global script = graffiti on the wall; module file = a note in your apartment, forwarded with <code>declare global</code>.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-augmentation-file-module">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Why <code>declare global</code> needs a module</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why does <code>declare global</code> error in my <code>.d.ts</code>?” · “What does TS2669 mean?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>declare global</code> is an augmentation, and augmentations only exist inside external modules or ambient module declarations. A <code>.d.ts</code> with no top-level import or export is a global script, so there's nothing to augment: TS2669 says exactly that. The fix is to make the file a module: import the thing you're augmenting, or add <code>export {}</code>. I prefer importing the target, because it documents what's being extended. The caveat: an import moves every declaration in the file into module scope.</p>
+          </div>
+
+          <pre><code class="language-typescript">// api.ts
+export interface ChaiApi { brew(): void }
+
+// global.d.ts (no import/export → a global script)
+// declare global { interface Window { chai: string } } // ❌ TS2669
+
+// augment.ts (a module)
+import type { ChaiApi } from "./api";
+declare global {
+  interface Window { chai: ChaiApi } // ✅ merges into the real Window
+}
+export {};</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What's the exact error?”</strong> TS2669: Augmentations for the global scope can only be directly nested in external modules or ambient module declarations.</li>
+            <li><strong>“Does an import alone make it a module?”</strong> Yes: any top-level import or export does; <code>export {}</code> is the explicit no-op.</li>
+            <li><strong>“What if the file is a <code>.d.ts</code>?”</strong> Same rule: module-ness comes from import/export, not the extension.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>.d.ts</code> files are always global.” <em>Why:</em> with a top-level import or export they're modules, and <code>declare global</code> is only legal there.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>declare global</code> only works from inside a module; <code>export {}</code> is the door.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-cjs-interop">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Default import from a CommonJS package</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why does <code>import fs from 'fs'</code> work?” · “When do you use <code>import fs = require('fs')</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Most Node packages and many React libraries are CommonJS, with <code>module.exports</code> and no real default export. Modern TypeScript enables interop, so <code>import fs from 'fs'</code> synthesizes a default for you, and <code>import * as fs</code> also works because ESM namespace semantics are emulated. <code>import fs = require('fs')</code> is the classic form: only when emitting CommonJS; under ESM it's TS1202. I fix interop with settings or import forms, never <code>as any</code>. The caveat: check the package's <code>type</code> field and exports map.</p>
+          </div>
+
+          <pre><code class="language-typescript">// A CommonJS package like fs has no real `default` export…
+import fs from "fs";          // ✅ interop synthesizes one
+import * as path from "path"; // ✅ namespace import works regardless
+fs.readFileSync; path.join;
+
+// With CommonJS emit, the classic import-equals form also works:
+// import fs2 = require("fs");</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What does <code>esModuleInterop</code> do?”</strong> It synthesizes default imports for CJS; in TS 7 it's always on (the option was removed).</li>
+            <li><strong>“When is <code>ERR_REQUIRE_ESM</code>?”</strong> When <code>require()</code> hits an ESM-only package: switch to <code>import</code>.</li>
+            <li><strong>“Named import from a CJS package?”</strong> Often works because properties map to named exports; otherwise use a namespace import.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “The package is broken, I'll cast it.” <em>Why:</em> the mismatch is about module format; fix the import form or setting.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“CJS is a vending machine; interop gives ESM a default slot to plug into.”</p></div>
+        </article>
+
+        <article class="iq" id="s3-node-esm-extensions">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Node ESM needs the <code>.js</code> extension</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why does my relative import fail in Node ESM?” · “What is TS2835?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Node ESM does not guess extensions: a relative import must name the file. TypeScript with <code>moduleResolution: nodenext</code> enforces the same rule, so <code>import './brew'</code> is TS2835, and you write <code>import './brew.js'</code> even though the source is <code>brew.ts</code>: the import names the emitted file, and tsc maps <code>.js</code> back to <code>.ts</code> while checking. Bundler resolution relaxes this, which is why Vite apps omit extensions. The caveat: the extension must match the emit.</p>
+          </div>
+
+          <pre><code class="language-typescript">// brew.ts
+export const brew = (n: string) =&gt; n;
+
+// app.ts (Node ESM)
+// import { brew } from "./brew";    // ❌ TS2835 under nodenext
+import { brew } from "./brew.js";    // ✅ resolves to brew.ts at type-check time
+console.log(brew("masala"));</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why <code>.js</code> and not <code>.ts</code>?”</strong> The import runs on the emitted JS; TS resolves it back to the source for checking.</li>
+            <li><strong>“Does bundler resolution need it?”</strong> No: extensions are optional with <code>moduleResolution: bundler</code>.</li>
+            <li><strong>“What about package imports?”</strong> They go through the package's exports map; no extension needed.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Add the <code>.ts</code> extension.” <em>Why:</em> Node runs the <code>.js</code> output; <code>.ts</code> isn't a runtime extension without a TS loader.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“In Node ESM you import the file that will exist at runtime, not the one you wrote.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td>What makes a file a module?</td><td>A top-level import or export; otherwise it's a global script.</td></tr>
+            <tr><td>Does <code>import type</code> ship anything?</td><td>No: it's erased at compile time.</td></tr>
+            <tr><td>What is <code>typeof import("./x")</code>?</td><td>The type of the whole module namespace, without a runtime import.</td></tr>
+            <tr><td>ESM vs CJS load timing?</td><td>Static and hoisted vs runtime <code>require</code>.</td></tr>
+            <tr><td>Barrel rule inside a folder?</td><td>Import siblings directly, never through your own barrel.</td></tr>
+            <tr><td>Where must an alias exist?</td><td>In tsconfig for the editor and in the bundler for runtime.</td></tr>
+            <tr><td>Node ESM relative import?</td><td>Needs the explicit extension (<code>./x.js</code>).</td></tr>
+            <tr><td>What must an augmentation file be?</td><td>A module: import the target and/or <code>export {}</code>.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🧾 Types vanish, values ship</h4><p><code>import type</code> / <code>export type</code> mark what's erased; a value import is a real parcel in the bundle.</p></div>
+          <div class="card"><h4>🚪 A module is a room with a door</h4><p>Exports are the door, barrels face outward only, and an alias is a nickname both tsconfig and the bundler must know.</p></div>
+          <div class="card"><h4>🌍 Augment from a module</h4><p><code>declare global</code> needs a module, and <code>declare module</code> only augments inside one; finish with <code>export {}</code>.</p></div>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="04-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

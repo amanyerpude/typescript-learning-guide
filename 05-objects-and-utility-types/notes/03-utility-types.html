@@ -93,14 +93,14 @@
           <p><code>Partial&lt;T&gt;</code> makes every property optional — perfect for update endpoints where only changed fields are sent. <code>Required&lt;T&gt;</code> is the opposite: it makes every property mandatory, even ones you marked with <code>?</code>.</p>
           <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean };
 
-// A) Partial<T> — every property optional
+// A) Partial&lt;T&gt; — every property optional
 function updateTea(updates: Partial&lt;Chai&gt;) {
   console.log("Updating:", updates);
 }
 updateTea({ price: 25 });   // ✅ partial update
 updateTea({});              // ⚠️ valid too — empty object allowed
 
-// B) Required<T> — every property mandatory
+// B) Required&lt;T&gt; — every property mandatory
 type ChaiOrder = { name?: string; quantity?: number };
 function placeOrder(order: Required&lt;ChaiOrder&gt;) { /* ... */ }
 placeOrder({ name: "Masala Chai", quantity: 2 }); // ✅ both required
@@ -118,7 +118,9 @@ updateTea({}); // ⚠️ compiles — no fields at all</code></pre>
             </div>
             <div class="right">
               <h4>✅ Guard before using</h4>
-              <pre><code class="language-typescript">function updateTea(updates: Partial&lt;Chai&gt;) {
+              <pre><code class="language-typescript">type Chai = { name: string; price: number };
+
+function updateTea(updates: Partial&lt;Chai&gt;) {
   const price = updates.price ?? 0;
   console.log(price.toFixed()); // ✅ safe
 }
@@ -204,7 +206,7 @@ type T1 = Extract&lt;"a" | "b" | "c", "a" | "f"&gt;; // "a"
 type T2 = NonNullable&lt;string | null | undefined&gt;; // string
 
 // ReturnType / Parameters — derive from functions
-function fetchUser(id: number): Promise&lt;{ name: string }&gt; { /* ... */ }
+declare function fetchUser(id: number): Promise&lt;{ name: string }&gt;;
 type User = Awaited&lt;ReturnType&lt;typeof fetchUser&gt;&gt;; // { name: string }
 type Args = Parameters&lt;typeof fetchUser&gt;; // [id: number]</code></pre>
         </article>

@@ -86,7 +86,7 @@
             <tr><td>Method</td><td><code>start(): void</code></td></tr>
             <tr><td>Index</td><td><code>[key: string]: number</code></td></tr>
             <tr><td>Extends</td><td><code>interface C extends A, B { }</code></td></tr>
-            <tr><td>Merging</td><td>same name → merged (only interfaces)</td></tr>
+            <tr><td>Merging</td><td>same name → merged (type aliases don't)</td></tr>
           </tbody>
         </table>
       </section>
@@ -105,6 +105,7 @@
           </tbody>
         </table>
         <pre><code class="language-typescript">// Generic API response
+interface Todo { id: number; title: string; completed: boolean }
 interface ApiResponse&lt;T&gt; { status: number; data: T }
 
 // Utility types
@@ -126,7 +127,7 @@ type NoId = Omit&lt;Todo, "id"&gt;;</code></pre>
 
       <div class="section-nav">
         <span><a href="02-generics.html">← Generics</a></span>
-        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+        <span><a href="04-interview-prep.html">Next: Interview Prep →</a></span>
       </div>
       <footer>
         <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>

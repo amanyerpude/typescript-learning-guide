@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for TypeScript declaration files and web requests: how each question is asked, a spoken answer to say out loud, the example to give, follow-ups and traps.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 11 · Type Declarations &amp; Web Requests</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">Declaration files, typed requests and error guards — answered out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “A declaration file describes types and emits no JavaScript.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “It's how the editor knows the shape of <code>fetch</code> before any library code runs.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest example that proves the point. Two lines beat ten.</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “The catch is a generic is a claim, not a check: <code>axios.get&lt;Todo&gt;()</code> doesn't validate the payload.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the language's own terms: declaration file, ambient module, type-only import, generic, type guard, narrowing.</td></tr>
+              <tr><td>Judgment</td><td>You say <em>when</em>: bundled vs <code>@types</code> vs custom, fetch vs Axios, cast vs validate.</td></tr>
+              <tr><td>Evidence</td><td>A small request from real code, with the interface it returns.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: generics don't validate, <code>fetch</code> resolves on 404, the catch variable is <code>unknown</code>.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“A types-and-requests answer is two-layered: what the compiler knows, and what the runtime actually does. Say both, then show the code.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-declaration-files">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Declaration files</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What is a <code>.d.ts</code> file?” · “Does a declaration file produce JavaScript?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A declaration file describes types only: interfaces, signatures, generics. It has no bodies and emits no JavaScript. TypeScript uses it to type-check code implemented elsewhere, like the DOM's <code>fetch</code> from <code>lib.dom.d.ts</code> or a library's API. I consume them far more than I write them: autocomplete and compile errors are powered by some <code>.d.ts</code> somewhere. When I do write one, it's a small ambient module for an untyped package.</p>
+          </div>
+
+          <pre><code class="language-typescript">// A .d.ts file contains types only: signatures, no bodies.
+// tiny-lib.d.ts
+declare module "tiny-lib" {
+  export interface TinyOptions {
+    loud?: boolean;
+  }
+  export function greet(name: string, options?: TinyOptions): string;
+}
+
+// Consumers now get autocomplete even though tiny-lib ships no types.</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Where do the DOM types come from?”</strong> TypeScript's bundled <code>lib.dom.d.ts</code>.</li>
+            <li><strong>“What does a package's <code>types</code> field do?”</strong> Points TypeScript at its declaration entry file.</li>
+            <li><strong>“Are <code>.d.ts</code> files type-checked?”</strong> Yes, they must contain valid declarations, but they emit nothing.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A <code>.d.ts</code> contains the library's implementation.” <em>Why:</em> it's the menu, not the kitchen.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“The menu, not the kitchen.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-three-sources">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Three sources of types</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you type a third-party package?” · “What is <code>@types</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Three sources, in order. The package may bundle its own declarations, like Axios. If it doesn't, you install from the <code>@types</code> scope as a dev dependency, like <code>@types/react</code>; those are declaration packages maintained on DefinitelyTyped. If neither exists, you write a local declaration. When a library has no types at all, a minimal <code>declare module</code> is usually enough to unblock you, and you can tighten it later.</p>
+          </div>
+
+          <pre><code class="language-typescript">// "Could not find a declaration file for module 'chai-utils'."
+// Fix in order:
+//   1) Does the package bundle types? Update it.
+//   2) Is there an @types package? npm i -D @types/chai-utils
+//   3) Neither? Write a local declaration:
+
+declare module "chai-utils" {
+  export function steep(seconds: number): string;
+}
+
+// In a project that includes this .d.ts,
+// import { steep } from "chai-utils" now type-checks.</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why a dev dependency?”</strong> Types are needed at build time, not at runtime.</li>
+            <li><strong>“How do you check if a package bundles types?”</strong> Look for a <code>types</code>/<code>typings</code> field in <code>package.json</code> or an <code>index.d.ts</code>.</li>
+            <li><strong>“What if <code>@types</code> is outdated?”</strong> You can augment it locally or pin a version; still better than no types.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>@types</code> packages end up in the runtime bundle.” <em>Why:</em> they're erased and only used by the compiler.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Bundled manual, downloaded manual, sticky note.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-import-type">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>import type</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>import type</code> do?” · “Why does the linter want a type-only import?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>import type</code> says the import exists only for type-checking, so it's guaranteed to be erased from the emitted JavaScript. A normal import of a type is also erased by default, but under <code>verbatimModuleSyntax</code> imports are kept exactly as written, and a type imported as a value can then fail at runtime. So I split them: runtime values import normally, pure types with <code>import type</code>, or inline with the <code>type</code> specifier.</p>
+          </div>
+
+          <pre><code class="language-typescript">import axios from "axios";                 // runtime value
+import type { AxiosResponse } from "axios"; // erased at build time
+
+interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+async function loadTodo(): Promise&lt;Todo&gt; {
+  const res: AxiosResponse&lt;Todo&gt; = await axios.get&lt;Todo&gt;(
+    "https://jsonplaceholder.typicode.com/todos/1"
+  );
+  return res.data; // Todo
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Inline form?”</strong> <code>import axios, { type AxiosResponse } from "axios"</code>.</li>
+            <li><strong>“Namespace form?”</strong> <code>import type * as axiosTypes from "axios"</code>.</li>
+            <li><strong>“Can you use a type import as a value?”</strong> No: it's a compile error.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>import type</code> is just style.” <em>Why:</em> under <code>verbatimModuleSyntax</code> it changes what's emitted and can prevent a runtime failure.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Value import = tool in the room; type import = a note that vanishes.”</p></div>
+        </article>
+
+        <article class="iq" id="w4-fetch-ok">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Does <code>fetch</code> throw on a 404?</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Does <code>fetch</code> throw on a 404?” · “How do you handle HTTP errors with <code>fetch</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>No: <code>fetch</code> only rejects on network-level failures. A 404 or 500 resolves normally with <code>response.ok</code> false, so I check <code>if (!res.ok) throw</code> before parsing. Then <code>res.json()</code> is untyped, it returns <code>any</code>, so I annotate with my interface, or better, validate it. Axios does the opposite by default: it rejects on non-2xx, which is convenient but is exactly why its errors need narrowing.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+async function loadTodo(): Promise&lt;Todo&gt; {
+  const res = await fetch("https://jsonplaceholder.typicode.com/todos/1");
+
+  // fetch does NOT reject on 404/500:
+  if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+
+  const data: Todo = await res.json(); // json() is any → annotate
+  return data;
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you cancel a fetch?”</strong> An <code>AbortController</code>, passing its <code>signal</code>.</li>
+            <li><strong>“Is <code>res.json()</code> typed?”</strong> No: it's <code>any</code>; annotate or validate.</li>
+            <li><strong>“Does Axios reject on a 404?”</strong> Yes, by default.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>try/catch</code> catches a 404 from <code>fetch</code>.” <em>Why:</em> it resolves; nothing throws.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>fetch</code> is the raw toolkit; you bring the <code>ok</code> check.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-axios-generics">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Axios generics</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you type an Axios response?” · “Where does <code>response.data</code> get its type?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I define an interface matching the payload, then pass it as the generic: <code>axios.get&lt;Todo&gt;(url)</code>. The generic parameterizes <code>AxiosResponse</code>, so <code>response.data</code> is a <code>Todo</code> while the envelope keeps <code>status</code>, <code>headers</code> and <code>config</code> typed. It's not a cast on the whole response: only the data slot becomes <code>Todo</code>. I reuse the same interface for POST bodies, so one contract types both directions.</p>
+          </div>
+
+          <pre><code class="language-typescript">import axios from "axios";
+
+interface Todo {
+  userId: number;
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+async function loadTitle(): Promise&lt;string&gt; {
+  const res = await axios.get&lt;Todo&gt;(
+    "https://jsonplaceholder.typicode.com/todos/1"
+  );
+  console.log(res.status);         // number
+  console.log(res.data.completed); // boolean
+  return res.data.title;          // string
+  // return res.data.titl;        // ❌ typo (TS2551)
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What is the return type?”</strong> <code>Promise&lt;AxiosResponse&lt;Todo&gt;&gt;</code>.</li>
+            <li><strong>“Does the generic validate the response?”</strong> No: it's an assertion, covered in the senior section.</li>
+            <li><strong>“How do you type a POST body?”</strong> <code>axios.post&lt;Todo&gt;(url, body)</code> with <code>body: NewTodo</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>axios.get&lt;Todo&gt;()</code> checks the server response.” <em>Why:</em> it's compile-time only; nothing inspects the payload.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“The generic labels <code>data</code>; the envelope stays <code>AxiosResponse</code>.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-is-axios-error">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>isAxiosError</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you handle Axios errors in TypeScript?” · “Why can't I read <code>error.message</code> in <code>catch</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Because under strict mode a catch variable is <code>unknown</code>, I narrow before touching it. Axios ships <code>axios.isAxiosError(error)</code>, a type guard: inside the <code>if</code>, error is an <code>AxiosError</code> with <code>message</code>, <code>code</code>, <code>config</code> and <code>response</code> typed. I also optional-chain <code>error.response?.status</code>, because a network failure has no response. Everything else falls into an <code>else</code> branch that handles the unknown generically.</p>
+          </div>
+
+          <pre><code class="language-typescript">import axios from "axios";
+
+async function loadTodo(): Promise&lt;void&gt; {
+  try {
+    const res = await axios.get("/todos/1");
+    console.log(res.data);
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      console.log(error.message);          // ✅ narrowed to AxiosError
+      console.log(error.response?.status); // ✅ optional chaining
+    } else {
+      console.log("Unexpected:", error);
+    }
+  }
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why not <code>catch (error: any)</code>?”</strong> You lose safety and autocomplete; <code>unknown</code> forces a check.</li>
+            <li><strong>“When is <code>response</code> missing?”</strong> On a network error or timeout: <code>request</code> exists, <code>response</code> doesn't.</li>
+            <li><strong>“Can you write your own guard?”</strong> Yes: <code>function isApiError(e: unknown): e is ApiError</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>error.response.status</code> is safe.” <em>Why:</em> <code>response</code> may be undefined.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“A sealed box: check the label, then open.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-fetch-vs-axios">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>fetch</code> vs Axios</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “<code>fetch</code> or Axios?” · “What's the typing difference?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>fetch</code> is the platform: zero dependencies, but no generics, an untyped <code>json()</code>, and no rejection on HTTP errors, so you check <code>ok</code> and annotate. Axios adds a generic that flows into <code>data</code>, an <code>AxiosResponse</code> envelope, automatic rejection on 4xx/5xx, and an error guard. I use <code>fetch</code> for small dependency-free calls, Axios when I want the typed envelope and error handling everywhere. Either way the payload type is a promise, not a runtime check.</p>
+          </div>
+
+          <pre><code class="language-typescript">import axios from "axios";
+
+interface Todo { id: number; title: string; completed: boolean }
+
+// fetch: check ok yourself, then annotate the parsed body
+async function fetchTodo(url: string): Promise&lt;Todo&gt; {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as Todo;
+}
+
+// axios: the generic types data, and 4xx/5xx reject automatically
+async function axiosTodo(url: string): Promise&lt;Todo&gt; {
+  const res = await axios.get&lt;Todo&gt;(url);
+  return res.data;
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Which rejects on a 500?”</strong> Axios, by default.</li>
+            <li><strong>“Can <code>fetch</code> be typed well?”</strong> Yes: a <code>getJson&lt;T&gt;</code> wrapper that checks <code>ok</code> and casts once.</li>
+            <li><strong>“Which is faster?”</strong> <code>fetch</code> has no dependency, but the network dominates anyway.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>fetch</code> is untyped and Axios is safe.” <em>Why:</em> both trust the generic; only the ergonomics differ.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Same kit; Axios has labeled drawers.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-post-body">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Typing a POST body</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you type a POST request?” · “Should request and response share a type?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I split the contract: <code>NewTodo</code> for what the client sends, <code>Todo</code> for what comes back, usually <code>Todo extends NewTodo</code> plus server fields like <code>id</code> and <code>userId</code>. Then <code>axios.post&lt;Todo&gt;(url, body)</code> checks the body against <code>NewTodo</code> and types <code>data</code> as <code>Todo</code>. Sharing one interface for both is a common shortcut, but it forces the client to invent server-generated fields. Separate input and output types stay honest as the API grows.</p>
+          </div>
+
+          <pre><code class="language-typescript">import axios from "axios";
+
+interface NewTodo {
+  title: string;
+  completed: boolean;
+}
+
+interface Todo extends NewTodo {
+  userId: number;
+  id: number;
+}
+
+async function createTodo(body: NewTodo): Promise&lt;Todo&gt; {
+  const res = await axios.post&lt;Todo&gt;("/todos", body);
+  return res.data; // the created Todo
+}
+
+// createTodo({ title: "chai" }); // ❌ missing 'completed' (TS2741)</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What about PATCH?”</strong> A partial body: <code>Partial&lt;NewTodo&gt;</code>.</li>
+            <li><strong>“Where do the interfaces live?”</strong> A shared types module imported by hooks and services.</li>
+            <li><strong>“Is the body validated?”</strong> No: that's runtime validation, done separately.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Reuse the response type for the body.” <em>Why:</em> it requires <code>id</code>/<code>userId</code> at the call site.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Input type in, output type out.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-generic-not-validation">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Does the generic validate?</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Does <code>axios.get&lt;Todo&gt;()</code> validate the response?” · “Where would you validate API data?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>No. The generic is a type assertion: it tells the compiler to treat <code>data</code> as <code>Todo</code>, but nothing inspects the payload. If the server returns <code>{ id: 'x' }</code>, you hold a <code>Todo</code>-shaped lie and crash later. So I validate at the boundary: a schema like Zod, or a hand-written guard, parses the unknown JSON into a <code>Todo</code>, and only then does typed code run. Types describe what you hope the wire sends; validation proves it.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface Todo {
+  id: number;
+  title: string;
+}
+
+// A generic or a cast is a claim, not a check:
+function parseTodo(raw: unknown): Todo {
+  if (
+    typeof raw !== "object" || raw === null ||
+    !("id" in raw) || !("title" in raw)
+  ) {
+    throw new Error("Invalid todo");
+  }
+  const { id, title } = raw as { id: unknown; title: unknown };
+  if (typeof id !== "number" || typeof title !== "string") {
+    throw new Error("Invalid todo");
+  }
+  return { id, title };
+}
+
+const data = parseTodo(JSON.parse('{"id":1,"title":"chai"}'));
+console.log(data.title);</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Where should validation live?”</strong> At the API boundary, once, so everything downstream is trusted.</li>
+            <li><strong>“Why not trust the backend?”</strong> Schema drift, partial deploys, proxies and plain mistakes still crash the client.</li>
+            <li><strong>“What does Zod give you?”</strong> Runtime parsing plus the static type inferred from one schema.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “The generic validates the response.” <em>Why:</em> it's erased; nothing runs on the data.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“A type is a claim; a schema is the receipt.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-catch-unknown">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Narrowing an unknown error</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why is the catch variable <code>unknown</code>?” · “How do you handle an unknown error?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>With <code>useUnknownInCatchVariables</code>, part of strict, the caught value is <code>unknown</code> because anything can be thrown: an <code>Error</code>, a string, an object. So I narrow with a type guard before reading fields. For Axios, <code>isAxiosError</code> does it; for my own errors, I write <code>isApiError(e): e is ApiError</code> checking <code>typeof</code> and the fields I need. Then an <code>else</code> branch handles the rest, usually converting it to a message. I never assume <code>instanceof Error</code> without checking.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface ApiError {
+  status: number;
+  message: string;
+}
+
+function isApiError(e: unknown): e is ApiError {
+  return (
+    typeof e === "object" &amp;&amp; e !== null &amp;&amp;
+    "status" in e &amp;&amp; typeof e.status === "number" &amp;&amp;
+    "message" in e &amp;&amp; typeof e.message === "string"
+  );
+}
+
+try {
+  throw { status: 404, message: "Not found" };
+} catch (e: unknown) {
+  if (isApiError(e)) {
+    console.log(e.status, e.message); // ✅ narrowed
+  } else {
+    console.log("Unexpected:", e);
+  }
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Can you annotate <code>catch</code>?”</strong> Only as <code>any</code> or <code>unknown</code>; you can't pick an arbitrary type.</li>
+            <li><strong>“What about <code>instanceof Error</code>?”</strong> A good guard for standard errors, but it misses thrown strings and objects.</li>
+            <li><strong>“How do you log an unknown safely?”</strong> Convert it to a string or inspect it; don't read properties.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>error.message</code> always works.” <em>Why:</em> the thrown value might be a string.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Anything can be thrown: treat it as <code>unknown</code> until proven.”</p></div>
+        </article>
+
+        <article class="iq" id="s3-module-augmentation">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Ambient declaration vs augmentation</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you add a property to a library's types?” · “Ambient declaration vs module augmentation?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>An ambient declaration creates types for a module that has none: <code>declare module 'tiny-lib'</code> in a script file. Module augmentation modifies an existing module: you import it first, then <code>declare module 'axios' { interface AxiosRequestConfig { chaiTraceId?: string } }</code>. The import is what makes it an augmentation rather than a new declaration. I use augmentation to extend third-party interfaces, like a global property in Vue, and keep it in a dedicated <code>env.d.ts</code>.</p>
+          </div>
+
+          <pre><code class="language-typescript">import axios from "axios";
+
+declare module "axios" {
+  interface AxiosRequestConfig {
+    chaiTraceId?: string;
+  }
+}
+
+void axios.get("/todos/1", { chaiTraceId: "t1" });</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why does the file need an import or export?”</strong> An augmentation must live in a module; <code>export {}</code> makes a file a module without importing anything.</li>
+            <li><strong>“What is global augmentation?”</strong> <code>declare global { interface Window { ... } }</code> inside a module.</li>
+            <li><strong>“What's the risk?”</strong> It's global and can break when the library changes.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>declare module 'x'</code> always creates a new module.” <em>Why:</em> inside a module file it augments the existing one.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“No module → create; existing module → import, then augment.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td>What does a <code>.d.ts</code> emit?</td><td>Nothing: types only.</td></tr>
+            <tr><td>Where do <code>@types</code> packages go?</td><td><code>devDependencies</code>.</td></tr>
+            <tr><td>What does <code>import type</code> do?</td><td>Erases the import at build time.</td></tr>
+            <tr><td>Does <code>axios.get&lt;Todo&gt;()</code> validate?</td><td>No: it asserts <code>data</code> is a <code>Todo</code>.</td></tr>
+            <tr><td><code>fetch</code> on a 404?</td><td>Resolves; check <code>res.ok</code>.</td></tr>
+            <tr><td><code>res.json()</code> is typed as?</td><td><code>any</code>; annotate or validate.</td></tr>
+            <tr><td>The <code>catch</code> variable under strict?</td><td><code>unknown</code>; narrow with a guard.</td></tr>
+            <tr><td>Axios on 4xx/5xx?</td><td>Rejects by default.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🎯 Types are labels, not checks</h4><p>The interface and the generic describe the payload; only a schema validates it.</p></div>
+          <div class="card"><h4>🗣️ Split imports, narrow errors</h4><p><code>import type</code> for pure types; <code>isAxiosError</code> (or your own guard) before touching a catch value.</p></div>
+          <div class="card"><h4>🧱 Know what the runtime does</h4><p><code>fetch</code> resolves on 404, Axios rejects, and a <code>.d.ts</code> emits nothing.</p></div>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="03-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

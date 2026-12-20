@@ -122,15 +122,15 @@ const name: string = data.name;  // No error even if data is wrong
 console.log(name.toUpperCase()); // Crashes at runtime if name is undefined
 
 // ✅ unknown forces narrowing
-const data: unknown = await fetch("/api/user").then(r => r.json());
-// const name: string = data.name; // ❌ Error: Object is of type 'unknown'</code></pre>
+const raw: unknown = await fetch("/api/user").then(r => r.json());
+// const name: string = raw.name; // ❌ Error: 'raw' is of type 'unknown'</code></pre>
           <div class="callout"><p>With <code>noImplicitAny</code> (part of <code>strict</code>), unannotated parameters error instead of silently becoming <code>any</code>. Turn on <code>strict</code> and let the compiler refuse the escape hatch.</p></div>
           <table>
             <thead><tr><th>Starting type</th><th>Accessing <code>.foo</code></th><th>Assignable to <code>string</code>?</th></tr></thead>
             <tbody>
               <tr><td><code>any</code></td><td>✅ (returns <code>any</code>)</td><td>✅ (no check)</td></tr>
               <tr><td><code>unknown</code></td><td>❌ (must narrow first)</td><td>❌ (must narrow first)</td></tr>
-              <tr><td><code>never</code></td><td>❌ (no values exist)</td><td>❌</td></tr>
+              <tr><td><code>never</code></td><td>❌ (no values exist)</td><td>✅ (subtype of every type)</td></tr>
             </tbody>
           </table>
         </article>
@@ -201,8 +201,8 @@ const [data, setData] = useState&lt;User | null&gt;(null);
 // Or for truly unknown data, use unknown:
 const [raw, setRaw] = useState&lt;unknown&gt;(null);
 // Narrow before use:
-if (raw && typeof raw === "object" && "id" in raw) {
-  console.log((raw as User).id); // Safe after narrowing
+if (raw && typeof raw === "object" && "id" in raw && typeof raw.id === "number") {
+  console.log(raw.id); // ✅ id is a number
 }</code></pre>
         </article>
       </section>

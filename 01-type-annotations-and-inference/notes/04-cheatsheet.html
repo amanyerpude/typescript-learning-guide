@@ -84,7 +84,7 @@
         <div class="card-grid">
           <div class="card"><h4>Annotate boundaries</h4><p>Function parameters + return types + exported APIs. Explicit contract.</p></div>
           <div class="card"><h4>Let inference work inside</h4><p>Local variables from their initializer. Skip the noise.</p></div>
-          <div class="card"><h4>Watch for widening</h4><p><code>let</code> widens literals; <code>const</code> keeps them. Use <code>as const</code> to freeze values.</p></div>
+          <div class="card"><h4>Watch for widening</h4><p><code>let</code> widens literals; <code>const</code> keeps them. Use <code>as const</code> to keep literals inside objects and arrays.</p></div>
           <div class="card"><h4><code>unknown</code> over <code>any</code></h4><p>Never disable checking — narrow instead.</p></div>
         </div>
         <div class="mental-model"><h4>💡 Mental Model</h4><p>"Annotate the boundaries, let inference handle the middle."</p></div>
@@ -97,7 +97,7 @@
           <tbody>
             <tr><td>Variable</td><td><code>let age: number = 30</code></td></tr>
             <tr><td>Parameter</td><td><code>function add(a: number, b: number)</code></td></tr>
-            <tr><td>Return type</td><td><code>function add(): number</code></td></tr>
+            <tr><td>Return type</td><td><code>function add(a: number, b: number): number</code></td></tr>
             <tr><td>Object</td><td><code>let p: { name: string; price: number }</code></td></tr>
             <tr><td>Array</td><td><code>let xs: number[]</code> / <code>Array&lt;number&gt;</code></td></tr>
             <tr><td>Optional</td><td><code>title?: string</code></td></tr>
@@ -115,7 +115,7 @@
             <tr><td><code>const s = "hi"</code></td><td><code>"hi"</code> (literal)</td></tr>
             <tr><td><code>let s = "hi"</code></td><td><code>string</code></td></tr>
             <tr><td><code>[1, 2, 3]</code></td><td><code>number[]</code></td></tr>
-            <tr><td><code>[1, "a", true]</code></td><td><code>(number | string | boolean)[]</code></td></tr>
+            <tr><td><code>[1, "a", true]</code></td><td><code>(string | number | boolean)[]</code></td></tr>
             <tr><td><code>[0, 1, null]</code></td><td><code>(number | null)[]</code></td></tr>
             <tr><td><code>[]</code></td><td><code>never[]</code> ⚠️ annotate it</td></tr>
           </tbody>
@@ -144,7 +144,7 @@ const theme = { spacing: 8 } as const satisfies { spacing: number };</code></pre
           <thead><tr><th>Guard</th><th>Use</th></tr></thead>
           <tbody>
             <tr><td><code>typeof x === "string"</code></td><td>primitive types</td></tr>
-            <tr><td><code>if (x)</code></td><td>truthiness (drops <code>null</code>/<code>undefined</code>)</td></tr>
+            <tr><td><code>if (x)</code></td><td>truthiness (drops every falsy value: <code>0</code>, <code>""</code>, <code>NaN</code>, <code>false</code>, <code>null</code>, <code>undefined</code>)</td></tr>
             <tr><td><code>x === y</code>, <code>x != null</code></td><td>equality; <code>!= null</code> removes null &amp; undefined</td></tr>
             <tr><td><code>"prop" in x</code></td><td>object property presence</td></tr>
             <tr><td><code>x instanceof Date</code></td><td>class instances</td></tr>
@@ -159,7 +159,7 @@ const theme = { spacing: 8 } as const satisfies { spacing: number };</code></pre
         <h2>Gotchas</h2>
         <ul>
           <li><code>typeof null === "object"</code> — handle <code>null</code> explicitly.</li>
-          <li><code>let id = 5; id = "x"</code> widens to <code>number | string</code>. Use separate variables.</li>
+          <li><code>let id = 5; id = "x"</code> is an error, not a widening to <code>number | string</code>. Use separate variables, or declare a union and narrow.</li>
           <li>Unannotated parameters become implicit <code>any</code> — turn on <code>noImplicitAny</code>.</li>
           <li><code>any</code> spreads: one <code>any</code> silences the whole chain.</li>
           <li><code>as const</code> only applies to literal expressions.</li>
@@ -168,7 +168,7 @@ const theme = { spacing: 8 } as const satisfies { spacing: number };</code></pre
 
       <div class="section-nav">
         <span><a href="../../07-type-narrowing-and-type-guards/notes/01-narrowing-and-type-guards.html">← Narrowing &amp; Type Guards</a></span>
-        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+        <span><a href="05-interview-prep.html">Next: Interview Prep →</a></span>
       </div>
 
       <footer>

@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for TypeScript type annotations and inference: how each question is asked, a spoken answer, the example to give, follow-ups and traps.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 01 · Type Annotations &amp; Inference</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">How annotation and inference questions get asked — and how to answer them out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “An annotation is a type you write; inference is the type TypeScript derives.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “It tells you where to be explicit and where to trust the compiler.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest example that proves the point. Two lines beat ten.</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “Both are erased at runtime, and <code>const</code> doesn't stop object properties from widening.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the language's own terms: annotation, inference, widening, literal type, contextual typing.</td></tr>
+              <tr><td>Judgment</td><td>You say <em>when</em> to annotate and when to let inference work, not just <em>what</em> each is.</td></tr>
+              <tr><td>Evidence</td><td>A small example you can type from memory: <code>const</code> vs <code>let</code>, an empty array, a callback.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: widening in mutable positions, <code>never[]</code>, <code>any</code> disabling checks.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“Annotations are the labels you write; inference is the label TypeScript writes from the value. An interviewer wants to hear that you know which one is in charge where.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-annotation-vs-inference">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Annotation vs inference</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between a type annotation and type inference?” · “When do you annotate and when do you let TypeScript infer?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>An annotation is a type I write myself after a colon, like <code>name: string</code>. Inference is TypeScript deriving the type from the value or the context: <code>const count = 5</code> gives <code>number</code>. I annotate the boundaries where data enters or leaves my code, and let inference handle locals, because a local's initializer is right there. The caveat is that inference follows widening rules, so I stay explicit wherever the type must be narrower than the value suggests.</p>
+          </div>
+
+          <pre><code class="language-typescript">// Annotation: you write the type
+let userId: number = 42;
+
+// Inference: TypeScript writes it from the value
+const count = 5;     // number
+const userName = "Ada"; // "Ada" (literal, because const)
+
+// Annotate boundaries; let inference handle locals
+function greet(person: string): string {
+  return `Hello, ${person}`;
+}
+// greet(42); // ❌ number is not assignable to string</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Where exactly is a boundary?”</strong> Function parameters, return types, exported APIs, and anything crossing in from untyped data like JSON or route params.</li>
+            <li><strong>“Does an annotation override inference?”</strong> It takes precedence: the initializer must then be assignable to it, so the annotation also checks the value.</li>
+            <li><strong>“When is inference enough?”</strong> Locals with an initializer, and callback parameters that get a type from context.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “I annotate everything.” <em>Why:</em> that's noise; the skill being tested is knowing where an annotation earns its keep.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Annotate the doors; infer the hallway.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-widening">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Literal widening</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why is <code>const x = "hi"</code> typed <code>"hi"</code> but <code>let y = "hi"</code> typed <code>string</code>?” · “What is widening?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Widening is TypeScript generalizing a literal type when it's assigned to a mutable position. A <code>const</code> binding can't change, so it keeps the literal <code>"hi"</code>. A <code>let</code> can be reassigned, so it widens to <code>string</code>. The same rule explains object properties: even under <code>const</code>, a property can be reassigned, so <code>{ method: "GET" }</code> widens <code>method</code> to <code>string</code>. The caveat: annotate with the literal type, or use <code>as const</code>, when you need the literal to survive.</p>
+          </div>
+
+          <pre><code class="language-typescript">const a = "https"; // "https"  (const → literal kept)
+let b = "https";   // string   (let → widened)
+
+// Object properties widen even under const:
+const request = { method: "GET" };
+// const m: "GET" = request.method; // ❌ string is not assignable to "GET"
+request.method = "DELETE"; // ✅ property type is string
+
+// A literal-typed annotation opts out of widening:
+const method: "GET" = "GET";
+let copy = method; // stays "GET", not string</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why does an object property widen under <code>const</code>?”</strong> <code>const</code> protects the binding, not the contents; the property is still mutable.</li>
+            <li><strong>“How do you keep the literal?”</strong> <code>as const</code> on the value, or a literal annotation on the variable.</li>
+            <li><strong>“Does the value change at runtime?”</strong> No: widening is purely a type-level decision.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>const</code> makes values immutable.” <em>Why:</em> it only stops reassigning the binding; object contents still change.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Mutability decides widening: <code>let</code> and properties widen; <code>const</code> primitives keep their literal.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-inference-limits">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>When inference falls short</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “When can't TypeScript infer a type?” · “What do you do when an empty array or <code>null</code> gives inference nothing to work from?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Inference needs something to work from, and four cases give it nothing: an empty container, a <code>null</code> initial state, a callback with no expected type, and a recursive function whose return type depends on itself. In those places I annotate rather than cast. For an empty array I write <code>const ids: number[] = []</code>, for <code>null</code> state <code>useState&lt;User | null&gt;(null)</code>, for callbacks I type the parameter, and for recursion I annotate the return. The caveat: a cast would silence the error without giving the compiler any real information.</p>
+          </div>
+
+          <pre><code class="language-typescript">// Inference needs something to work from:
+// function log(value) { ... }
+// ❌ Parameter 'value' implicitly has an 'any' type
+
+// Empty containers: say what you know
+const ids: number[] = [];
+ids.push(1);
+
+// null initial state: annotate the union
+const selected: string | null = null;
+
+// Recursive functions: annotate the return so the compiler can stop circling
+function countdown(n: number): number {
+  return n &lt;= 0 ? 0 : countdown(n - 1);
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why annotate a recursive function?”</strong> Its return type depends on its own call, so the compiler can't resolve it in one pass.</li>
+            <li><strong>“Annotate or cast? Why?”</strong> Annotate: it's checked. A cast is an unchecked claim that hides the gap.</li>
+            <li><strong>“What does an empty array infer?”</strong> There's no element to work from, so you get no useful element type until you push; annotate the element type up front.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Just use <code>as</code> to fix inference.” <em>Why:</em> a cast hides the gap instead of supplying the information.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Where there's no input, write the type by hand.”</p></div>
+        </article>
+
+        <article class="iq" id="w4-any-vs-unknown">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>any</code> vs <code>unknown</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>any</code> and <code>unknown</code>?” · “Why is <code>unknown</code> safer?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>any</code> turns type checking off for that value: anything goes in both directions, so mistakes compile. <code>unknown</code> is the safe top type: any value can be assigned to it, but you can't use it until you narrow it with <code>typeof</code>, <code>in</code>, or <code>instanceof</code>. I use <code>unknown</code> at boundaries I don't control, like <code>JSON.parse</code> or route params, and narrow immediately. The caveat: <code>any</code> spreads through every expression it touches, while <code>unknown</code> forces a proof before each use.</p>
+          </div>
+
+          <pre><code class="language-typescript">function parseAny(data: any): string {
+  return data.foo.bar; // no compile error… crashes at runtime
+}
+
+function parseUnknown(data: unknown): string {
+  if (
+    typeof data === "object" &amp;&amp; data !== null &amp;&amp;
+    "foo" in data &amp;&amp; typeof data.foo === "string"
+  ) {
+    return data.foo; // narrowed to string
+  }
+  throw new Error("Invalid data");
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Where does <code>unknown</code> come from naturally?”</strong> <code>JSON.parse</code>, fetched bodies, route params, and <code>catch</code> variables under strict.</li>
+            <li><strong>“Is a type assertion from <code>unknown</code> safe?”</strong> No: <code>unknown</code> to anything is allowed, so it's exactly as unchecked as <code>any</code>.</li>
+            <li><strong>“Why does <code>any</code> spread?”</strong> Every operation on <code>any</code> returns <code>any</code>, so one value silences the whole chain.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>any</code> and <code>unknown</code> are both top types, so they're the same.” <em>Why:</em> both accept everything, but only <code>unknown</code> refuses to be used.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>any</code> skips the check; <code>unknown</code> queues it.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-contextual-typing">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Contextual typing</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How does TypeScript type the callback parameter in <code>arr.map(x =&gt; ...)</code>?” · “What is contextual typing?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Contextual typing is inference from the expected type: TypeScript looks at where a function expression is used, takes the parameter types of that target signature, and flows them into the callback. That's why <code>users.map(u =&gt; u.toUpperCase())</code> needs no annotation: <code>u</code> is <code>string</code> because <code>map</code>'s signature says so. It applies to call arguments, assignments, and object literals. The caveat: it only works when the context is known; a standalone function has no context, so its parameters must be annotated or they're implicit <code>any</code>.</p>
+          </div>
+
+          <pre><code class="language-typescript">const users = ["Alice", "Bob"];
+
+// The array's type flows into the callback:
+const upper = users.map((u) => u.toUpperCase()); // u: string → string[]
+
+window.addEventListener("click", (e) => {
+  console.log(e.clientX); // e: MouseEvent from the expected handler type
+});
+
+// No surrounding context → no inference → annotate:
+function double(n: number): number {
+  return n * 2;
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“When does contextual typing fail?”</strong> When there's no expected type: a standalone declaration, a variable with no annotation, or an untyped callback parameter.</li>
+            <li><strong>“Does it override an explicit annotation?”</strong> No: an annotated parameter is checked against the context, not replaced by it.</li>
+            <li><strong>“Why do callbacks usually skip annotations?”</strong> The library's signature already supplies the types, so annotating just duplicates the contract.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Callback parameters are always <code>any</code>.” <em>Why:</em> they're contextually typed wherever the target signature is known.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“The expected type flows inward.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-as-const">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>as const</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>as const</code> do?” · “How do you get a union type from an array?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>as const</code> tells the compiler to take the narrowest possible type for a literal: strings stay literal, arrays become readonly tuples, object properties become readonly, and it applies recursively. I use it for option lists and config objects, then derive types from the value: <code>type Size = (typeof sizes)[number]</code>. The caveat: it's compile-time only, it only works on literal expressions, and the result is readonly, so I copy the array if I need to mutate it.</p>
+          </div>
+
+          <pre><code class="language-typescript">const sizes = ["small", "medium", "large"] as const;
+// type: readonly ["small", "medium", "large"]
+
+type Size = (typeof sizes)[number]; // "small" | "medium" | "large"
+
+function isSize(v: string): v is Size {
+  return (sizes as readonly string[]).includes(v);
+}
+
+const config = { tea: "masala", sugar: 2 } as const;
+// config.tea: "masala"; config.sugar: 2; all properties readonly
+// config.sugar = 3; // ❌ cannot assign to 'sugar' because it is a read-only property</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why readonly?”</strong> A tuple with mutable slots would widen its elements again; readonly is what preserves the literals.</li>
+            <li><strong>“<code>as const</code> vs an annotation?”</strong> <code>as const</code> derives the narrowest type from the value; an annotation checks the value against a type you chose.</li>
+            <li><strong>“Can you apply it to a variable?”</strong> No: only literal expressions. <code>values as const</code> on a variable is TS1355.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>as const</code> makes it immutable at runtime.” <em>Why:</em> it's erased; <code>Object.freeze</code> is the runtime tool.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>as const</code> freezes the type, not the value.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-satisfies">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>satisfies</code> vs an annotation</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>satisfies</code> do?” · “<code>satisfies</code> vs a type annotation?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>satisfies</code> checks a value against a type without replacing the value's inferred type. With an annotation, <code>const theme: Theme = {...}</code> gives every property the annotation's wide type. With <code>satisfies</code>, the shape is still validated, but the inferred literal types survive, so <code>theme.spacing</code> stays <code>8</code> instead of <code>number</code>. I use it for config objects where I want both validation and precise values, often as <code>as const satisfies</code>. The caveat: it validates at that one assignment only; it doesn't retype the variable.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Theme = { primary: string; spacing: number };
+
+// Annotation: the shape is checked, but the literals are lost
+const themeA: Theme = { primary: "#3366ff", spacing: 8 };
+// themeA.spacing: number
+
+// satisfies: the shape is checked, the literals are kept
+const themeB = { primary: "#3366ff", spacing: 8 } satisfies Theme;
+// themeB.spacing: 8
+
+// as const satisfies: literals + readonly + a shape check
+const themeC = { primary: "#3366ff", spacing: 8 } as const satisfies Theme;
+// themeC.spacing: 8, and readonly
+
+// const missing = { primary: "#3366ff" } satisfies Theme;
+// ❌ Property 'spacing' is missing</code></pre>
+
+          <ul class="follow">
+            <li><strong>“When do you still need an annotation?”</strong> When the variable should intentionally hold a wider type, like a field that accepts any string later.</li>
+            <li><strong>“Does <code>satisfies</code> narrow later assignments?”</strong> No: the variable keeps its inferred type, and later assignments are checked against that.</li>
+            <li><strong>“<code>satisfies</code> vs <code>as</code>?”</strong> <code>as</code> asserts without checking; <code>satisfies</code> checks and keeps the inference.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>satisfies</code> is just a soft annotation.” <em>Why:</em> the difference is exactly that it doesn't change the type of the value.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>satisfies</code> checks; an annotation overwrites.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-return-types">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Explicit return types</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why annotate return types if TypeScript infers them?” · “When do you declare a function's return type?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Inference reports what the body does today; an annotation declares what it must do. On exported and public functions I annotate the return because it documents the contract, catches accidental drift when the body changes, and stops an imprecise inferred type from leaking to callers. For a function that can fail I make the failure explicit: <code>string | null</code> rather than a silent <code>undefined</code>. The caveat: for a private one-line helper the annotation is noise; inference is right there next to the body.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface User { id: number; name: string }
+const users: User[] = [{ id: 1, name: "Ada" }];
+
+// Inferred: User | undefined
+function getUser(id: number) {
+  return users.find((u) => u.id === id);
+}
+
+// Explicit: the contract is pinned
+function getUserExplicit(id: number): User | undefined {
+  return users.find((u) => u.id === id);
+}
+
+// Drift is caught at the function, not at a distant caller
+function getStatus(order: string): string | null {
+  if (!order) return null;
+  // return 42; // ❌ number is not assignable to string
+  return order;
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What does inference give for <code>find()</code>?”</strong> <code>T | undefined</code>, which is why an explicit return makes callers handle the miss.</li>
+            <li><strong>“Does an annotation change behavior?”</strong> No: it only constrains and documents; the body must still satisfy it.</li>
+            <li><strong>“What about async functions?”</strong> Annotate <code>Promise&lt;T&gt;</code>: the return type is the wrapped value, not <code>T</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Annotating the return is required for correctness.” <em>Why:</em> it's a contract and a drift-catcher, not a runtime check.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Inference reports; annotations promise.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-best-common-type">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Best common type</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What type does <code>[new Rhino(), new Elephant()]</code> get?” · “Why is my array typed as a union instead of <code>Animal[]</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>For an array literal, TypeScript computes the best common type: a type compatible with every element. If one element's type is a supertype of the others, it picks that; otherwise it keeps the union, so a zoo of <code>Rhino</code> and <code>Elephant</code> becomes <code>(Rhino | Elephant)[]</code>, not <code>Animal[]</code>. The annotation is a candidate too: writing <code>Animal[]</code> makes <code>Animal</code> the answer. The caveat: this is structural inference, not your class hierarchy, so it only considers the types you actually put in the literal.</p>
+          </div>
+
+          <pre><code class="language-typescript">class Animal { name = "animal" }
+class Rhino extends Animal { horn = true }
+class Elephant extends Animal { trunk = true }
+
+// No annotation to guide it → best common type is the union
+const zoo = [new Rhino(), new Elephant()];
+// (Rhino | Elephant)[]
+
+// The annotation becomes a candidate for best common type
+const animalZoo: Animal[] = [new Rhino(), new Elephant()];
+// Animal[]
+
+// The degenerate case: nothing to infer from
+const nothing = []; // annotate before you fill it</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you get <code>Animal[]</code>?”</strong> Annotate the variable, or return it from a function declared to return <code>Animal[]</code>.</li>
+            <li><strong>“Why not always keep the union?”</strong> The union is more precise but forces narrowing before element-specific methods; <code>Animal[]</code> is the deliberate generalization.</li>
+            <li><strong>“What about an empty literal?”</strong> Nothing to infer from: annotate the element type before filling it.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “It picks the base class automatically.” <em>Why:</em> it doesn't walk the hierarchy; it computes a common type from the candidates, and without an annotation that can be the union.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Best common type = a candidate every element fits; annotate to add your own candidate.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-assertion-vs-annotation">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Assertion vs annotation</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>value as T</code> and <code>value: T</code>?” · “When is <code>as</code> dangerous?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>An annotation is a check: <code>const u: User = value</code> makes the compiler verify that <code>value</code> is assignable to <code>User</code>. An assertion is a claim: <code>value as User</code> tells the compiler to trust me, and it only requires the types to overlap enough to be plausible. That's why <code>{ id: 1 } as User</code> compiles while <code>const u: User = { id: 1 }</code> errors: the cast can hide missing properties that blow up at runtime. I use <code>as</code> only at a boundary I've actually validated.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface User { id: number; name: string }
+
+// Assertion: you claim the type
+const a = { id: 1, name: "Ada" } as User;
+// Annotation: the compiler checks it
+const b: User = { id: 1, name: "Ada" };
+
+// Assertions can lie:
+const c = { id: 1 } as User; // compiles… c.name is undefined at runtime
+const n: string = c.name;
+
+// An annotation catches it:
+// const d: User = { id: 1 }; // ❌ Property 'name' is missing
+
+// Assert to unknown first, and only at a validated boundary:
+const raw: unknown = JSON.parse('{"id":1,"name":"Ada"}');
+const e = raw as User; // a promise, not proof</code></pre>
+
+          <ul class="follow">
+            <li><strong>“When is a cast legitimate?”</strong> After a runtime check proves the shape, or for a narrower fact the compiler can't see, like a DOM query selector.</li>
+            <li><strong>“Why cast through <code>unknown</code> first?”</strong> <code>unknown</code> to <code>T</code> is always allowed, so it's the escape hatch — which is exactly why it deserves suspicion.</li>
+            <li><strong>“Does <code>as</code> change the value?”</strong> No: it's erased; it only changes what the compiler believes.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>as</code> converts the value.” <em>Why:</em> it converts nothing at runtime; it only re-labels the type.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Annotation checks; assertion promises.”</p></div>
+        </article>
+
+        <article class="iq" id="s3-implicit-any">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Implicit <code>any</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What is implicit <code>any</code>?” · “Why does <code>noImplicitAny</code> matter?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Implicit <code>any</code> is what an unannotated parameter gets when the compiler can't infer anything: the value silently becomes <code>any</code> and checking stops. <code>noImplicitAny</code>, part of <code>strict</code>, turns that into an error, which is the point: it forces me to either annotate the parameter or fix the untyped source. The caveat: it's a flag, not a guarantee; explicit <code>any</code> still passes, so lint rules and review still matter.</p>
+          </div>
+
+          <pre><code class="language-typescript">// function greet(name) { return name.toUpperCase(); }
+// ❌ Parameter 'name' implicitly has an 'any' type
+
+function greet(name: string): string {
+  return name.toUpperCase();
+}
+
+// Contextual typing can supply the type instead:
+const upper = ["a", "b"].map((n) => n.toUpperCase()); // n: string</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What does the flag not catch?”</strong> Explicit <code>any</code>: someone can still write <code>any</code> by hand.</li>
+            <li><strong>“Why do parameters need annotations when locals don't?”</strong> A local has an initializer to infer from; a parameter's value comes from the caller, so there's nothing to look at.</li>
+            <li><strong>“How do you fix a JS dependency without types?”</strong> Install <code>@types</code>, add a declaration file, or type the wrapper as <code>unknown</code> and narrow.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>strict</code> makes all typing safe.” <em>Why:</em> explicit <code>any</code>, casts, and unvalidated data all still pass the compiler.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“No initializer, no inference: a parameter must be labeled.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td>Annotation vs inference?</td><td>You write the type vs TypeScript derives it.</td></tr>
+            <tr><td><code>const s = "hi"</code>?</td><td><code>"hi"</code> — a literal.</td></tr>
+            <tr><td><code>let s = "hi"</code>?</td><td><code>string</code> — widened.</td></tr>
+            <tr><td>Property of a <code>const</code> object?</td><td>Still widened, unless <code>as const</code>.</td></tr>
+            <tr><td><code>as const</code> on an array?</td><td>A readonly tuple of literal types.</td></tr>
+            <tr><td><code>satisfies</code> vs annotation?</td><td>Checks the shape without overwriting the inferred type.</td></tr>
+            <tr><td><code>any</code> vs <code>unknown</code>?</td><td><code>any</code> disables checking; <code>unknown</code> must be narrowed.</td></tr>
+            <tr><td>Where do you annotate?</td><td>Boundaries: parameters, returns, exported APIs.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🎯 Annotate boundaries, infer the middle</h4><p>Parameters, return types and exported APIs get annotations; locals with initializers and contextually typed callbacks don't.</p></div>
+          <div class="card"><h4>🔁 Widening follows mutability</h4><p><code>let</code> widens, <code>const</code> keeps literals, and object properties widen unless you use <code>as const</code>.</p></div>
+          <div class="card"><h4>🛡️ <code>unknown</code> forces proof</h4><p><code>any</code> turns checking off; <code>unknown</code> makes you narrow before use. Both are erased at runtime.</p></div>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="04-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

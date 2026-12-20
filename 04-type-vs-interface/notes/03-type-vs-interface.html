@@ -100,7 +100,7 @@
               <tr><td>Object shapes</td><td>✅</td><td>✅</td></tr>
               <tr><td>Unions / primitives / tuples</td><td>❌</td><td>✅</td></tr>
               <tr><td>Declaration merging</td><td>✅</td><td>❌</td></tr>
-              <tr><td><code>extends</code> / <code>implements</code></td><td>✅</td><td>via <code>&amp;</code> (no implements)</td></tr>
+              <tr><td><code>extends</code> / <code>implements</code></td><td>✅</td><td>via <code>&amp;</code>; <code>implements</code> works for object aliases</td></tr>
               <tr><td>Mapped / conditional types</td><td>❌</td><td>✅</td></tr>
               <tr><td>Error-message naming</td><td>always named</td><td>may be inlined</td></tr>
               <tr><td>Compiler performance</td><td>faster (large codebases)</td><td>slower with intersections</td></tr>
@@ -126,8 +126,8 @@ type TeaType = 'masala' | 'ginger' | 'lemon';
 // A type can be a primitive
 type Name = string;
 
-// An interface must describe an object shape
-// interface TeaType = 'masala' | 'ginger'; // ❌ Invalid</code></pre>
+// An interface describes an object-like shape; it can't *be* a union
+interface TeaConfig { type: 'masala' | 'ginger' } // ✅ a property can be a union</code></pre>
             </div>
           </div>
         </article>

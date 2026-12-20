@@ -115,18 +115,18 @@ const fetchData = async (): Promise&lt;void&gt; =&gt; {
       <section id="type-only-imports">
         <h2>Type-Only Imports (<code>import type</code>)</h2>
         <article>
-          <p>Some imports are runtime values (the <code>axios</code> object). Others are compile-time types only (<code>AxiosResponse</code>). Under <code>verbatimModuleSyntax</code> or <code>consistent-type-imports</code>, mixing them triggers a warning: "…is a type and must be imported using a type-only import." The fix is <code>import type</code>, which erases the import at build time.</p>
+          <p>Some imports are runtime values (the <code>axios</code> object). Others are compile-time types only (<code>AxiosResponse</code>). Under <code>verbatimModuleSyntax</code> (a compiler option) or <code>consistent-type-imports</code> (an ESLint rule), mixing them is flagged: "…is a type and must be imported using a type-only import." The fix is <code>import type</code>, which erases the import at build time.</p>
           <pre><code class="language-typescript">import axios from 'axios';                 // runtime value
 import type { AxiosResponse } from 'axios'; // type only
 
 const r: AxiosResponse&lt;Todo&gt; = await axios.get&lt;Todo&gt;(url);
 
 // You can also mark a single specifier:
-// import { axios, type AxiosResponse } from 'axios';
+// import axios, { type AxiosResponse } from 'axios';
 
 // Or import the whole namespace as type:
 // import type * as axiosTypes from 'axios';</code></pre>
-          <div class="callout"><p>A red squiggly here is usually a recommendation, not a runtime failure. Fixing it keeps bundlers lean by erasing type-only imports.</p></div>
+          <div class="callout"><p>A red squiggly here is about import hygiene, not your logic. Under default settings the import is erased anyway; under <code>verbatimModuleSyntax</code> it is kept in the output, so fixing it also avoids a possible runtime error.</p></div>
         </article>
       </section>
 

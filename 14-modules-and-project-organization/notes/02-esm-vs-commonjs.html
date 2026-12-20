@@ -122,9 +122,10 @@ module.exports = { brew };
           <pre><code class="language-typescript">// Node ESM requires extensions on relative imports:
 import { brew } from "./brew.js"; // ✅ (source is brew.ts)
 
-// esModuleInterop: makes a CJS module usable as a default import
-import express from "express";     // ✅ with interop
-import * as express from "express"; // ✅ either way
+// esModuleInterop (on by default in modern TS):
+import express from "express"; // ✅ callable default import
+// If you emit CommonJS, this classic form also works:
+// import express = require("express");
 
 // TS-specific CJS-style escape hatches
 import fs = require("fs");
@@ -139,7 +140,7 @@ export = brew;</code></pre>
           <table>
             <thead><tr><th>Error</th><th>Cause</th><th>Fix</th></tr></thead>
             <tbody>
-              <tr><td>"can only be default-imported using esModuleInterop"</td><td>CJS package imported as ESM default</td><td>Enable <code>esModuleInterop</code> or use <code>import * as</code></td></tr>
+              <tr><td>"can only be default-imported using esModuleInterop"</td><td>CJS package imported as ESM default (older configs)</td><td>Enable <code>esModuleInterop</code> (default in modern TS)</td></tr>
               <tr><td><code>ERR_REQUIRE_ESM</code></td><td><code>require()</code> of an ESM-only package</td><td>Switch to <code>import</code>, or upgrade the package</td></tr>
               <tr><td><code>ERR_MODULE_NOT_FOUND</code></td><td>Missing <code>.js</code> extension (Node ESM)</td><td>Add the extension</td></tr>
               <tr><td>"has no default export"</td><td>Package is CJS with named exports</td><td><code>import * as x</code> or <code>import { named }</code></td></tr>

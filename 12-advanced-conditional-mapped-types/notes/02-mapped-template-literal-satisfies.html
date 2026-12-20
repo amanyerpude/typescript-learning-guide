@@ -176,7 +176,7 @@ type MethodNames&lt;T&gt; = {
         <article>
           <p>Template literal types use backtick syntax at the type level. Embed a union and the result is the cartesian product — every combination. This turns string manipulation into a generative tool: event names, CSS units, route patterns, and more.</p>
           <pre><code class="language-typescript">// Simple generation
-type Event = `on${"Click" | "Change" | "Submit"}`;
+type EventName = `on${"Click" | "Change" | "Submit"}`;
 // "onClick" | "onChange" | "onSubmit"
 
 type Size = "sm" | "md" | "lg";
@@ -228,7 +228,7 @@ type Bad&lt;T&gt; = { [K in keyof T as Capitalize&lt;K&gt;]: T[K] };</code></pre
           <pre><code class="language-typescript">const routes = {
   home: "/",
   chai: "/chai",
-} satisfies Record&lt;string, string&gt;;
+} as const satisfies Record&lt;string, string&gt;;
 // routes.chai is "/chai" (literal preserved)
 
 const widened: Record&lt;string, string&gt; = { home: "/" };

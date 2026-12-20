@@ -390,7 +390,7 @@ function useData() {
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 2: Type Narrowing -->
@@ -432,7 +432,7 @@ function useData() {
 
           <div class="code-example">
             <h4>Narrowing with Type Guards</h4>
-            <pre><code class="language-typescript">function handleResult(result: string | string[]) {
+            <pre><code class="language-typescript">function handleResult(result: string | string[] | { message: string }) {
   // typeof guard
   if (typeof result === "string") {
     return result.toUpperCase();  // result: string
@@ -442,8 +442,8 @@ function useData() {
     return result.join(", ");     // result: string[]
   }
   // in guard
-  if ("length" in result) {
-    return result.length;         // result: string | string[]
+  if ("message" in result) {
+    return result.message;        // result: { message: string }
   }
 }
 
@@ -499,7 +499,7 @@ async function getUser(): Promise&lt;User&gt; {
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 3: The `any` Escape Hatch -->
@@ -547,8 +547,8 @@ const name: string = data.name;  // No error even if data is wrong
 console.log(name.toUpperCase()); // Crashes at runtime if name is undefined
 
 // ✅ unknown forces narrowing
-const data: unknown = await fetch("/api/user").then(r =&gt; r.json());
-// const name: string = data.name; // ❌ Error: Object is of type 'unknown'</code></pre>
+const raw: unknown = await fetch("/api/user").then(r =&gt; r.json());
+// const name: string = raw.name; // ❌ Error: 'raw' is of type 'unknown'</code></pre>
           </div>
 
           <div class="framework-example vue">
@@ -581,12 +581,12 @@ const [data, setData] = useState&lt;User | null&gt;(null);
 // Or for truly unknown data, use unknown:
 const [raw, setRaw] = useState&lt;unknown&gt;(null);
 // Narrow before use:
-if (raw && typeof raw === "object" && "id" in raw) {
-  console.log((raw as User).id); // Safe after narrowing
+if (raw && typeof raw === "object" && "id" in raw && typeof raw.id === "number") {
+  console.log(raw.id); // ✅ id is a number
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 4: Discriminated Unions -->
@@ -708,7 +708,7 @@ function Counter() {
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
       </section>
 
@@ -778,7 +778,7 @@ function useFetch&lt;T&gt;(url: string) {
           <h3>2️⃣ Narrow Before You Access</h3>
           <p>Never access properties on a union-typed value without narrowing first. Use <code>typeof</code>, <code>in</code>, <code>instanceof</code>, or a custom type guard to prove the type before using branch-specific properties.</p>
           <pre><code class="language-typescript">// ❌ Wrong — accessing property without narrowing
-function getName(user: { name: string } | { username: string }) {
+function getNameBroken(user: { name: string } | { username: string }) {
   return user.name; // Error: Property 'name' does not exist on type
 }
 
@@ -833,7 +833,7 @@ const data: any = await res.json();
 console.log(data.user.name.toUpperCase()); // Runtime crash if missing
 
 // ✅ unknown — TypeScript forces a guard
-const data: unknown = await res.json();
+const raw: unknown = await res.json();
 
 function isUser(obj: unknown): obj is { id: number; name: string } {
   return (
@@ -843,8 +843,8 @@ function isUser(obj: unknown): obj is { id: number; name: string } {
   );
 }
 
-if (isUser(data)) {
-  console.log(data.name.toUpperCase()); // ✅ Safe
+if (isUser(raw)) {
+  console.log(raw.name.toUpperCase()); // ✅ Safe
 }</code></pre>
 
           <div class="framework-example vue">
@@ -900,7 +900,7 @@ const user = await fetchJSON&lt;User&gt;("/api/user"); // User, not any</code></
         <!-- Gotcha 1 -->
         <article class="gotcha">
           <h3>⚠️ Overly Broad Unions</h3>
-          <p>Using <code>string</code> when you mean a small set of literal values misses the point of unions. A broad union like <code>string | number | boolean | null | undefined[]</code> is almost as dangerous as <code>any</code> — it doesn't constrain your values meaningfully.</p>
+          <p>Using <code>string</code> when you mean a small set of literal values misses the point of unions. A broad union like <code>string | number | boolean | null | undefined</code> is almost as dangerous as <code>any</code> — it doesn't constrain your values meaningfully.</p>
 
           <div class="comparison">
             <div class="wrong">
@@ -978,7 +978,7 @@ parse({});  // Runtime crash: Cannot read properties of undefined</code></pre>
               <h4>✅ <code>unknown</code> Stops Propagation</h4>
               <pre><code class="language-typescript">function parse(data: unknown) {
   // data is unknown — can't access properties without narrowing
-  // const user = data.user; // ❌ Error: Object is of type 'unknown'
+  // const user = data.user; // ❌ Error: 'data' is of type 'unknown'
   if (
     typeof data === "object" && data !== null &&
     "user" in data && data.user !== null &&
@@ -1008,7 +1008,7 @@ const valid = {
 console.log(processResponse(valid)); // Should print "HELLO"
 
 // Test with invalid data:
-// processResponse({}); // Should compile error, not runtime crash</code></pre>
+// processResponse({}); // ❌ No compile error (any) — crashes at runtime</code></pre>
             </div>
             <div class="exercise-hint"><strong>Hint:</strong> Change <code>data: any</code> to <code>data: unknown</code>, then add nested checks with <code>typeof</code>, <code>in</code>, and <code>Array.isArray</code> to validate the structure before accessing properties.</div>
             <div class="exercise-solution" hidden>
@@ -1040,7 +1040,7 @@ function processResponse(data: unknown): string {
 console.log(processResponse({
   result: { data: { items: [{ title: "Hello" }] } }
 })); // "HELLO" ✅
-// processResponse({}); // ❌ Compile error — unknown not assignable</code></pre>
+// processResponse({}); // ✅ Compiles (unknown accepts anything) but throws at runtime</code></pre>
               <button class="btn-hide" onclick="hideSolution(this)">Hide Answer</button>
             </div>
             <button class="btn-show" onclick="showSolution(this)">Show Answer</button>
@@ -1082,12 +1082,12 @@ function area(s: Shape) {
             <summary><span class="ex-number">3</span> <span class="ex-title">Fix the missing narrowing</span><span class="ex-difficulty beginner">Beginner</span></summary>
             <div class="exercise-prompt">
               <p>This discriminated union type has an error because the code accesses a property without narrowing. Fix it:</p>
-              <pre><code class="language-typescript">type Notification =
+              <pre><code class="language-typescript">type AppNotification =
   | { type: "email"; to: string; subject: string }
   | { type: "sms"; phone: string; message: string };
 
-function send(n: Notification) {
-  // ❌ Error: Property 'to' does not exist on type 'Notification'
+function send(n: AppNotification) {
+  // ❌ Error: Property 'to' does not exist on type 'AppNotification'
   console.log(`Sending email to ${n.to}`);
   console.log(`Subject: ${n.subject}`);
 
@@ -1096,7 +1096,7 @@ function send(n: Notification) {
             </div>
             <div class="exercise-hint"><strong>Hint:</strong> Use <code>if (n.type === "email")</code> to narrow to the email branch first, then access <code>n.to</code> and <code>n.subject</code>. Add an <code>else</code> for the SMS branch.</div>
             <div class="exercise-solution" hidden>
-              <pre><code class="language-typescript">function send(n: Notification) {
+              <pre><code class="language-typescript">function send(n: AppNotification) {
   if (n.type === "email") {
     console.log(`Sending email to ${n.to}`);
     console.log(`Subject: ${n.subject}`);
@@ -1391,13 +1391,14 @@ if (isProduct(raw)) {
       <!-- ===== STUDY NOTES & SOURCES ===== -->
       <section id="study-notes">
         <h2>Study Notes &amp; Sources</h2>
-        <p class="section-intro">Quick-revision notes for this topic — four short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+        <p class="section-intro">Quick-revision notes for this topic — five short pages that expand the guide with the finer rules — plus where the material comes from.</p>
 
         <div class="card-grid">
           <div class="card"><h4><a href="notes/01-union-types.html">01 · Union Types</a></h4><p>Syntax, literals, assignment rules, common-members law, object unions, null/undefined, unions vs intersections.</p></div>
           <div class="card"><h4><a href="notes/02-discriminated-unions.html">02 · Discriminated Unions</a></h4><p>Discriminant pattern, exhaustiveness with <code>never</code>, state machines, API results, why tagged beats loose.</p></div>
           <div class="card"><h4><a href="notes/03-any-and-its-alternatives.html">03 · any &amp; Its Alternatives</a></h4><p>The escape hatch, propagation, type guards, predicates, <code>unknown</code>, framework examples.</p></div>
           <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Everything on one page — unions, narrowing guards, discriminated unions, any vs unknown, gotchas.</p></div>
+          <div class="card"><h4><a href="notes/05-interview-prep.html">05 · Interview Prep</a></h4><p>Union, discriminant and any-vs-unknown questions, spoken answers, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

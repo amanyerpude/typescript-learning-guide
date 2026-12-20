@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for advanced TypeScript types: conditional types, distributivity, infer, mapped types, key remapping, template literals, satisfies and brands — with spoken answers, examples and follow-ups.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 12 · Advanced Types</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">How advanced-type questions get asked — and how to answer them out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “A conditional type is an if for types: <code>T extends U ? X : Y</code>.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “It lets a type be computed from another type instead of written twice.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest derivation that proves the point. Two lines beat ten.</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “The catch is distributivity: a naked type parameter is applied to each union member.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the language's own terms: assignable, naked type parameter, distribute, homomorphic, capture.</td></tr>
+              <tr><td>Judgment</td><td>You say when <em>not</em> to use advanced types: “an interface would be clearer here.”</td></tr>
+              <tr><td>Evidence</td><td>A small derivation with the result shown, not just the rule.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: distributivity, <code>readonly</code> patterns, shallow mapped types, erasure.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“An interview answer is a mini lesson: headline first, example second, caveat last. If you get cut off after the headline, it should still be correct.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-conditional-types">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Conditional types</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's a conditional type?” · “How do you write an <code>if</code> for types?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A conditional type is <code>T extends U ? X : Y</code>: if T is assignable to U, the result is X, otherwise Y. It's the type-level <code>if</code>, resolved entirely at compile time. <code>extends</code> here is a shape test, not inheritance: “could I pass T off as U?” Everything else in advanced types builds on it: <code>infer</code> only exists inside a conditional, <code>Exclude</code> is a one-line conditional, and mapped types often use them for values.</p>
+          </div>
+
+          <pre><code class="language-typescript">type IsString&lt;T&gt; = T extends string ? true : false;
+type A = IsString&lt;"chai"&gt;; // true
+type B = IsString&lt;42&gt;;     // false</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Is that inheritance?”</strong> No: it's assignability. A type with extra properties still passes <code>{ tea: string } extends { tea: string }</code>.</li>
+            <li><strong>“What happens with a union?”</strong> It may distribute over the members — the next card.</li>
+            <li><strong>“Where is it used in the standard library?”</strong> <code>Exclude</code>, <code>Extract</code>, <code>ReturnType</code>, <code>Parameters</code>, <code>Awaited</code> are all conditionals.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>extends</code> means the type inherits from U.” <em>Why:</em> it's a structural assignability question, and the inheritance reading leads to wrong predictions.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“In a conditional, <code>extends</code> is a question, not a requirement.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-infer">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>infer</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>infer</code> do?” · “How is <code>ReturnType</code> implemented?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>infer</code> declares a type variable inside the <code>extends</code> pattern of a conditional type. The compiler matches the input against the pattern and fills the variable with whatever fits that slot, then you can use it in the true branch. It's a capture group for types: <code>T extends Promise&lt;infer U&gt; ? U : T</code> unwraps a promise, and <code>Awaited</code> is the recursive version. It only works inside a conditional, and the pattern has to match exactly.</p>
+          </div>
+
+          <pre><code class="language-typescript">type ElementOf&lt;T&gt; = T extends readonly (infer E)[] ? E : never;
+type A = ElementOf&lt;string[]&gt;;           // string
+type B = ElementOf&lt;readonly number[]&gt;;  // number
+type C = ElementOf&lt;[1, "a", true]&gt;;      // 1 | "a" | true
+
+type Unwrap&lt;T&gt; = T extends Promise&lt;infer U&gt; ? Unwrap&lt;U&gt; : T;
+type D = Unwrap&lt;Promise&lt;Promise&lt;boolean&gt;&gt;&gt;; // boolean</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Can you constrain a capture?”</strong> Yes, since TS 4.7: <code>infer S extends string</code> only matches when the captured type is a string.</li>
+            <li><strong>“Can you capture more than one thing?”</strong> Yes, especially in template literals: <code>`${string}:${infer P}/${infer Rest}`</code>.</li>
+            <li><strong>“Why not just index T?”</strong> You can't index a shape you don't know yet; <code>infer</code> discovers it from the pattern.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>infer</code> is a general type operator.” <em>Why:</em> it's only legal in the <code>extends</code> clause of a conditional type (TS1338).</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>infer</code> is a regex capture group for types.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-mapped-types">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Mapped types</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's a mapped type?” · “How would you implement <code>Partial</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A mapped type is the type-level loop: for each key K of T, produce a property. <code>{ [K in keyof T]?: T[K] }</code> is <code>Partial</code>; remove the <code>?</code> with <code>-?</code> and you get <code>Required</code>; add <code>readonly</code> and you get <code>Readonly</code>; restrict K to a subset and you get <code>Pick</code>. Modifiers can be added or removed, and with an <code>as</code> clause you can rename or drop keys. It's how almost every utility type in the standard library is built.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface Chai { name: string; price: number }
+type MyPartial&lt;T&gt; = { [K in keyof T]?: T[K] };
+type MyPick&lt;T, K extends keyof T&gt; = { [P in K]: T[P] };
+
+type P = MyPartial&lt;Chai&gt;;       // { name?: string; price?: number }
+type Q = MyPick&lt;Chai, "price"&gt;; // { price: number }</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What does homomorphic mean?”</strong> Mapping directly over <code>keyof T</code> copies the source's modifiers; <code>-?</code> and <code>-readonly</code> strip them explicitly.</li>
+            <li><strong>“How do you make it deep?”</strong> Recurse into the value type; watch for instantiation-depth limits.</li>
+            <li><strong>“How do you filter keys?”</strong> Use the <code>as</code> clause and return <code>never</code> to drop a key.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Mapped types are deep.” <em>Why:</em> they transform one level; nested objects keep their own required fields.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“A mapped type is <code>Array.map</code> for keys.”</p></div>
+        </article>
+
+        <article class="iq" id="w4-satisfies">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>satisfies</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>satisfies</code> do?” · “<code>satisfies</code> vs <code>as</code> vs an annotation?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>satisfies</code> checks a value against a type without changing the value's inferred type. An annotation <em>sets</em> the type, which can widen literals: <code>const x: Record&lt;string, string&gt; = { home: "/" }</code> makes <code>x.home</code> a plain string. <code>as</code> <em>asserts</em>, silencing the checker and possibly lying. <code>satisfies</code> is the middle ground: it validates the shape and keeps the precise type, so <code>routes.chai</code> stays <code>"/chai"</code>. I reach for it with config objects that must match a contract but preserve literal info.</p>
+          </div>
+
+          <pre><code class="language-typescript">const routes = {
+  home: "/",
+  chai: "/chai",
+} as const satisfies Record&lt;string, string&gt;;
+// routes.chai is "/chai" (literal), not string
+
+const widened: Record&lt;string, string&gt; = { home: "/" };
+// widened.home is string
+
+// const bad = { port: "3000" } satisfies { port: number }; // ❌ string is not number</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Can you combine it with <code>as const</code>?”</strong> Yes: <code>as const satisfies T</code> is the classic config pattern.</li>
+            <li><strong>“When would you annotate instead?”</strong> When you deliberately want widening or a stable public type.</li>
+            <li><strong>“When is <code>as</code> acceptable?”</strong> After a real runtime validation, or for a narrowing you can prove.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>satisfies</code> casts the value.” <em>Why:</em> it doesn't change the type at all; it only checks it.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Annotation sets, <code>as</code> lies, <code>satisfies</code> checks.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-distributivity">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Distributivity</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why is <code>IsString&lt;string | number&gt;</code> <code>boolean</code>?” · “What's a naked type parameter?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Conditional types distribute when the checked type is a naked type parameter: each union member is checked separately and the results are unioned back. So <code>IsString&lt;string | number&gt;</code> becomes <code>true | false</code>, which is <code>boolean</code>. That's exactly what you want when filtering a union — it's how <code>Exclude</code> works — but it's a bug when you meant “does the whole union match?”. Opt out by wrapping both sides in tuples: <code>[T] extends [string]</code> compares the union as one type and gives false.</p>
+          </div>
+
+          <pre><code class="language-typescript">type IsString&lt;T&gt; = T extends string ? true : false;
+type R = IsString&lt;string | number&gt;; // boolean (true | false)
+
+type Whole&lt;T&gt; = [T] extends [string] ? true : false;
+type S = Whole&lt;string | number&gt;; // false
+
+type MyExclude&lt;T, U&gt; = T extends U ? never : T;
+type E = MyExclude&lt;"a" | "b" | "c", "a"&gt;; // "b" | "c"</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do <code>Exclude</code> and <code>Extract</code> use it?”</strong> <code>T extends U ? never : T</code> drops matches; <code>T extends U ? T : never</code> keeps them.</li>
+            <li><strong>“Is wrapping one side enough?”</strong> Wrap both: <code>[T] extends [U]</code>. The check is about comparing the whole union, not just the pattern.</li>
+            <li><strong>“Why does <code>never</code> disappear from a union?”</strong> <code>X | never</code> is <code>X</code>, which is why the filtered members vanish cleanly.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “The conditional always evaluates once for the whole type.” <em>Why:</em> a naked parameter evaluates per member, and that changes the result.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Naked T distributes; <code>[T]</code> compares the whole union.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-built-in-utilities">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Rebuilding the built-ins</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Can you implement <code>Exclude</code> and <code>Extract</code> yourself?” · “What's the difference between them?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>They're all short conditional types. <code>Exclude</code> drops members assignable to U: <code>T extends U ? never : T</code>. <code>Extract</code> keeps them: <code>T extends U ? T : never</code>. <code>ReturnType</code> captures a function's result with <code>infer</code>, <code>Parameters</code> captures the argument tuple, and <code>Awaited</code> recursively unwraps promises. Knowing the definitions makes them predictable: <code>Exclude</code> distributes over the union, so it filters member by member rather than removing keys from an object.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Status = "loading" | "success" | "error" | "idle";
+type Done = Exclude&lt;Status, "loading" | "idle"&gt;;   // "success" | "error"
+type Problems = Extract&lt;Status, "error" | "idle"&gt;; // "error" | "idle"
+
+function brew(name: string, strong: boolean) { return { name, strong }; }
+type Result = ReturnType&lt;typeof brew&gt;;   // { name: string; strong: boolean }
+type Args = Parameters&lt;typeof brew&gt;;     // [name: string, strong: boolean]
+type Value = Awaited&lt;Promise&lt;number&gt;&gt;;   // number</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What does <code>NonNullable</code> do?”</strong> It's <code>Exclude&lt;T, null | undefined&gt;</code>.</li>
+            <li><strong>“<code>ReturnType</code> vs <code>Awaited</code> on an async function?”</strong> <code>ReturnType</code> gives <code>Promise&lt;T&gt;</code>; <code>Awaited</code> gives <code>T</code>.</li>
+            <li><strong>“Does <code>Exclude</code> remove properties from an object type?”</strong> No, it filters unions. <code>Omit</code> is the key-remover.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>Exclude</code> removes keys.” <em>Why:</em> it works on union members; confusing it with <code>Omit</code> is a common slip.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>Exclude</code> drops, <code>Extract</code> keeps, <code>infer</code> captures.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-key-remapping">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Key remapping with <code>as</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you rename keys in a mapped type?” · “How do you filter properties by value type?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>The <code>as</code> clause of a mapped type determines the new key: whatever the expression evaluates to becomes the key, and if it's <code>never</code> the key is dropped. That gives you rename and filter in one pass: <code>[K in keyof T as `get${Capitalize&lt;string &amp; K&gt;}`]</code> builds getter names, and <code>[K in keyof T as T[K] extends number ? K : never]</code> keeps only number-valued properties. The <code>string &amp; K</code> matters because keys can be numbers or symbols, and <code>Capitalize</code> only accepts strings.</p>
+          </div>
+
+          <pre><code class="language-typescript">interface Person { name: string; age: number; location: string }
+
+type Getters&lt;T&gt; = {
+  [K in keyof T as `get${Capitalize&lt;string &amp; K&gt;}`]: () =&gt; T[K];
+};
+// { getName: () =&gt; string; getAge: () =&gt; number; getLocation: () =&gt; string }
+
+type NumberKeys&lt;T&gt; = {
+  [K in keyof T as T[K] extends number ? K : never]: T[K];
+};
+type N = NumberKeys&lt;Person&gt;; // { age: number }</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why <code>string &amp; K</code>?”</strong> <code>keyof T</code> can include number and symbol; intersecting narrows to the string part that <code>Capitalize</code> accepts.</li>
+            <li><strong>“How do you collect the keys as a union instead of an object?”</strong> Index the mapped object with <code>[keyof T]</code>.</li>
+            <li><strong>“Can you use a conditional inside <code>as</code>?”</strong> Yes: the clause is a type expression, so conditionals and template literals both work.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>as</code> in a mapped type is a cast.” <em>Why:</em> it's key remapping; there's no value being asserted.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Key <code>as</code>: rename it, or drop it with <code>never</code>.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-template-literals">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Template literal types</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's a template literal type?” · “How do you parse a route string at the type level?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Template literal types use backtick syntax in type position. Embed a union and you get the cartesian product: <code>`on${"Click" | "Focus"}`</code> is <code>"onClick" | "onFocus"</code>. Besides generating strings — event names, class names, CSS units — they can parse with <code>infer</code>: matching <code>`${string}:${infer P}/${infer Rest}`</code> extracts route params recursively. The intrinsic helpers <code>Uppercase</code>, <code>Lowercase</code>, <code>Capitalize</code> and <code>Uncapitalize</code> transform them. It's the clearest example of types as programs: string math at compile time.</p>
+          </div>
+
+          <pre><code class="language-typescript">type EventName = `on${"Click" | "Change" | "Submit"}`;
+// "onClick" | "onChange" | "onSubmit"
+
+type Size = "sm" | "md" | "lg";
+type ClassName = `btn-${Size}`; // "btn-sm" | "btn-md" | "btn-lg"
+
+type Params&lt;S extends string&gt; =
+  S extends `${string}:${infer P}/${infer Rest}`
+    ? P | Params&lt;Rest&gt;
+    : S extends `${string}:${infer P}`
+      ? P
+      : never;
+type P = Params&lt;"/users/:userId/posts/:postId"&gt;; // "userId" | "postId"</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What does <code>${string}</code> match?”</strong> Any string: it's a pattern, not a finite set.</li>
+            <li><strong>“Can you validate an email at the type level?”</strong> You can approximate patterns, but it gets unreadable; runtime validation is the real check.</li>
+            <li><strong>“Where do libraries use this?”</strong> Event names, CSS-in-JS keys, route params, and query-string parsers.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “It generates strings at runtime.” <em>Why:</em> it's a type; it's erased completely.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Template literal types = string math at the type level.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-infer-patterns">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Why <code>(infer E)[]</code> misses readonly arrays</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why does <code>ElementOf&lt;readonly string[]&gt;</code> give <code>never</code>?” · “What's the difference between <code>(infer E)[]</code> and <code>readonly (infer E)[]</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>(infer E)[]</code> matches only mutable arrays: a readonly array isn't assignable to a mutable one, so the pattern fails and the false branch runs. Add <code>readonly</code> to the pattern and it matches both, because a mutable array is assignable to a readonly array. Tuples still match too, since a tuple is an array; the capture becomes the union of the element types. It's a common interview trap because the first version silently returns <code>never</code> instead of erroring.</p>
+          </div>
+
+          <pre><code class="language-typescript">type ElementOf&lt;T&gt; = T extends (infer E)[] ? E : never;
+type A = ElementOf&lt;readonly string[]&gt;; // never
+
+type ElementOfRO&lt;T&gt; = T extends readonly (infer E)[] ? E : never;
+type B = ElementOfRO&lt;readonly string[]&gt;; // string
+type C = ElementOfRO&lt;[1, "a"]&gt;;           // 1 | "a" (a tuple is an array)</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you support both?”</strong> Use <code>readonly (infer E)[]</code>; it covers mutable arrays and tuples too.</li>
+            <li><strong>“What does a tuple capture?”</strong> The union of its element types with <code>(infer E)[]</code>; use <code>[infer Head, ...infer Tail]</code> for position-specific patterns.</li>
+            <li><strong>“Why doesn't the compiler warn me?”</strong> The conditional is valid; it just took the false branch. That's a silent result, not an error.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “It matches any array.” <em>Why:</em> readonly arrays are not assignable to mutable arrays; the pattern is directional.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Want readonly arrays too? Put <code>readonly</code> in the pattern.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-mapped-shallow">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Mapped types are shallow</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Is <code>Partial&lt;T&gt;</code> deep?” · “How would you write <code>DeepPartial</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>No: <code>Partial</code> only makes the top level optional. If a nested object is present, its own required fields are still required. To go deep you write a recursive mapped type: arrays recurse on their element type, objects map each property through <code>DeepPartial</code>, and primitives stop the recursion. The caveats are recursion limits (TS2589 on very deep or cyclic types) and the fact that homomorphic mapped types preserve modifiers from the source. I use <code>DeepPartial</code> for patch payloads and test fixtures, not for public API types.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Order = { id: string; lines: { qty: number; price: number }[] };
+type P = Partial&lt;Order&gt;;
+// const bad: P = { lines: [{ qty: 1 }] }; // ❌ price missing inside each line
+
+type DeepPartial&lt;T&gt; = T extends (infer U)[]
+  ? DeepPartial&lt;U&gt;[]
+  : T extends object
+    ? { [K in keyof T]?: DeepPartial&lt;T[K]&gt; }
+    : T;
+
+const shallow: P = { lines: [{ qty: 1, price: 2 }] };
+const deep: DeepPartial&lt;Order&gt; = { lines: [{ qty: 1 }] }; // ✅</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What about cyclic types?”</strong> Recursion can blow up; you may need a depth limit or a different design.</li>
+            <li><strong>“Does it handle tuples?”</strong> A tuple is an array, but the mapping loses tuple-ness unless you special-case it with a tuple pattern.</li>
+            <li><strong>“An alternative?”</strong> A schema validator or an explicit patch type where each field is optional by design.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>Partial</code> makes everything optional.” <em>Why:</em> it's one level; nested objects keep their required fields.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Partial is one level; deep needs recursion.”</p></div>
+        </article>
+
+        <article class="iq" id="s3-brand-vs-wrapper">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Brands vs wrappers</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's a branded type?” · “When would you return a <code>Result</code> instead of throwing?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A brand is a phantom tag: you intersect a primitive with an object carrying a unique marker, so <code>UserId</code> and <code>OrderId</code> are both strings at runtime but different types to the compiler. The only way in is a constructor that validates, because the brand doesn't exist at runtime. A wrapper is different: instead of tagging a value, it carries the outcome, like <code>Result&lt;T, E&gt;</code> or an async state union. Brands distinguish same-shape values; wrappers make uncertainty explicit and force you to handle every branch.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Brand&lt;T, B&gt; = T &amp; { readonly __brand: B };
+type UserId = Brand&lt;string, "UserId"&gt;
+type OrderId = Brand&lt;string, "OrderId"&gt;
+
+function toUserId(raw: string): UserId {
+  if (!raw.startsWith("u_")) throw new Error("bad id");
+  return raw as UserId; // validate, then cast
+}
+const uid = toUserId("u_1");
+// const bad: UserId = "u_1";             // ❌ plain string
+// const wrong: UserId = toUserId("x") as OrderId; // ❌ OrderId is not UserId
+
+type Result&lt;T, E = Error&gt; =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
+
+function parsePrice(raw: string): Result&lt;number, "empty" | "nan"&gt; {
+  if (raw.trim() === "") return { ok: false, error: "empty" };
+  const n = Number(raw);
+  if (Number.isNaN(n)) return { ok: false, error: "nan" };
+  return { ok: true, value: n };
+}
+const r = parsePrice("20");
+if (r.ok) r.value.toFixed(2);</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why not brand everything?”</strong> Every brand needs a validated constructor; without one it's just noise.</li>
+            <li><strong>“<code>Result</code> vs exceptions?”</strong> Exceptions are for unexpected failures; <code>Result</code> makes expected failure part of the type and the flow.</li>
+            <li><strong>“Do brands survive JSON?”</strong> No: serialization loses them, so re-validate on the way back in.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A brand is a runtime check.” <em>Why:</em> it's erased; the safety comes from the constructor that validates before casting.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Brand = same value, new identity. Wrapper = same value, plus outcome.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td>Naked <code>T</code> in a conditional?</td><td>It distributes over the union.</td></tr>
+            <tr><td>Compare the whole union?</td><td><code>[T] extends [U]</code>.</td></tr>
+            <tr><td>Where can <code>infer</code> appear?</td><td>Only in the <code>extends</code> clause of a conditional.</td></tr>
+            <tr><td><code>(infer E)[]</code> matches readonly?</td><td>No; add <code>readonly</code> to the pattern.</td></tr>
+            <tr><td>Is <code>Partial</code> deep?</td><td>No, one level.</td></tr>
+            <tr><td><code>Exclude</code> vs <code>Extract</code>?</td><td>Drop vs keep.</td></tr>
+            <tr><td>Does <code>satisfies</code> change the type?</td><td>No, it only checks it.</td></tr>
+            <tr><td>What's a brand at runtime?</td><td>Nothing; it's erased.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🎯 Read it aloud</h4><p>“If T fits U, then X, else Y.” And always ask <em>“is T naked?”</em> before trusting a conditional over a union.</p></div>
+          <div class="card"><h4>🌱 Derive, don't duplicate</h4><p>Go from a value (<code>as const</code>) or a function (<code>typeof fn</code>) to its type, and name intermediate types when the chain gets long.</p></div>
+          <div class="card"><h4>🧱 Types compute, they don't validate</h4><p>Everything here is erased. A brand or a <code>satisfies</code> is only as strong as the runtime check behind it.</p></div>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="04-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

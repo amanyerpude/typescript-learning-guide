@@ -112,7 +112,7 @@ let prices = [10, 20, 30]; // inferred as number[]
 
 // Empty arrays need an explicit element type
 let empty: string[] = [];  // ✅ typed as string[]
-// let loose = [];         // ⚠️ inferred as any[] — avoid</code></pre>
+// let loose = [];         // ⚠️ empty array: nothing to infer from — annotate</code></pre>
           <div class="callout"><p>Under the hood, <code>number[]</code> is shorthand for <code>Array&lt;number&gt;</code>. The <code>Array</code> type is generic — we'll meet generics properly later, but the shorthand is all you need day to day.</p></div>
           <p>Arrays rarely hold just primitives. Combine an array with a custom type to store objects, lock a list against mutation with <code>readonly</code>, and nest brackets for multi-dimensional grids.</p>
           <pre><code class="language-typescript">type Tea = { name: string; price: number };
@@ -124,8 +124,8 @@ let menu: Tea[] = [
 // menu.push({ name: "lemon" });       // ❌ missing price
 // menu.push({ name: "lemon", price: 10 }); // ✅ full shape
 
-// readonly array — no push/pop/splice/reassignment
-let cities: readonly string[] = ["Delhi", "Jaipur"];
+// readonly array locks the contents (const also locks the binding)
+const cities: readonly string[] = ["Delhi", "Jaipur"];
 // cities.push("Pune");   // ❌ Property 'push' does not exist
 // cities[0] = "Agra";    // ❌ only permits reading
 
@@ -184,7 +184,7 @@ function addFlavor(name: string) {
           <li>Combine with a custom type for arrays of objects: <code>Tea[]</code>.</li>
           <li>Use <code>readonly</code> (or <code>as const</code>) when the list must not change after it's built.</li>
           <li>Use <code>number[][]</code> (chained brackets) for grids and tables.</li>
-          <li>Annotate empty arrays explicitly: <code>let x: string[] = []</code> (otherwise <code>never[]</code> or <code>any[]</code>).</li>
+          <li>Annotate empty arrays explicitly: <code>let x: string[] = []</code> (an empty array has nothing to infer from).</li>
         </ul>
         <div class="mental-model"><h4>💡 Mental Model</h4><p>"Annotate the boundaries, let inference handle the middle." Arrays are a boundary type — declare the element type once and trust it everywhere.</p></div>
         <p>Next: <a href="02-tuples.html">02 · Tuples</a> for fixed-length, positional data.</p>

@@ -328,11 +328,10 @@ const chai = require("./chai");
 module.exports = { brew };
 
 // --- Interop: importing a CJS package from ESM ---
-// With esModuleInterop (default under many presets):
-import express from "express";         // ✅ default import works
-// Without it:
-// import express from "express";      // ❌ maybe undefined
-import * as expressNS from "express";  // ✅ namespace import
+// With esModuleInterop (on by default in modern TS):
+import express from "express";         // ✅ callable default import
+// CJS emit alternative:
+// import express = require("express");
 
 // --- TS-specific escape hatches ---
 import fs = require("fs");              // import-equals (CJS style)
@@ -487,12 +486,14 @@ declare module "react" {
 }
 
 // Third-party JS without types
+// typings/untyped-lib.d.ts (global script: no imports/exports)
 declare module "untyped-lib" {
   export function brew(name: string): number;
   export interface Options { strong?: boolean }
 }
 
 // Environment variables
+// (in a global .d.ts, or inside declare global in a module file)
 declare namespace NodeJS {
   interface ProcessEnv { CHAI_API_URL: string }
 }</code></pre>
@@ -507,8 +508,9 @@ import type { Chai } from "./chai";
 declare module "@vue/runtime-core" {
   interface ComponentCustomProperties { $chai: Chai }
 }
-// ⚠️ Without export {}, some tooling treats
-// this file oddly; always end with export {}.</code></pre>
+// ⚠️ This file is a module only because of the import above.
+// Without it, declare module would be a global ambient declaration,
+// not an augmentation of the real library. export {} makes it explicit.</code></pre>
             </div>
             <div class="right">
               <h4>✅ Explicit module + global block</h4>
@@ -763,22 +765,22 @@ export {};</code></pre>
           <div class="comparison">
             <div class="wrong">
               <h4>❌ Fighting the interop</h4>
-              <pre><code class="language-typescript">import express = require("express"); // old style
-const app: any = express();          // losing types to "fix" it</code></pre>
+              <pre><code class="language-typescript">const app: any = require("express")();
+// losing types to make the error go away</code></pre>
             </div>
             <div class="right">
               <h4>✅ Work with the settings</h4>
-              <pre><code class="language-typescript">import express from "express"; // with esModuleInterop
-// or, without it:
-import * as express from "express";
-const app = express();</code></pre>
+              <pre><code class="language-typescript">import express from "express"; // modern default
+const app = express();
+// CommonJS emit alternative:
+// import express = require("express");</code></pre>
             </div>
           </div>
 
           <details class="exercise">
             <summary><span class="ex-number">7</span> <span class="ex-title">Explain the error</span><span class="ex-difficulty beginner">Beginner</span></summary>
             <div class="exercise-prompt">
-              <p>Why does <code>import fs from "fs"</code> error without <code>esModuleInterop</code>?</p>
+              <p>Why did <code>import fs from "fs"</code> error in older configs without <code>esModuleInterop</code>?</p>
             </div>
             <div class="exercise-hint"><strong>Hint:</strong> <code>fs</code> is CommonJS with no real default export; interop synthesizes one.</div>
             <div class="exercise-solution" hidden>
@@ -905,6 +907,7 @@ export type * from "./api";
           <div class="card"><h4><a href="notes/02-esm-vs-commonjs.html">02 · ESM vs CommonJS</a></h4><p>Two module systems, interop, and why extension/setting errors happen.</p></div>
           <div class="card"><h4><a href="notes/03-organizing-types.html">03 · Organizing Types</a></h4><p>Colocation, barrels, path aliases, global declarations, augmentation.</p></div>
           <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Import/export forms and layout patterns on one page.</p></div>
+          <div class="card"><h4><a href="notes/05-interview-prep.html">05 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

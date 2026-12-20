@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for TypeScript unions, narrowing and any: how each question is asked, a spoken answer to say out loud, the example to give, likely follow-ups, and the traps to avoid.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 06 · Understanding Unions &amp; Any</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">How union, narrowing, and any questions get asked — and how to answer them out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “A union is a value that is exactly one of several types.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “It models real variation — a status, a result — without giving up checking like <code>any</code> does.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest example that proves the point. Two lines beat ten.</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “The catch: without narrowing you can only use members common to every option.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the language's own terms: union, literal union, discriminant, narrowing, <code>any</code> vs <code>unknown</code>.</td></tr>
+              <tr><td>Judgment</td><td>You say <em>when</em> to use a union instead of <code>any</code>, not just <em>what</em> it is.</td></tr>
+              <tr><td>Evidence</td><td>A small concrete example, ideally from real code you've written.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: common-members-only access, <code>any</code> contagion, non-literal tags.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“An interview answer is a mini lesson: headline first, example second, caveat last. If you get cut off after the headline, it should still be correct.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-what-is-a-union">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>What a union is</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's a union type in TypeScript?” · “What does <code>string | number</code> mean?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A union says a value is one of several alternatives: <code>string | number</code> is a string or a number, and nothing else. I reach for it when a value genuinely varies — an ID that is sometimes numeric, a status with fixed states — because it still constrains the value, unlike <code>any</code>. The catch: without narrowing you can only use what every member shares, so <code>toString()</code> works but <code>toUpperCase()</code> doesn't on <code>string | number</code>.</p>
+          </div>
+
+                    <pre><code class="language-typescript">// One value, several allowed shapes
+type ID = string | number;
+type Status = "idle" | "loading" | "success";
+
+function formatId(id: ID): string {
+  // Only operations common to every member work without narrowing
+  return id.toString();
+}
+
+formatId("chai-42"); // ✅
+formatId(42);        // ✅
+// formatId(true);   // ❌ boolean fits no member (TS2345)</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you access a member-specific property?”</strong> Narrow first with <code>typeof</code> or another guard; then that branch knows its member.</li>
+            <li><strong>“Can a union contain object shapes?”</strong> Yes — and then only properties shared by every shape are accessible until you discriminate.</li>
+            <li><strong>“What is <code>boolean</code> as a union?”</strong> It is the alias <code>true | false</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A union means the value is all of them.” <em>Why:</em> that is an intersection; a union is exactly one member at runtime.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Union = OR menu: one item per order, never a blend.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-any-vs-unknown">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>any</code> vs <code>unknown</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>any</code> and <code>unknown</code>?” · “When would you use <code>unknown</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Both accept any value, but they differ on the way out. <code>any</code> switches type checking off: it is assignable to everything, and you can call or access anything on it without a check. <code>unknown</code> is the safe top type: anything goes in, but nothing comes out without proof — you must narrow it with a guard first. For external data — API responses, <code>JSON.parse</code>, user input — I use <code>unknown</code>, because it forces the validation I would otherwise forget.</p>
+          </div>
+
+                    <pre><code class="language-typescript">let loose: any = null;
+let safe: unknown = null;
+
+loose = "hello";
+safe = "hello";
+
+const a: string = loose; // ✅ any is assignable to everything
+// const b: string = safe; // ❌ unknown must be proven first (TS2322)
+
+if (typeof safe === "string") {
+  const b: string = safe; // ✅ narrowed by the guard
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“When is <code>any</code> justified?”</strong> Interop with untyped JS or a migration escape hatch — and even then, scope it narrowly.</li>
+            <li><strong>“Does <code>unknown</code> propagate like <code>any</code>?”</strong> No: operations on it error until you narrow, so it stops the infection at the boundary.</li>
+            <li><strong>“What is assignable to <code>unknown</code>?”</strong> Everything; and <code>unknown</code> itself is assignable only to <code>unknown</code> and <code>any</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “They're basically the same.” <em>Why:</em> <code>any</code> is assignable to everything and <code>unknown</code> is not — that single asymmetry is the whole safety difference.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>any</code> trusts blindly; <code>unknown</code> demands proof.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-discriminated-union">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Discriminated unions</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's a discriminated union?” · “How does a <code>switch</code> know which fields exist?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A discriminated union is a union of object shapes sharing one property — the discriminant — with a different literal type per member, like <code>status: "loading"</code> versus <code>status: "success"</code>. Checking that tag narrows the whole object, so inside a <code>switch</code> case TypeScript knows exactly which fields exist. I use it for anything with states: fetch results, reducer actions, UI state. The rules: the tag must be required, unique and literal — a plain <code>string</code> tag discriminates nothing.</p>
+          </div>
+
+                    <pre><code class="language-typescript">type ChaiOrder =
+  | { status: "queued"; cups: number }
+  | { status: "brewing"; startedAt: number }
+  | { status: "served"; servedAt: number };
+
+function describe(order: ChaiOrder): string {
+  switch (order.status) {
+    case "queued":  return `${order.cups} cups queued`;
+    case "brewing": return `Brewing since ${order.startedAt}`;
+    case "served":  return `Served at ${order.servedAt}`;
+  }
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why must the tag be literal?”</strong> Only distinct literal types let the compiler tell members apart; <code>string</code> overlaps every member.</li>
+            <li><strong>“What if the tag is optional?”</strong> <code>in</code> checks and switches can no longer narrow exhaustively — keep it required.</li>
+            <li><strong>“How do you get exhaustiveness?”</strong> A <code>never</code> assertion in the <code>default</code> case.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “It's just a union with a type field.” <em>Why:</em> the tag must be literal, required and unique per member, or it narrows nothing.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“A tagged envelope: the label outside tells you what's inside.”</p></div>
+        </article>
+
+        <article class="iq" id="w4-literal-unions">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Literal unions over broad types</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why not just use <code>string</code> for a status?” · “What's the point of <code>"idle" | "loading"</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A literal union is the cheapest way to make invalid states unrepresentable. If a status is typed <code>string</code>, every typo compiles; if it is <code>"idle" | "loading" | "success" | "error"</code>, the compiler rejects <code>"done"</code> and autocomplete shows the exact menu. I widen to <code>string</code> only at the edges and keep the literal union inside the domain. The caveat: it is still just a type, so nothing validates a runtime string into it without a check.</p>
+          </div>
+
+                    <pre><code class="language-typescript">// ❌ Broad: every string passes, so nothing is checked
+type LooseStatus = string;
+function setLoose(s: LooseStatus) {}
+setLoose("everything-is-fine"); // no complaint
+
+// ✅ Literal: the exact menu is enforced
+type Status = "idle" | "loading" | "success" | "error";
+function setStatus(s: Status) {}
+setStatus("loading");           // ✅
+// setStatus("everything-is-fine"); // ❌ not in the union (TS2345)</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you get from a runtime string to the union?”</strong> Validate it — a guard, a schema library, or a <code>switch</code> — not a cast.</li>
+            <li><strong>“What happens with <code>string | "auto"</code>?”</strong> The literal is subsumed: it collapses to <code>string</code>.</li>
+            <li><strong>“Does a literal union exist at runtime?”</strong> No: it is erased; only the validating check remains.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “It's just a string with documentation.” <em>Why:</em> it changes what compiles — that is the whole point.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>string</code> is a shrug; a literal union is a menu.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-common-members">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Common members only</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why can't I call <code>toUpperCase()</code> on <code>string | number</code>?” · “What operations are allowed on a union?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A union takes the union of the values but the intersection of the capabilities: only what every member supports is callable. On <code>string | number</code> that is <code>toString()</code> and interpolation; <code>toUpperCase()</code> is string-only and <code>toFixed()</code> is number-only, so both error until you narrow. The fix is a guard — <code>typeof id === "string"</code> — after which each branch knows its exact member. I think of it as: the compiler promises only what is true for every possibility.</p>
+          </div>
+
+                    <pre><code class="language-typescript">function printId(id: string | number) {
+  console.log(id.toString()); // ✅ toString exists on every member
+  // id.toUpperCase();        // ❌ string-only (TS2339)
+}
+
+function shout(id: string | number): string {
+  if (typeof id === "string") {
+    return id.toUpperCase(); // ✅ narrowed to string
+  }
+  return id.toFixed(0);       // ✅ narrowed to number
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What about <code>id.length</code>?”</strong> Also an error: <code>number</code> has no <code>length</code>.</li>
+            <li><strong>“Does narrowing happen only inside <code>if</code>?”</strong> It follows control flow: early returns, <code>switch</code>, assignments and <code>&amp;&amp;</code> all narrow.</li>
+            <li><strong>“What if you need a member-specific method without narrowing?”</strong> Convert to a common form first, like <code>id.toString().toUpperCase()</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A union has all the members' methods.” <em>Why:</em> it has the intersection of them — the opposite.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Everyone in the room wears a hat, so the only safe claim is: everyone here wears a hat.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-any-propagation">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>any</code> is contagious</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the danger of <code>any</code>?” · “Why does one <code>any</code> disable checking everywhere?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>any</code> doesn't stay local: every value derived from it — property accesses, call results, arithmetic — is also <code>any</code>, so one annotation at a boundary can silently switch the checker off for the rest of a function. That's why the bug shows up at runtime, far from the <code>any</code>. <code>unknown</code> stops the infection: it accepts anything at the boundary but refuses every operation until you narrow. My rule: <code>unknown</code> for external data, then a guard.</p>
+          </div>
+
+                    <pre><code class="language-typescript">function parse(data: any) {
+  const user = data.user;    // any
+  const name = user.name;    // any
+  return name.toUpperCase(); // no error even if name is undefined
+}
+
+function parseSafe(data: unknown): string {
+  // const user = data.user; // ❌ 'data' is unknown (TS18046)
+  if (
+    typeof data === "object" &amp;&amp; data !== null &amp;&amp;
+    "user" in data &amp;&amp; typeof data.user === "object" &amp;&amp; data.user !== null &amp;&amp;
+    "name" in data.user &amp;&amp; typeof data.user.name === "string"
+  ) {
+    return data.user.name.toUpperCase(); // ✅ proven at every step
+  }
+  throw new Error("Invalid data");
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Does <code>strict</code> flag an explicit <code>any</code>?”</strong> No — <code>noImplicitAny</code> flags unannotated ones; explicit <code>any</code> is allowed, which is why review matters.</li>
+            <li><strong>“How do you contain it?”</strong> Convert at the boundary with a guard or schema parse, so the rest of the code gets a real type.</li>
+            <li><strong>“Is <code>any</code> assignable to <code>unknown</code>?”</strong> Yes, and <code>unknown</code> is assignable to <code>any</code> too.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>any</code> is fine, it's just flexible.” <em>Why:</em> flexibility here means no checking — the compiler can no longer help you.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>any</code> is a dye leak; <code>unknown</code> is a sealed boundary.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-exhaustiveness">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Exhaustiveness with <code>never</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you make sure a switch handles every case?” · “What is <code>never</code> used for?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I add a <code>default</code> case that assigns the leftover to <code>never</code>. If every variant is handled, the leftover is <code>never</code> — the empty type — so it compiles. Add a variant later and the <code>default</code> branch holds it, which isn't assignable to <code>never</code>, so the compiler points at the missing case. It turns “did I forget one?” into a compile error instead of a runtime <code>undefined</code>. The helper <code>assertNever(value: never)</code> reads better and throws if ever reached.</p>
+          </div>
+
+                    <pre><code class="language-typescript">type Result&lt;T&gt; =
+  | { status: "loading" }
+  | { status: "success"; data: T }
+  | { status: "error"; error: string };
+
+function handle&lt;T&gt;(result: Result&lt;T&gt;): string {
+  switch (result.status) {
+    case "loading": return "Loading...";
+    case "success": return `Got ${result.data}`;
+    case "error":   return `Error: ${result.error}`;
+    default:
+      const impossible: never = result; // errors if a variant is added
+      return impossible;
+  }
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why is <code>never</code> assignable to everything?”</strong> It is the bottom type: no value inhabits it, so it can stand in for any return type.</li>
+            <li><strong>“Do you still need a default if every case returns?”</strong> No: TypeScript checks that an exhaustive switch returns on all paths. The <code>never</code> default is for future variants and error messages.</li>
+            <li><strong>“What error do you see when a case is missing?”</strong> Often TS2366 (“lacks ending return”) — the <code>never</code> assignment names the actual variant instead.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>never</code> means it returns nothing.” <em>Why:</em> <code>void</code> means no useful return; <code>never</code> means it never returns normally — it throws or loops.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>never</code> is the empty set: if a variant is left, it isn't empty.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-modeling-results">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Modeling results with unions</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How would you type a function that can fail?” · “Why <code>{ found: true; user } | { found: false }</code> instead of <code>user | null</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I model the outcome as a union of shapes, each carrying only valid fields — <code>{ found: true; user }</code> or <code>{ found: false }</code> — instead of a nullable payload plus flags. Illegal states become unrepresentable: no <code>found: false</code> with a user, and no reading <code>user</code> without checking <code>found</code>. Same pattern as <code>{ ok: true; data } | { ok: false; error }</code> for API results. The caller must handle both branches, and a new variant breaks every switch.</p>
+          </div>
+
+                    <pre><code class="language-typescript">type UserResult =
+  | { found: true; user: { id: number; name: string } }
+  | { found: false };
+
+function getUser(id: number, users: { id: number; name: string }[]): UserResult {
+  const user = users.find(u =&gt; u.id === id);
+  return user ? { found: true, user } : { found: false };
+}
+
+const result = getUser(1, [{ id: 1, name: "Ada" }]);
+if (result.found) {
+  console.log(result.user.name); // ✅ user exists in this branch
+} else {
+  console.log("No user");        // ✅ and here it doesn't
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How is this different from throwing?”</strong> A thrown error isn't visible in the signature; a union makes failure part of the return type the caller must handle.</li>
+            <li><strong>“What about <code>user | null</code>?”</strong> Simpler, but it carries no reason for failure and doesn't scale past two states.</li>
+            <li><strong>“Can you still get the tag check wrong?”</strong> Yes — checking a non-tag property doesn't narrow; check the discriminant itself.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A union of shapes merges their fields.” <em>Why:</em> it is one shape at a time; only shared fields are readable.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“One ticket per outcome: each ticket only lists what that outcome actually has.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-union-vs-intersection">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Union vs intersection</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>A | B</code> and <code>A &amp; B</code>?” · “When would you use each?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A union is OR: one member, only common properties safe. An intersection is AND: both must hold, so all properties exist. I use unions for alternatives — statuses, result shapes — and intersections for composition. The sharp edge: a union of objects doesn't merge: <code>{ a } | { b }</code> gives neither <code>a</code> nor <code>b</code> without narrowing. And a conflicting intersection doesn't error — the property becomes <code>never</code>, surfacing later as a strange failure.</p>
+          </div>
+
+                    <pre><code class="language-typescript">type Named = { name: string };
+type Aged = { age: number };
+
+const either: Named | Aged = { name: "Ada" }; // ✅ one member fits
+// either.age; // ❌ not on every member (TS2339)
+
+const both: Named &amp; Aged = { name: "Ada", age: 30 }; // ✅ all required
+both.name; // ✅
+both.age;  // ✅</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why does union access only show common properties?”</strong> Because at runtime you may hold any member, and the compiler only guarantees what all members have.</li>
+            <li><strong>“What does <code>A &amp; (B | C)</code> mean?”</strong> It distributes: <code>(A &amp; B) | (A &amp; C)</code>.</li>
+            <li><strong>“How do you combine alternatives with shared fields?”</strong> Put the shared fields on every member — that is the discriminated-union pattern.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A union merges the object types.” <em>Why:</em> that is intersection behavior; a union keeps them apart.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Union = OR, intersection = AND.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-predicates-trusted">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Type predicates are trusted, not verified</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Can a type guard be wrong?” · “What's the risk with <code>value is User</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Yes — a predicate is a promise the compiler accepts without checking the body. <code>value is User</code> only has to return a boolean; if the body checks “is an object” and nothing else, the compiler happily treats <code>{}</code> as a <code>User</code>, and failure moves to runtime. So the body deserves the rigor of the type it claims: check null, every required field, and each field's primitive type. Predicates concentrate validation in one place, but they don't validate it for you.</p>
+          </div>
+
+                    <pre><code class="language-typescript">interface User { id: number; name: string }
+
+// ❌ A predicate that only proves "some object"
+function isUser(value: unknown): value is User {
+  return typeof value === "object" &amp;&amp; value !== null;
+}
+
+const maybe: unknown = {};
+if (isUser(maybe)) {
+  // Compiles… but crashes at runtime: maybe.name is undefined
+  maybe.name.toUpperCase();
+}
+
+// ✅ A predicate that checks every field it promises
+function isUserStrict(value: unknown): value is User {
+  return (
+    typeof value === "object" &amp;&amp; value !== null &amp;&amp;
+    "id" in value &amp;&amp; typeof value.id === "number" &amp;&amp;
+    "name" in value &amp;&amp; typeof value.name === "string"
+  );
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How do you make a predicate safe?”</strong> Check null, every required property with <code>in</code>, and each property's type — or let a schema library do it.</li>
+            <li><strong>“Why not just cast?”</strong> A cast is an even weaker promise: no runtime check at all.</li>
+            <li><strong>“Do predicates narrow both branches?”</strong> They narrow the true branch; the else branch narrows only when the input started as a union.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “The compiler checks my guard.” <em>Why:</em> it checks the return type, not the logic.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“A predicate is a signed promise: the compiler trusts the signature, runtime cashes it.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td>Union vs intersection?</td><td>OR vs AND.</td></tr>
+            <tr><td>What can you call on <code>string | number</code> without narrowing?</td><td>Only common members, like <code>toString</code>.</td></tr>
+            <tr><td><code>any</code> vs <code>unknown</code>?</td><td><code>any</code> is assignable everywhere and checks nothing; <code>unknown</code> accepts anything but must be narrowed.</td></tr>
+            <tr><td>What must a discriminant be?</td><td>A required, unique literal in every member.</td></tr>
+            <tr><td><code>typeof null</code>?</td><td><code>"object"</code> — always add <code>value !== null</code>.</td></tr>
+            <tr><td>Does a union merge object members?</td><td>No — access only the shared properties.</td></tr>
+            <tr><td>What is <code>never</code> for?</td><td>The impossible leftover — exhaustiveness checks.</td></tr>
+            <tr><td>Does <code>strict</code> catch explicit <code>any</code>?</td><td>No; <code>noImplicitAny</code> only flags implicit ones.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🎯 Menu, not smoothie</h4><p>A union is one member at a time; only capabilities common to every member are safe until you narrow.</p></div>
+          <div class="card"><h4>🧷 Tags unlock branches</h4><p>A required literal discriminant turns a union into a safe state machine — and a <code>never</code> default keeps it exhaustive.</p></div>
+          <div class="card"><h4>🚪 <code>unknown</code> at the door</h4><p>External data starts as <code>unknown</code> and is narrowed by a guard; <code>any</code> is the one type that disables the checker.</p></div>
+        </div>
+      </section>
+      <div class="section-nav">
+        <span><a href="04-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

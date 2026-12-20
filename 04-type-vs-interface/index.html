@@ -403,7 +403,7 @@ function ChaiBadge({ order }: { order: ChaiOrder }) {
 // &lt;ChaiBadge order={{ tea: "masala" }} /&gt;  // ❌ Missing sugar &amp; strong</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Open the TypeScript Playground</a>
         </article>
 
         <!-- Concept 2: Interfaces -->
@@ -509,7 +509,7 @@ function ChaiBadge({ order, onServed }: ChaiBadgeProps) {
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Open the TypeScript Playground</a>
         </article>
 
         <!-- Concept 3: Type vs Interface Differences -->
@@ -588,7 +588,7 @@ type MasalaChaiT = BaseChaiT &amp; ExtraIngredientT;
 const chai: MasalaChaiT = {
   teaLeaves: 2,
   masala: 1,
-  // ❌ Missing nothing → ✅
+  // ✅ all required properties present
 };
 const incomplete: MasalaChaiT = {
   teaLeaves: 2,
@@ -631,7 +631,7 @@ function ChaiBadge({ tea }: ChaiBadgeProps) {
 // &lt;ChaiBadge tea="coffee" /&gt; // ❌ "coffee" is not a TeaType</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Open the TypeScript Playground</a>
         </article>
 
         <!-- Concept 4: Object Modifiers &amp; Composed Types -->
@@ -720,7 +720,9 @@ interface ChaiRecipe {
 
 const props = defineProps&lt;{ recipe: ChaiRecipe }&gt;();
 
-// props.recipe.tea = 'lemon'  // ❌ props are readonly in Vue
+// Don't mutate props in Vue. Props are shallow-readonly:
+// props.recipe = {...} // ❌ cannot replace the prop
+// props.recipe.tea = 'lemon' // compiles, but mutates shared parent state
 // recipe.sugar is number | undefined — narrow before using
 &lt;/script&gt;</code></pre>
           </div>
@@ -743,7 +745,7 @@ function ChaiBadge({ tea, sugar = 1, label }: ChaiBadgeProps) {
 // &lt;ChaiBadge tea="masala" /&gt;           // ❌ missing required 'label'</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Open the TypeScript Playground</a>
         </article>
       </section>
 
@@ -1442,7 +1444,7 @@ console.log(order);      // ✅ { id, tea, teaLeaves }
       <!-- ===== STUDY NOTES & SOURCES ===== -->
       <section id="study-notes">
         <h2>Study Notes &amp; Sources</h2>
-        <p class="section-intro">Quick-revision notes for this topic — five short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+        <p class="section-intro">Quick-revision notes for this topic — six short pages that expand the guide with the finer rules — plus where the material comes from.</p>
 
         <div class="card-grid">
           <div class="card"><h4><a href="notes/01-type-aliases.html">01 · Type Aliases</a></h4><p>Giving a name to any type: syntax, unions, primitives, tuples, framework examples.</p></div>
@@ -1450,6 +1452,7 @@ console.log(order);      // ✅ { id, tea, teaLeaves }
           <div class="card"><h4><a href="notes/03-type-vs-interface.html">03 · Type vs Interface</a></h4><p>Head-to-head: differences table, <code>extends</code> vs <code>&amp;</code>, performance, error messages, decision rule.</p></div>
           <div class="card"><h4><a href="notes/04-modifiers-and-composed-types.html">04 · Modifiers &amp; Composed Types</a></h4><p>Optional, readonly, literal, union, intersection, discriminated unions, exhaustiveness.</p></div>
           <div class="card"><h4><a href="notes/05-cheatsheet.html">05 · Cheat Sheet</a></h4><p>Everything on one page — comparison table, modifiers, composed types, gotchas.</p></div>
+          <div class="card"><h4><a href="notes/06-interview-prep.html">06 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

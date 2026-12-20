@@ -374,7 +374,7 @@ function handleSubmit(e: React.FormEvent&lt;HTMLFormElement&gt;, cups: number) {
 // &lt;form onSubmit={(e) =&gt; handleSubmit(e, 2)} /&gt;  // ✅</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Open the TypeScript Playground</a>
         </article>
 
         <!-- Concept 2: Return Type Annotations -->
@@ -476,7 +476,7 @@ function OrderButton({ cups }: { cups: number }) {
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Open the TypeScript Playground</a>
         </article>
 
         <!-- Concept 3: void Return Type -->
@@ -540,17 +540,22 @@ function handleOrder(cups: number): void {
 }
 
 function ServeButton() {
-  return &lt;button onClick={handleClick}&gt;Serve&lt;/button&gt;
+  return (
+    &lt;&gt;
+      &lt;button onClick={handleClick}&gt;Serve&lt;/button&gt;
+      &lt;button onClick={() =&gt; handleOrder(2)}&gt;Order 2&lt;/button&gt;
+    &lt;/&gt;
+  )
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Open the TypeScript Playground</a>
         </article>
 
         <!-- Concept 4: Optional & Default Parameters -->
         <article id="concept-optional-default">
           <h3>Optional &amp; Default Parameters</h3>
-          <p>Functions often need inputs that can be skipped. An <strong>optional</strong> parameter uses <code>?</code> (the value may be <code>undefined</code>), while a <strong>default</strong> parameter uses <code>=</code> to fall back to a preset value. Either way, TypeScript's rule is the same: put optional and default parameters <em>at the end</em> of the list.</p>
+          <p>Functions often need inputs that can be skipped. An <strong>optional</strong> parameter uses <code>?</code> (the value may be <code>undefined</code>), while a <strong>default</strong> parameter uses <code>=</code> to fall back to a preset value. Put flexible parameters at the end: the compiler <em>enforces</em> that <code>?</code> comes after required parameters, and a default before a required one compiles but is unreadable.</p>
 
           <div class="mental-model">
             <h4>💡 Mental Model</h4>
@@ -578,8 +583,8 @@ function ServeButton() {
               <line x1="130" y1="105" x2="130" y2="125" stroke="var(--error)" stroke-width="1.5" marker-end="url(#defarrow)"/>
               <line x1="370" y1="105" x2="370" y2="125" stroke="var(--success)" stroke-width="1.5" marker-end="url(#defarrow)"/>
 
-              <text x="250" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">Ordering rule: required → optional (?) → default (=)</text>
-              <text x="250" y="170" text-anchor="middle" font-size="10" fill="var(--muted)">never place a skippable parameter before a required one</text>
+              <text x="250" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">Recommended order: required → optional (?) → default (=)</text>
+              <text x="250" y="170" text-anchor="middle" font-size="10" fill="var(--muted)">an optional (?) parameter can never precede a required one</text>
             </svg>
             <figcaption>Optional and default parameters always go last</figcaption>
           </figure>
@@ -643,7 +648,7 @@ function handleServe(cups?: number): void {
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Open the TypeScript Playground</a>
         </article>
       </section>
 
@@ -741,8 +746,8 @@ function handleServe(): void {
         </article>
 
         <article class="workflow-step">
-          <h3>3️⃣ Order Parameters: Required → Optional → Default</h3>
-          <p>Put required parameters first, then optional (<code>?</code>), then default (<code>=</code>) ones. For object-shaped input, consider a single inline object parameter with each property typed.</p>
+          <h3>3️⃣ Order Parameters: Required First, Flexible Last</h3>
+          <p>Put required parameters first. Optional (<code>?</code>) parameters must follow them; defaults may precede a required one but shouldn't (callers would have to pass <code>undefined</code> to reach it). For object-shaped input, consider a single inline object parameter with each property typed.</p>
           <pre><code class="language-typescript">// ✅ Correct ordering: required, then optional, then default
 function serve(cups: number, note?: string, type: string = "masala") {
   console.log(`${cups} × ${type}, note: ${note ?? "none"}`);
@@ -813,14 +818,14 @@ function createChai(order: {
             <div class="wrong">
               <h4>❌ Unannotated — No Safety</h4>
               <pre><code class="language-typescript">function makeChai(type, cups) {
-  console.log(cups * 2); // "2" * 2 = "22" (string repeat!)
+  console.log(cups + cups); // "2" + "2" = "22" (string concat!)
 }
 makeChai("masala chai", "2"); // no error, wrong result</code></pre>
             </div>
             <div class="right">
               <h4>✅ Annotated — Caught at Compile Time</h4>
               <pre><code class="language-typescript">function makeChai(type: string, cups: number) {
-  console.log(cups * 2); // 4 (real math)
+  console.log(cups + cups); // 4 (real math)
 }
 makeChai("masala chai", 2);  // ✅
 // makeChai("masala chai", "2"); // ❌ caught immediately</code></pre>
@@ -915,16 +920,18 @@ function logChai(): void {
         <!-- Gotcha 3 -->
         <article class="gotcha">
           <h3>⚠️ Optional/Default Parameter Before a Required One</h3>
-          <p>TypeScript requires optional (<code>?</code>) and default (<code>=</code>) parameters to come <em>after</em> required ones. Placing a skippable parameter before a required one creates ambiguity — the compiler won't know how to match arguments to parameters.</p>
+          <p>TypeScript requires optional (<code>?</code>) parameters to come <em>after</em> required ones. Default parameters are technically allowed before a required one, but then the only way to reach the required argument is to pass <code>undefined</code> explicitly.</p>
 
           <div class="comparison">
             <div class="wrong">
               <h4>❌ Optional First</h4>
               <pre><code class="language-typescript">// ❌ A required param can't follow an optional one
 // function serve(type?: string, cups: number) { }
+// TS1016: A required parameter cannot follow an optional parameter
 
-// Also invalid — default before required
-// function bad(type = "masala", cups: number) { }</code></pre>
+// ⚠️ Legal but unreadable — default before required
+function bad(type = "masala", cups: number) { }
+bad(undefined, 2); // the only way to pass cups</code></pre>
             </div>
             <div class="right">
               <h4>✅ Required First, Skippable Last</h4>
@@ -1194,7 +1201,7 @@ function logChai(): void {
           <div class="exercise-prompt">
             <p>This function multiplies wrongly because a string sneaks in. Add types and fix the call:</p>
             <pre><code class="language-typescript">function doubleCups(cups) {
-  return cups * 2; // "2" * 2 gives "22", not 4
+  return cups + cups; // "2" + "2" gives "22", not 4
 }
 
 console.log(doubleCups("2")); // "22" — wrong!</code></pre>
@@ -1202,7 +1209,7 @@ console.log(doubleCups("2")); // "22" — wrong!</code></pre>
           <div class="exercise-hint"><strong>Hint:</strong> Annotate <code>cups: number</code> so <code>"2"</code> is rejected, then pass the number <code>2</code>.</div>
           <div class="exercise-solution" hidden>
             <pre><code class="language-typescript">function doubleCups(cups: number): number {
-  return cups * 2;
+  return cups + cups;
 }
 
 console.log(doubleCups(2));    // 4 ✅
@@ -1315,7 +1322,7 @@ createChai({ type: "masala", sugar: 2, size: "large", note: "hot" }); // ✅ not
           </div>
           <div class="card">
             <h4>↕️ Order: Required → Optional → Default</h4>
-            <p>Put required parameters first, then optional (<code>?</code>), then defaults (<code>=</code>). For structured input, a single inline object parameter with typed properties stays clean.</p>
+            <p>Put required parameters first; keep optional (<code>?</code>) and defaults (<code>=</code>) last. The compiler enforces the <code>?</code> rule; a default before a required one compiles but is unreadable. For structured input, a single inline object parameter with typed properties stays clean.</p>
           </div>
         </div>
       </section>
@@ -1323,7 +1330,7 @@ createChai({ type: "masala", sugar: 2, size: "large", note: "hot" }); // ✅ not
       <!-- ===== STUDY NOTES & SOURCES ===== -->
       <section id="study-notes">
         <h2>Study Notes &amp; Sources</h2>
-        <p class="section-intro">Quick-revision notes for this topic — five short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+        <p class="section-intro">Quick-revision notes for this topic — six short pages that expand the guide with the finer rules — plus where the material comes from.</p>
 
         <div class="card-grid">
           <div class="card"><h4><a href="notes/01-parameter-type-annotations.html">01 · Parameter Type Annotations</a></h4><p>Labeling inputs: <code>name: type</code> syntax, function type expressions <code>(a: string) =&gt; void</code>, contextual typing of callbacks, call signatures.</p></div>
@@ -1331,6 +1338,7 @@ createChai({ type: "masala", sugar: 2, size: "large", note: "hot" }); // ✅ not
           <div class="card"><h4><a href="notes/03-optional-default-and-rest-parameters.html">03 · Optional, Default &amp; Rest Parameters</a></h4><p>Flexible inputs: <code>?</code>, <code>=</code>, <code>...</code>, the ordering rules, <code>undefined</code> vs <code>null</code>, the callback optional-parameter trap.</p></div>
           <div class="card"><h4><a href="notes/04-object-parameters-and-destructuring.html">04 · Object Parameters &amp; Destructuring</a></h4><p>Named arguments: inline shapes, named types, destructured parameters with defaults, the options-object pattern.</p></div>
           <div class="card"><h4><a href="notes/05-cheatsheet.html">05 · Cheat Sheet</a></h4><p>Everything on one page — the four parameter kinds, return type families, function type syntax, error codes, gotchas.</p></div>
+          <div class="card"><h4><a href="notes/06-interview-prep.html">06 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

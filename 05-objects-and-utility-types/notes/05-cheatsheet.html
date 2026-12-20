@@ -105,7 +105,10 @@
             <tr><td><code>Awaited&lt;T&gt;</code></td><td>unwrap <code>Promise</code>s recursively</td></tr>
           </tbody>
         </table>
-        <pre><code class="language-typescript">// Compose them
+        <pre><code class="language-typescript">type Chai = { name: string; price: number; isHot: boolean };
+declare function fetchUser(id: number): Promise&lt;{ name: string }&gt;;
+
+// Compose them
 type UpdateView = Partial&lt;Pick&lt;Chai, "name" | "price"&gt;&gt;;
 // = { name?: string; price?: number }
 
@@ -127,7 +130,7 @@ type User = Awaited&lt;ReturnType&lt;typeof fetchUser&gt;&gt;;</code></pre>
 
       <div class="section-nav">
         <span><a href="03-utility-types.html">← Utility Types</a></span>
-        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+        <span><a href="06-interview-prep.html">Next: Interview Prep →</a></span>
       </div>
       <footer>
         <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>

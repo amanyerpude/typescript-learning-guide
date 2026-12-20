@@ -121,7 +121,7 @@
       <section id="recipes">
         <h2>Recipes</h2>
         <article>
-          <pre><code class="language-typescript">// Union → tuple-able array of all values
+          <pre><code class="language-typescript">// Union of all property value types
 type Values&lt;T&gt; = T[keyof T];
 
 // Keys whose value is a string
@@ -140,7 +140,7 @@ type DeepPartial&lt;T&gt; = T extends (infer U)[] ? DeepPartial&lt;U&gt;[] : T e
 type Unwrap&lt;T&gt; = T extends Promise&lt;infer U&gt; ? Unwrap&lt;U&gt; : T;
 
 // Route params
-type Params<S extends string&gt; = S extends `${string}:${infer P}/${infer Rest}` ? P | Params&lt;Rest&gt; : S extends `${string}:${infer P}` ? P : never;
+type Params&lt;S extends string&gt; = S extends `${string}:${infer P}/${infer Rest}` ? P | Params&lt;Rest&gt; : S extends `${string}:${infer P}` ? P : never;
 
 // Event handler names
 type Handlers&lt;E extends string&gt; = `on${Capitalize&lt;E&gt;}`;
@@ -166,7 +166,7 @@ type Expect&lt;T extends true&gt; = T;</code></pre>
         <article>
           <ul>
             <li><strong>Naked type parameter distributes.</strong> <code>T extends U ? X : Y</code> runs per union member; wrap <code>[T] extends [U]</code> to compare the whole union.</li>
-            <li><strong><code>infer</code> only in conditionals.</strong> And <code>(infer E)[]</code> misses <code>readonly</code> arrays and tuples differ: use <code>readonly (infer E)[]</code>.</li>
+            <li><strong><code>infer</code> only in conditionals.</strong> And <code>(infer E)[]</code> misses <code>readonly</code> arrays: use <code>readonly (infer E)[]</code> (it still matches mutable arrays and tuples).</li>
             <li><strong>Mapped types are shallow.</strong> <code>Partial&lt;T&gt;</code> doesn't touch nested objects; recursion may hit <code>TS2589</code>.</li>
             <li><strong>Homomorphic maps copy modifiers.</strong> <code>[K in keyof T]</code> keeps <code>?</code> and <code>readonly</code> unless you use <code>-?</code> / <code>-readonly</code>.</li>
             <li><strong><code>never</code> vanishes from unions</strong> — the basis of <code>Exclude</code> and key filtering via <code>as never</code>.</li>
@@ -180,7 +180,7 @@ type Expect&lt;T extends true&gt; = T;</code></pre>
 
       <div class="section-nav">
         <span><a href="03-branded-types-and-wrappers.html">← Branded Types &amp; Wrappers</a></span>
-        <span><a href="../index.html">Back to 12 · Advanced Types →</a></span>
+        <span><a href="05-interview-prep.html">Next: Interview Prep →</a></span>
       </div>
       <footer>
         <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>

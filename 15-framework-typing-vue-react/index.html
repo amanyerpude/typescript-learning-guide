@@ -224,7 +224,7 @@
               <rect x="210" y="45" width="130" height="80" rx="8" fill="var(--card-bg)" stroke="var(--border)" stroke-width="1.5"/>
               <text x="275" y="70" text-anchor="middle" font-size="10" fill="var(--text)" font-weight="600">ChaiCard.vue</text>
               <text x="275" y="87" text-anchor="middle" font-size="8" fill="var(--muted)">defineProps&lt;{ chai: Chai }&gt;</text>
-              <text x="275" y="102" text-anchor="middle" font-size="8" fill="var(--muted)">defineEmits&lt;{ serve: [id] }&gt;</text>
+              <text x="275" y="102" text-anchor="middle" font-size="8" fill="var(--muted)">defineEmits&lt;{ serve: [id: number] }&gt;</text>
               <text x="275" y="117" text-anchor="middle" font-size="8" fill="var(--muted)">&lt;slot /&gt;</text>
 
               <line x1="340" y1="65" x2="400" y2="50" stroke="var(--success)" stroke-width="1.5" marker-end="url(#flowarrow)"/>
@@ -469,8 +469,8 @@ function onInput(e: Event) {
   const target = e.target as HTMLInputElement; // or e.target instanceof HTMLInputElement
   console.log(target.value);
 }
-// In templates, inline handlers infer the element:
-// &lt;input @input="(e) =&gt; console.log(e.target.value)" /&gt; ✅ input handler
+// In templates, inline handlers get the native Event type:
+// &lt;input @input="(e) =&gt; console.log((e.target as HTMLInputElement).value)" /&gt;
 
 // --- Both: custom event maps ---
 // Vue: defineEmits&lt;{ serve: [id: number] }&gt;()
@@ -890,6 +890,7 @@ function Toast(props: ToastProps) {
           <div class="card"><h4><a href="notes/02-react-props-hooks-events.html">02 · React: Props, Hooks, Events</a></h4><p>children, hook generics, event types, native prop inheritance.</p></div>
           <div class="card"><h4><a href="notes/03-shared-component-patterns.html">03 · Shared Patterns</a></h4><p>Generic components, discriminated props, typed context.</p></div>
           <div class="card"><h4><a href="notes/04-cheatsheet.html">04 · Cheat Sheet</a></h4><p>Vue and React type maps on one page.</p></div>
+          <div class="card"><h4><a href="notes/05-interview-prep.html">05 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

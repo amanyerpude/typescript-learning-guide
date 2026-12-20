@@ -477,7 +477,7 @@ type Price = z.infer&lt;typeof PriceSchema&gt;; // number</code></pre>
           </div>
 
           <div class="callout">
-            <p><code>z.infer&lt;typeof Schema&gt;</code> is the pattern to memorize: <code>infer</code> (from chapter 12) extracts the output type, <code>typeof</code> passes the schema <em>value</em> into type position. Schemas live in values; types are derived from them.</p>
+            <p><code>z.infer&lt;typeof Schema&gt;</code> is the pattern to memorize: <code>typeof</code> passes the schema <em>value</em> into type position, and <code>z.infer</code> extracts the schema's output type. Schemas live in values; types are derived from them.</p>
           </div>
 
           <div class="comparison">
@@ -590,15 +590,16 @@ import { watch, ref } from 'vue';
 const id = ref('1');
 const chai = ref&lt;Chai | null&gt;(null);
 
-watch(id, async (next) =&gt; {
+watch(id, async (next, _old, onCleanup) =&gt; {
   const controller = new AbortController();
+  onCleanup(() =&gt; controller.abort()); // cancel when id changes or unmounts
   try {
     chai.value = await api.getChai(next, controller.signal);
   } catch (e) {
     if (e instanceof DOMException &amp;&amp; e.name === 'AbortError') return; // cancelled
     throw e;
   }
-}, { onCleanup: () =&gt; controller.abort() });
+});
 &lt;/script&gt;</code></pre>
           </div>
 
@@ -608,7 +609,7 @@ watch(id, async (next) =&gt; {
   const controller = new AbortController();
   api.getChai(id, controller.signal)
     .then(setChai)
-    .catch((e) =&gt; { if ((e as DOMException)?.name !== "AbortError") setError(toError(e)); });
+    .catch((e) =&gt; { if (e instanceof DOMException &amp;&amp; e.name === "AbortError") return; setError(toError(e)); });
   return () =&gt; controller.abort();
 }, [id]);</code></pre>
           </div>
@@ -678,10 +679,12 @@ const user = await request("/api/user", UserSchema); // User ✅</code></pre>
             <div class="wrong">
               <h4>❌ Fire and forget</h4>
               <pre><code class="language-typescript">async function save() {
-  await db.write({ flavor: "masala" }); // ⚠️ no await at call site
-  console.log("saved");               // runs before the write finishes
+  await db.write({ flavor: "masala" });
+  console.log("saved"); // ✅ after the write
 }
-save(); // unhandled rejection if write fails</code></pre>
+save();              // ⚠️ floating promise: nobody waits for it
+console.log("done"); // may run before "saved"
+// errors become unhandled rejections</code></pre>
             </div>
             <div class="right">
               <h4>✅ Await or handle</h4>
@@ -1017,6 +1020,7 @@ if (r.ok) r.value.flavor; else r.error.message;</code></pre>
           <div class="card"><h4><a href="notes/01-promises-async-awaited.html">01 · Promises, async &amp; Awaited</a></h4><p>Promise&lt;T&gt;, await, Promise.all vs allSettled, void vs never.</p></div>
           <div class="card"><h4><a href="notes/02-errors-unknown-never-zod.html">02 · Errors, unknown, never &amp; zod</a></h4><p>Catch narrowing, guards, exhaustiveness, schema validation.</p></div>
           <div class="card"><h4><a href="notes/03-cheatsheet.html">03 · Cheat Sheet</a></h4><p>The async/error/validation patterns on one page.</p></div>
+          <div class="card"><h4><a href="notes/04-interview-prep.html">04 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>
@@ -1039,7 +1043,7 @@ if (r.ok) r.value.flavor; else r.error.message;</code></pre>
       </section>
 
       <footer>
-        <p>Part of the <a href="../12-advanced-conditional-mapped-types/index.html">TypeScript Learning Guide</a> · Built with Pico.css &amp; Prism.js</p>
+        <p>Part of the <a href="../index.html">TypeScript Learning Guide</a> · Built with Pico.css &amp; Prism.js</p>
       </footer>
     </main>
   </div>

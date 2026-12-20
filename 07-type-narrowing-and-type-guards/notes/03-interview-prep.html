@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for TypeScript narrowing and type guards: how each question is asked, a spoken answer to say out loud, the example to give, likely follow-ups, and the traps to avoid.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 07 · Type Narrowing &amp; Type Guards</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">How narrowing and type-guard questions get asked — and how to answer them out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “Narrowing refines a broad type using checks the compiler can prove.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “It's how <code>unknown</code> becomes usable without a cast — each guard rules out what can't be there.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest example that proves the point. Two lines beat ten.</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “The catch: it's flow-sensitive and erased — and a predicate is trusted, not verified.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the terms: narrowing, type guard, type predicate, assertion function, discriminant, exhaustiveness.</td></tr>
+              <tr><td>Judgment</td><td>You say <em>when</em> to use a predicate versus an assertion, not just what they are.</td></tr>
+              <tr><td>Evidence</td><td>A small concrete example, ideally from real code you've written.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: <code>typeof null</code>, truthiness dropping falsy values, optional properties on both sides of <code>in</code>.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“An interview answer is a mini lesson: headline first, example second, caveat last. If you get cut off after the headline, it should still be correct.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-what-is-narrowing">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>What narrowing is</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What is type narrowing?” · “How does TypeScript know a value's type inside an <code>if</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Narrowing is the compiler refining a broad type using checks it can prove from control flow. If a value is <code>number | string</code> and you check <code>typeof padding === "number"</code>, inside that branch it is <code>number</code>, and after an early return the rest is <code>string</code>. It works from evidence the compiler understands: <code>typeof</code>, <code>instanceof</code>, <code>in</code>, equality, truthiness, <code>Array.isArray</code>, predicates. The caveat: it is flow-sensitive — reassignment can invalidate it, and it doesn't cross function boundaries unless you write a predicate.</p>
+          </div>
+
+                    <pre><code class="language-typescript">function padLeft(padding: number | string, input: string): string {
+  if (typeof padding === "number") {
+    return " ".repeat(padding) + input; // padding: number
+  }
+  return padding + input;               // padding: string
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Does narrowing change the runtime value?”</strong> No — it is purely static analysis; the guards are ordinary JavaScript checks.</li>
+            <li><strong>“Why does an early return narrow the rest of the function?”</strong> TypeScript tracks reachability: the remaining code is only reached when the check failed.</li>
+            <li><strong>“What's the difference between narrowing and casting?”</strong> A cast asserts; narrowing proves.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Narrowing converts the value at runtime.” <em>Why:</em> it is compile-time only — the guards run, the types are erased.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Narrowing is elimination: each check rules out members of the union.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-built-in-guards">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>The built-in guards</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What built-in type guards does TypeScript have?” · “How do you narrow a union of primitives, classes, and arrays?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>There are five families I use constantly: <code>typeof</code> for primitives and functions, <code>instanceof</code> for class instances, <code>in</code> for property presence on objects, <code>Array.isArray</code> for arrays, and truthiness or equality checks for null and undefined. Each one narrows the union by removing members that can't satisfy the check, and they compose — check <code>typeof</code> first, then a property, then call a method. Two caveats: <code>typeof null</code> is <code>"object"</code>, and <code>Array.isArray</code> narrows to <code>any[]</code>, so element types still need their own check.</p>
+          </div>
+
+                    <pre><code class="language-typescript">type Fish = { swim: () =&gt; void };
+type Bird = { fly: () =&gt; void };
+
+function move(animal: Fish | Bird) {
+  if ("swim" in animal) return animal.swim(); // Fish
+  return animal.fly();                       // Bird
+}
+
+function sum(values: number | number[]) {
+  if (Array.isArray(values)) {
+    return values.reduce((a, b) =&gt; a + b, 0); // number[]
+  }
+  return values;                             // number
+}
+
+function format(value: string | Date) {
+  if (typeof value === "string") return value.toUpperCase(); // string
+  return value.toUTCString();                                // Date
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What does <code>typeof</code> return for functions?”</strong> <code>"function"</code> — useful to separate callables from other objects.</li>
+            <li><strong>“Does <code>in</code> work on primitives?”</strong> It expects an object on the left; use it after an object check.</li>
+            <li><strong>“Which guard works for interfaces?”</strong> None directly — interfaces have no runtime identity; use <code>in</code> plus property checks, or a predicate.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>instanceof</code> works for any type.” <em>Why:</em> it needs a class — a runtime value — so it can't check an interface or a type alias.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Each guard is a checkpoint that removes the possibilities that can't pass.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-typeof-null">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>typeof null</code> is <code>"object"</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the classic bug in <code>typeof value === "object"</code> checks?” · “Does <code>typeof</code> narrow null to object?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Yes — <code>typeof null</code> is <code>"object"</code>, so a check meant for objects also accepts null, and then <code>Object.keys(null)</code> crashes at runtime. The fix: always add <code>value !== null</code>, or use <code>value != null</code> to drop both null and undefined. It matters most in predicates and API parsing, where null is exactly what you're guarding against. I treat every <code>typeof x === "object"</code> as incomplete until I see the null check next to it.</p>
+          </div>
+
+                    <pre><code class="language-typescript">function getKeys(value: unknown): string[] {
+  // typeof null === "object", so the null check is not optional
+  if (typeof value === "object" &amp;&amp; value !== null) {
+    return Object.keys(value); // ✅ value: object
+  }
+  return [];
+}
+
+getKeys(null);     // [] — rejected, no crash
+getKeys({ a: 1 }); // ["a"]</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What's the type after <code>typeof x === "object"</code>?”</strong> For <code>unknown</code>, it is <code>object | null</code> — which is why property access still errors until you exclude null.</li>
+            <li><strong>“Does <code>Array.isArray</code> have the same issue?”</strong> No: it is false for null.</li>
+            <li><strong>“What does <code>value != null</code> remove?”</strong> Both <code>null</code> and <code>undefined</code> — loose equality is exactly the nullish test.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>typeof</code> is reliable.” <em>Why:</em> null, arrays and dates all report <code>"object"</code>.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>typeof</code> reads the box label, not the contents: object includes null, arrays and dates.”</p></div>
+        </article>
+
+        <article class="iq" id="w4-truthiness">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>Truthiness pitfalls</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Is <code>if (value)</code> a safe null check?” · “What values are falsy in JavaScript?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>if (value)</code> narrows out <code>null</code> and <code>undefined</code>, but it also drops every other falsy value: <code>0</code>, <code>0n</code>, <code>""</code>, <code>NaN</code> and <code>false</code>. So it is fine when you only care about “has something”, and wrong when zero or empty string are legitimate — <code>cups || 1</code> turns 0 cups into 1. When only nullish values should fall back, use <code>??</code>; when empty values matter, check explicitly with <code>value !== null</code>. I ask myself which values are valid before choosing the check.</p>
+          </div>
+
+                    <pre><code class="language-typescript">function printAll(strs: string | string[] | null) {
+  if (strs &amp;&amp; typeof strs === "object") {
+    for (const s of strs) console.log(s); // string[]
+  } else if (typeof strs === "string") {
+    console.log(strs); // string
+  }
+}
+
+// Truthiness drops every falsy value, not just null/undefined:
+function price(cups?: number) {
+  return cups || 1;  // ❌ 0 becomes 1
+}
+function priceFixed(cups?: number) {
+  return cups ?? 1;  // ✅ 0 stays 0
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Difference between <code>||</code> and <code>??</code>?”</strong> <code>||</code> falls back on any falsy value; <code>??</code> only on null or undefined.</li>
+            <li><strong>“Why does <code>if (strs)</code> skip the empty string?”</strong> <code>""</code> is falsy — the handbook's classic warning.</li>
+            <li><strong>“Can you still use truthiness safely?”</strong> Yes, when falsy values are invalid by definition — like an optional callback.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>if (x)</code> means x is not null.” <em>Why:</em> it means x is truthy — a stronger, often unintended filter.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Truthiness filters for 'meaningful', not for 'exists'.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-custom-predicates">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Custom type predicates</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you write your own type guard?” · “What does <code>value is User</code> mean?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A type predicate is a function whose return type is <code>param is Type</code>: if it returns true, the compiler narrows the argument to that type. The body is plain validation — a non-null object, then each required property with <code>in</code> and <code>typeof</code>. It's how I turn <code>unknown</code> from an API into a domain type once instead of repeating casts. It also drives <code>Array.filter</code>: <code>unknown[].filter(isUser)</code> becomes <code>User[]</code>. The catch: the compiler trusts the predicate, so a loose body quietly lies.</p>
+          </div>
+
+                    <pre><code class="language-typescript">interface User { id: number; name: string }
+
+function isUser(value: unknown): value is User {
+  return (
+    typeof value === "object" &amp;&amp; value !== null &amp;&amp;
+    "id" in value &amp;&amp; typeof value.id === "number" &amp;&amp;
+    "name" in value &amp;&amp; typeof value.name === "string"
+  );
+}
+
+const raw: unknown = JSON.parse('{"id":1,"name":"Ada"}');
+if (isUser(raw)) {
+  raw.name.toUpperCase(); // ✅ raw: User
+}
+
+// Predicates also narrow array results:
+const mixed: unknown[] = [{ id: 1, name: "Ada" }, "nope", 42];
+const users: User[] = mixed.filter(isUser); // ✅ User[]</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why does <code>filter(isUser)</code> infer <code>User[]</code>?”</strong> The <code>filter</code> overload uses the predicate as the type guard for the result.</li>
+            <li><strong>“Can a predicate narrow to a union?”</strong> Yes: <code>value is "masala" | "ginger"</code> is a valid predicate.</li>
+            <li><strong>“What's the difference from a boolean validator?”</strong> A boolean return doesn't narrow; only the <code>is</code> annotation does.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “The annotation validates the value at runtime.” <em>Why:</em> the annotation is compile-time; only the body validates.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“A predicate is a named proof: check once, trust everywhere.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-control-flow">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Control flow analysis</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How does an early return affect types?” · “Does assignment narrow a variable?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>TypeScript tracks reachability, so a check that returns or throws removes that case from everything after it: <code>if (value === null) return</code> leaves <code>value</code> as <code>string</code>. It also follows <code>else</code>, <code>switch</code>, <code>&&</code> and assignments — after <code>id = 42</code>, <code>id</code> is <code>number</code>, checked against its declared type. Early returns win: each guard shrinks the type for the rest of the function. The caveat: assignments are checked against the declared type, so <code>id = true</code> fails rather than widening.</p>
+          </div>
+
+                    <pre><code class="language-typescript">function process(value: string | null): string {
+  if (value === null) return "default";
+  return value.toUpperCase(); // ✅ string after the early return
+}
+
+function logLength(value?: string) {
+  value &amp;&amp; console.log(value.length); // ✅ string inside &amp;&amp;
+}
+
+let id: string | number = "abc";
+id = 42;
+console.log(id.toFixed(0)); // ✅ assignment narrowed id to number</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why does <code>value &amp;&amp; value.length</code> work?”</strong> Inside the right side of <code>&amp;&amp;</code>, value is narrowed to truthy.</li>
+            <li><strong>“Does a <code>throw</code> narrow like a return?”</strong> Yes — the code after it is unreachable, same as return.</li>
+            <li><strong>“Does narrowing survive a reassignment?”</strong> No: assigning a new value recomputes the narrowed type from the assigned value.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “Narrowing is just if/else.” <em>Why:</em> it follows the whole flow — returns, throws, switches, assignments, logical operators.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Each branch that exits shrinks the world the rest of the code lives in.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-exhaustive-switch">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Exhaustive switches with <code>never</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you guarantee every union case is handled?” · “Why does <code>assertNever</code> take <code>never</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I switch on the discriminant and end with a <code>default</code> that passes the leftover to a <code>never</code>-typed helper. When every case is handled, the leftover is <code>never</code> and it compiles; when a variant is added, the leftover is that variant, which isn't assignable to <code>never</code>, so the compiler flags the missing case. The helper also covers runtime, throwing if an impossible value slips through. It's the cheapest way to make “forgot to update this switch” impossible to merge.</p>
+          </div>
+
+                    <pre><code class="language-typescript">type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "square"; sideLength: number };
+
+function assertNever(value: never): never {
+  throw new Error(`Unhandled: ${JSON.stringify(value)}`);
+}
+
+function getArea(shape: Shape): number {
+  switch (shape.kind) {
+    case "circle": return Math.PI * shape.radius ** 2;
+    case "square": return shape.sideLength ** 2;
+    default: return assertNever(shape);
+  }
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why is the parameter type <code>never</code> the check?”</strong> Because only <code>never</code> is assignable to <code>never</code>, so any remaining member is an error.</li>
+            <li><strong>“What if the switch has no default?”</strong> A missing case usually surfaces as TS2366 (“lacks ending return”) instead of a precise message.</li>
+            <li><strong>“Does it work with an <code>if</code> chain?”</strong> Yes — end with <code>assertNever(value)</code> after all branches, same effect.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “The default case is unreachable code.” <em>Why:</em> it is reachable until it isn't — it is precisely the compile-time proof that it can't be.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“The default case is the bucket for everything I forgot; <code>never</code> means the bucket is empty.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-assertion-functions">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Assertion functions</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's an assertion function?” · “What does <code>asserts value is string</code> mean?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>An assertion function is a guard that throws instead of returning a boolean: its signature is <code>asserts value is Type</code>, so if it returns normally, <code>value</code> is treated as that type for the rest of the scope. I use it to validate inputs once: everything after narrows without extra <code>if</code>s. The body checks and throws on failure. The caveat: the annotation is mandatory, and the compiler trusts your body, so it must actually check what it claims.</p>
+          </div>
+
+                    <pre><code class="language-typescript">function assertIsString(value: unknown): asserts value is string {
+  if (typeof value !== "string") throw new Error("Expected a string");
+}
+
+function process(value: unknown) {
+  assertIsString(value);
+  value.toUpperCase(); // ✅ string for the rest of the scope
+}
+
+process("chai");</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Predicate or assertion — how do you choose?”</strong> Predicate when the caller should branch on a boolean; assertion when failure means the rest of the function is invalid anyway.</li>
+            <li><strong>“Why does an assertion need an explicit return type?”</strong> Because <code>asserts</code> can't be inferred from the body — it must be declared.</li>
+            <li><strong>“Do assertion arrow functions work?”</strong> Yes, if the variable itself is explicitly annotated; otherwise the call errors with TS2775.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “An assertion returns whether the value is valid.” <em>Why:</em> it returns void and throws on failure — the narrowing is a consequence of returning normally.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Assertion = prove it or crash: after the call, the proof stands for the rest of the scope.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-predicate-vs-assertion">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Predicate vs assertion</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “When would you use an assertion function over a type predicate?” · “What's the difference between <code>x is T</code> and <code>asserts x is T</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A predicate returns a boolean and narrows where you branch on it: <code>if (isString(x))</code> — the caller handles false. An assertion returns void, throws on failure, and narrows the value for all code after the call — the caller decided failure is exceptional. I use assertions at the start of a function that can't proceed with bad input, and predicates when the caller should handle the negative case. Both are compile-time promises backed by the runtime check you wrote.</p>
+          </div>
+
+                    <pre><code class="language-typescript">// Predicate: returns boolean, narrows inside `if`
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+// Assertion: returns void (throws), narrows after the call
+function assertIsString(value: unknown): asserts value is string {
+  if (typeof value !== "string") throw new Error("Expected a string");
+}
+
+function withPredicate(value: unknown) {
+  if (isString(value)) {
+    value.toUpperCase(); // ✅ only in the true branch
+  }
+  // value is still unknown here
+}
+
+function withAssertion(value: unknown) {
+  assertIsString(value);
+  value.toUpperCase(); // ✅ for the rest of the scope
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Which one composes with <code>&amp;&amp;</code>?”</strong> Predicates, since they are boolean expressions; assertions are statements.</li>
+            <li><strong>“Which narrows in the else branch?”</strong> Predicates, when the input was a union; assertions have no else branch.</li>
+            <li><strong>“Do assertions work in arrow functions?”</strong> Yes, but the variable needs an explicit type annotation; an inferred one loses the assertion signature (TS2775).</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “They're interchangeable.” <em>Why:</em> one narrows a branch, the other narrows the rest of the scope — different caller contracts.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Predicate asks 'is it?'; assertion says 'it must be' — or throws.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-in-optional">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3><code>in</code> and optional properties</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Does <code>"prop" in x</code> always narrow?” · “Why didn't the <code>in</code> check remove that type?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>No — <code>in</code> narrows only what the compiler can prove. If <code>swim</code> is required on Fish and absent on Bird, <code>"swim" in animal</code> splits: true is Fish, false is Bird. But if <code>swim</code> is optional on Fish, absence proves nothing — a Fish without swim is legal — so Fish stays in both branches, and only the true branch narrows (Bird declares no swim). So optional properties weaken <code>in</code> checks, and discriminated unions with required literal tags narrow more reliably.</p>
+          </div>
+
+                    <pre><code class="language-typescript">type Fish = { swim?: () =&gt; void };
+type Bird = { fly: () =&gt; void };
+
+function move(animal: Fish | Bird) {
+  if ("swim" in animal) {
+    const fish: Fish = animal; // ✅ narrows: only Fish declares swim
+    fish.swim?.();
+  } else {
+    // swim is optional on Fish, so absence proves nothing:
+    // animal is still Fish | Bird here
+    const stillBoth: Fish | Bird = animal;
+    // const onlyBird: Bird = animal; // ❌ Fish may still be here
+  }
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What's the type in the else branch?”</strong> <code>Fish | Bird</code> — both may lack <code>swim</code>.</li>
+            <li><strong>“What if both types declare the property as optional?”</strong> Then neither branch narrows; both stay the union.</li>
+            <li><strong>“How do you get reliable <code>in</code> narrowing?”</strong> Make the checked property required on exactly the members you want to separate.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>in</code> always narrows away the other member.” <em>Why:</em> optional properties keep their type on both sides.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Absence only proves something when the property was mandatory.”</p></div>
+        </article>
+
+        <article class="iq" id="s3-array-isarray">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3><code>Array.isArray</code> narrows to <code>any[]</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why is my element type <code>any</code> after <code>Array.isArray</code>?” · “Is <code>Array.isArray</code> a complete guard?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>Array.isArray</code> is declared as <code>arg is any[]</code>, so after it your value is an array of <code>any</code> — not <code>unknown[]</code>, and not your element type. Element access then type-checks silently whatever the elements are; the guard proved “array”, nothing about the contents. I treat it as half a guard: follow it with an element check — <code>value.every(v =&gt; typeof v === "number")</code> — or a predicate like <code>isNumberArray</code> that composes both. Otherwise you swapped an unknown for a quieter <code>any</code>.</p>
+          </div>
+
+                    <pre><code class="language-typescript">function first(value: unknown) {
+  if (Array.isArray(value)) {
+    // value: any[] — the element type is any, not unknown
+    const item = value[0];  // any
+    const n: number = item; // ✅ compiles… even if it's a string
+    return n;
+  }
+  return 0;
+}
+
+// Element checks are still your job:
+function numbersOnly(value: unknown): number[] | null {
+  if (Array.isArray(value) &amp;&amp; value.every((v) =&gt; typeof v === "number")) {
+    return value; // ✅ elements checked
+  }
+  return null;
+}</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why <code>any[]</code> and not <code>unknown[]</code>?”</strong> It is the historical signature of <code>isArray</code>; <code>any[]</code> keeps old code assignable, at the cost of element safety.</li>
+            <li><strong>“Does <code>every</code> narrow the array type?”</strong> No — <code>every</code> returns a boolean without a predicate signature, so you need your own predicate to narrow.</li>
+            <li><strong>“What does it do to a union?”</strong> It removes non-array members and keeps the array ones: <code>string | number[]</code> becomes <code>number[]</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “After <code>Array.isArray</code> the array is safely typed.” <em>Why:</em> it is <code>any[]</code> — the elements are unchecked.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>Array.isArray</code> certifies the container, not the contents.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td>What is narrowing?</td><td>Refining a broad type with checks the compiler can prove from control flow.</td></tr>
+            <tr><td>Name four built-in guards.</td><td><code>typeof</code>, <code>instanceof</code>, <code>in</code>, <code>Array.isArray</code> — plus truthiness and equality.</td></tr>
+            <tr><td><code>typeof null</code>?</td><td><code>"object"</code> — always add <code>!== null</code>.</td></tr>
+            <tr><td>What does <code>x is T</code> mean?</td><td>A predicate: when it returns true, x is T.</td></tr>
+            <tr><td><code>asserts x is T</code>?</td><td>An assertion: throws on failure and narrows for the rest of the scope.</td></tr>
+            <tr><td>What does <code>if (x)</code> filter out?</td><td>Every falsy value: <code>false</code>, <code>0</code>, <code>0n</code>, <code>""</code>, <code>NaN</code>, <code>null</code>, <code>undefined</code>.</td></tr>
+            <tr><td>Why does the <code>never</code> default catch missing cases?</td><td>The unhandled variant can't be assigned to <code>never</code>.</td></tr>
+            <tr><td>Does <code>in</code> narrow optional properties?</td><td>No — optional properties stay on both sides.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🔬 Guards are proofs</h4><p>Narrowing is only as good as the runtime check the compiler recognizes — and a predicate is trusted, not verified.</p></div>
+          <div class="card"><h4>🧱 <code>unknown</code> first</h4><p>Start external data as <code>unknown</code> and narrow field by field; predicates and assertions centralize the proof.</p></div>
+          <div class="card"><h4>🪤 The two classic traps</h4><p><code>typeof null === "object"</code>, and truthiness eating <code>0</code>, <code>""</code> and <code>false</code>.</p></div>
+        </div>
+      </section>
+      <div class="section-nav">
+        <span><a href="02-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

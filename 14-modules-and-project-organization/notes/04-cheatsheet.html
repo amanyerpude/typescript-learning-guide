@@ -111,10 +111,9 @@ type Compute = Heavy["default"];</code></pre>
               <tr><td>Tree-shaking</td><td>✅</td><td>❌</td></tr>
             </tbody>
           </table>
-          <pre><code class="language-typescript">// Interop
-import express from "express";       // with esModuleInterop
-import * as express from "express";  // without
-import fs = require("fs");           // TS CJS-style
+          <pre><code class="language-typescript">// Interop (esModuleInterop is on by default in modern TS)
+import express from "express";      // ✅ callable default import
+import fs = require("fs");           // CJS-style (CommonJS emit only)
 export = brew;                      // TS export-equals</code></pre>
           <table>
             <thead><tr><th>Error</th><th>Fix</th></tr></thead>
@@ -184,7 +183,7 @@ declare module "@vue/runtime-core" {
 
       <div class="section-nav">
         <span><a href="03-organizing-types.html">← Organizing Types</a></span>
-        <span><a href="../index.html">Back to 14 · Modules &amp; Project Organization →</a></span>
+        <span><a href="05-interview-prep.html">Next: Interview Prep →</a></span>
       </div>
       <footer>
         <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>

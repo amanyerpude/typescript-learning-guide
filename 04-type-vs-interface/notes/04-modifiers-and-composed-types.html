@@ -86,7 +86,9 @@
       <section id="modifiers">
         <h2>Modifiers: <code>?</code> and <code>readonly</code></h2>
         <article>
-          <pre><code class="language-typescript">interface ChaiRecipe {
+          <pre><code class="language-typescript">type TeaType = 'masala' | 'ginger' | 'lemon';
+
+interface ChaiRecipe {
   tea: TeaType;          // required
   bio?: string;          // optional — may be omitted
   readonly appName: string; // read-only — set once, never reassigned
@@ -129,7 +131,7 @@ function orderChai(tea: TeaType) {
 }
 orderChai("masala"); // ✅
 // orderChai("coffee"); // ❌ "coffee" is not a TeaType</code></pre>
-          <div class="callout"><p>By default, TypeScript <em>widens</em> literals: <code>let x = "GET"</code> becomes <code>string</code>. Use <code>const</code> or <code>as const</code> to keep the literal. See the widening lesson (01) for details.</p></div>
+          <div class="callout"><p>By default, TypeScript <em>widens</em> literals: <code>let x = "GET"</code> becomes <code>string</code>. Use <code>const</code> or <code>as const</code> to keep the literal. See the literal-types and widening notes (chapter 01, note 03) for details.</p></div>
         </article>
       </section>
 
@@ -216,7 +218,9 @@ interface ChaiRecipe {
 }
 
 const props = defineProps&lt;{ recipe: ChaiRecipe }&gt;();
-// props.recipe.tea = 'lemon'  // ❌ props are readonly in Vue
+// Don't mutate props. Props are shallow-readonly:
+// props.recipe = {...} // ❌ cannot replace the prop
+// props.recipe.tea = 'lemon' // compiles, but mutates shared parent state
 &lt;/script&gt;</code></pre>
           <div class="framework-label react">⚛️ React — Optional Props &amp; Literal Union</div>
           <pre><code class="language-tsx">type TeaType = 'masala' | 'ginger' | 'lemon';

@@ -130,7 +130,7 @@ type Config = { host: string; port: number };
 const config = {
   host: "localhost",
   port: 3000,
-} satisfies Config;
+} as const satisfies Config;
 // config.host is still "localhost" (literal), not string</code></pre>
           <div class="callout"><p><code>satisfies</code> is the modern alternative to <code>as</code> for validation — it checks the shape without discarding literal types. Prefer it over <code>as</code> when you want both validation and precision.</p></div>
         </article>
@@ -139,7 +139,7 @@ const config = {
       <section id="never">
         <h2><code>never</code> — The Bottom Type</h2>
         <article>
-          <p><code>never</code> represents values that never occur. It's the bottom type — every type is assignable from <code>never</code>, but <code>never</code> is not assignable to anything except itself. Functions that throw, loop infinitely, or exit the process return <code>never</code>. Use it in exhaustive checks to catch missing branches.</p>
+          <p><code>never</code> represents values that never occur. It's the bottom type — <code>never</code> is assignable to every type, but only <code>never</code> is assignable to <code>never</code>. Functions that throw, loop infinitely, or exit the process return <code>never</code>. Use it in exhaustive checks to catch missing branches.</p>
           <pre><code class="language-typescript">function fail(msg: string): never {
   throw new Error(msg);
 }
@@ -203,6 +203,10 @@ function logMessage(msg: string): void {
   if (typeof obj.host !== "string") throw new Error("Invalid host");
   if (typeof obj.port !== "number") throw new Error("Invalid port");
   return { host: obj.host, port: obj.port };
+}
+
+function assertNever(x: never): never {
+  throw new Error(`Unhandled case: ${x}`);
 }
 
 // Exhaustive check

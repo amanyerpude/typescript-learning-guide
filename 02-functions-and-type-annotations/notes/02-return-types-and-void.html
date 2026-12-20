@@ -146,9 +146,9 @@ function makeOrder(order: string) {
 }
 
 // Tomorrow someone adds a fallback:
-function makeOrder(order: string) {
+function makeOrderV2(order: string) {
   if (!order) return null;
-  if (order === "today") return { express: true }; // inferred type silently widens!
+  if (order === "today") return { express: true }; // inferred return type silently changes!
   return order;
 }
 
@@ -233,9 +233,9 @@ const v = f1(); // v: void — the type system says "nothing usable came back"</
   throw new Error(message);
 }
 
-function requireChai(type: string): string {
+function requireChai(type: string | undefined): string {
   if (!type) fail("Chai type is required");
-  return type; // TypeScript knows this line is reachable only when type is a string
+  return type; // after fail() (never), type is narrowed to string
 }</code></pre>
           <p><code>never</code> also appears at the end of exhaustive checks, where it proves a union was handled completely — that story belongs to the narrowing lesson. For now, just remember the family: <code>void</code> = "returns nothing usable", <code>undefined</code> = "returns the value undefined", <code>never</code> = "doesn't return at all".</p>
         </article>
@@ -287,7 +287,10 @@ async function loadChai(id: number): Promise&lt;{ name: string; price: number }&
           <div class="comparison">
             <div class="wrong">
               <h4>❌ No return annotation, drifting body</h4>
-              <pre><code class="language-typescript">function getUser(id: number) {
+              <pre><code class="language-typescript">interface User { id: number; name: string }
+const users: User[] = []
+
+function getUser(id: number) {
   return users.find(u =&gt; u.id === id)
   // Inferred User | undefined — invisible to callers
 }
@@ -307,7 +310,7 @@ function total(a: number, b: number): number {
 }</code></pre>
             </div>
           </div>
-          <p>Two more traps. First, a function annotated <code>: number</code> whose body forgets a <code>return</code> on some path produces <code>undefined</code> at runtime — TypeScript flags this as "not all code paths return a value" the moment the annotation exists, which is exactly why the annotation pays for itself. Second, don't confuse the two void behaviors: <em>implementations</em> of <code>() =&gt; void</code> may return values (ignored), but a function <em>declared</em> <code>: void</code> may not.</p>
+          <p>Two more traps. First, a function annotated <code>: number</code> whose body forgets a <code>return</code> on some path <em>would</em> produce <code>undefined</code> at runtime — but TypeScript flags it as "not all code paths return a value" the moment the annotation exists, so it never ships. That's exactly why the annotation pays for itself. Second, don't confuse the two void behaviors: <em>implementations</em> of <code>() =&gt; void</code> may return values (ignored), but a function <em>declared</em> <code>: void</code> may not.</p>
           <p><strong>Up next:</strong> inputs are labeled and outputs are promised — but real callers don't always supply every argument. The next note covers the three ways to build flexibility into a parameter list: optional, default, and rest parameters.</p>
         </article>
       </section>

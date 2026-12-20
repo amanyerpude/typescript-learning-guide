@@ -101,6 +101,7 @@
             <div class="card"><h4>Readability</h4><p>The signature documents what the code expects and returns.</p></div>
             <div class="card"><h4>Tooling</h4><p>Accurate autocomplete, refactoring, and go-to-definition.</p></div>
           </div>
+          <div class="callout"><p>Annotations are <strong>compile-time only</strong>: they are erased when TypeScript becomes JavaScript. They document and check your code; they do not validate data at runtime.</p></div>
         </article>
       </section>
 
@@ -112,6 +113,7 @@
           <pre><code class="language-typescript">let age: number = 30;
 let isActive: boolean = true;
 let name: string = "Ada";</code></pre>
+          <p>These annotations are usually optional — TypeScript infers them from the initializer. Keep them when there is no value yet (<code>let age: number;</code>) or when you want to constrain what can be assigned.</p>
         </article>
 
         <article id="s-functions">
@@ -164,18 +166,18 @@ function onClick(handler: Handler): void {
         <h2>Where to Put Annotations</h2>
         <p class="lede">Annotate at <strong>boundaries</strong> — the gates where data enters and leaves.</p>
         <div class="comparison">
-          <div class="right">
-            <h4>✅ Annotated — checks at the boundary</h4>
-            <pre><code class="language-typescript">function fetchUser(id: number): Promise&lt;User&gt; { /* ... */ }
-function saveUser(user: User): Promise&lt;void&gt; { /* ... */ }
-function updateUser(id: number, changes: Partial&lt;User&gt;): User { /* ... */ }</code></pre>
-          </div>
           <div class="wrong">
             <h4>❌ No annotations — implicit <code>any</code></h4>
             <pre><code class="language-typescript">function fetchUser(id) {
   return fetch(`/api/users/${id}`)
     .then((r) =&gt; r.json());
 }</code></pre>
+          </div>
+          <div class="right">
+            <h4>✅ Annotated — checks at the boundary</h4>
+            <pre><code class="language-typescript">function fetchUser(id: number): Promise&lt;User&gt; { /* ... */ }
+function saveUser(user: User): Promise&lt;void&gt; { /* ... */ }
+function updateUser(id: number, changes: Partial&lt;User&gt;): User { /* ... */ }</code></pre>
           </div>
         </div>
         <div class="callout"><p>Enable <code>noImplicitAny</code> (and <code>strict</code>) in <code>tsconfig.json</code> so the second version is a compile error instead of a silent loss of safety.</p></div>
@@ -191,7 +193,12 @@ interface Props {
   count?: number;
 }
 const props = defineProps&lt;Props&gt;();
-&lt;/script&gt;</code></pre>
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;h1&gt;{{ props.title }}&lt;/h1&gt;
+  &lt;p v-if="props.count"&gt;{{ props.count }} items&lt;/p&gt;
+&lt;/template&gt;</code></pre>
           <div class="framework-label react">⚛️ React — typed props</div>
           <pre><code class="language-tsx">interface ButtonProps {
   label: string;
@@ -199,9 +206,18 @@ const props = defineProps&lt;Props&gt;();
   size?: "sm" | "md" | "lg";
 }
 
-function Button({ label, onClick, size }: ButtonProps) {
-  return &lt;button className={size} onClick={onClick}&gt;{label}&lt;/button&gt;;
-}</code></pre>
+function Button({ label, onClick, size = "md" }: ButtonProps) {
+  return (
+    &lt;button className={`btn btn-${size}`} onClick={onClick}&gt;
+      {label}
+    &lt;/button&gt;
+  );
+}
+
+// Usage — checked at the call site
+&lt;Button label="Save" onClick={save} /&gt;
+&lt;Button label="Delete" onClick={remove} size="sm" /&gt;
+&lt;Button label="Oops" onClick={save} size="xl" /&gt;  // ❌ "xl" is not allowed</code></pre>
         </article>
       </section>
 

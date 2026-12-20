@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Interview Prep — Learning Guide</title>
+  <meta name="description" content="Interview prep for TypeScript type assertions, unknown and never: how each question is asked, a spoken answer to say out loud, the example to give, likely follow-ups, and the traps to avoid.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" id="prism-theme" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+  <style>
+    :root{--bg:#fff;--text:#1a1a2e;--muted:#6a7282;--code-bg:#f8f9fa;--border:#e1e4e8;--accent:#2b6cb0;--accent-soft:#ebf4ff;--success:#276749;--success-soft:#f0fff4;--warning:#b7791f;--warning-soft:#fffaf0;--error:#c53030;--error-soft:#fff5f5;--card-bg:#fafafa;--toc-bg:#f6f8fa}
+    [data-theme="dark"]{--bg:#0d1117;--text:#e6edf3;--muted:#8b949e;--code-bg:#161b22;--border:#30363d;--accent:#58a6ff;--accent-soft:#1a3a5c;--success:#3fb950;--success-soft:#0d2818;--warning:#d29922;--warning-soft:#2d2006;--error:#f85149;--error-soft:#2d1010;--card-bg:#161b22;--toc-bg:#0d1117}
+    *{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+    .layout{display:flex;gap:2rem}
+    .toc{flex-shrink:0;width:240px;position:sticky;top:1rem;align-self:flex-start}
+    .toc nav{background:var(--toc-bg);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .toc h4{margin:0 0 .75rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem}
+    .toc li{margin-bottom:.35rem}
+    .toc a{color:var(--text);text-decoration:none;display:block;padding:.2rem .5rem;border-radius:4px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent)}
+    main.content{flex:1;min-width:0}
+    header{position:relative}
+    header h1{margin:0;font-size:2.1rem}
+    .subtitle{color:var(--muted);margin:.25rem 0 0;font-size:1rem}
+    .crumb{margin:0 0 .5rem;font-size:.85rem}
+    .crumb a{color:var(--accent);text-decoration:none}
+    #theme-toggle{position:absolute;top:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;cursor:pointer;font-size:1.2rem;line-height:1}
+    #theme-toggle:hover{border-color:var(--accent)}
+    .progress-bar{height:3px;background:var(--accent);width:0%;transition:width .3s;position:fixed;top:0;left:0;z-index:999}
+    section{margin-bottom:3rem;scroll-margin-top:5rem}
+    section h2{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem;margin-bottom:1.5rem}
+    article h3{font-size:1.2rem;color:var(--accent);margin-bottom:.5rem}
+    p{line-height:1.7}
+    .lede{color:var(--muted);margin-bottom:1.5rem}
+    .mental-model{background:var(--warning-soft);border-left:4px solid var(--warning);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .mental-model h4{margin:0 0 .25rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--warning)}
+    .mental-model p{margin:0;font-style:italic;color:var(--text)}
+    .callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .callout p{margin:0}
+    pre[class*="language-"]{background:var(--code-bg)!important;border:1px solid var(--border)!important;border-radius:8px!important;margin:.75rem 0!important;padding:1rem!important;overflow-x:auto}
+    code[class*="language-"]{color:var(--text)!important;font-family:"SF Mono","Fira Code","Monaco",monospace!important;font-size:.85rem!important;line-height:1.6!important}
+    :not(pre)>code{background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:.15em .4em;font-size:.9em}
+    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    .comparison .wrong{background:var(--error-soft);border:1px solid var(--error);border-radius:8px;padding:1rem;min-width:0}
+    .comparison .right{background:var(--success-soft);border:1px solid var(--success);border-radius:8px;padding:1rem;min-width:0}
+    .comparison h4{margin:0 0 .5rem;font-size:.95rem}
+    .wrong h4{color:var(--error)}.right h4{color:var(--success)}
+    .comparison pre[class*="language-"]{max-width:100%;box-sizing:border-box}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+    .card h4{margin:0 0 .5rem;font-size:1rem}
+    .card p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+    th,td{border:1px solid var(--border);padding:.55rem .75rem;text-align:left;vertical-align:top}
+    th{background:var(--card-bg)}
+    footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent)}
+    .section-nav{display:flex;justify-content:space-between;margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .section-nav a{text-decoration:none;color:var(--accent);font-weight:500}
+    /* Interview question cards */
+    .iq{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin:1.25rem 0}
+    .iq h3{display:block;margin:0 0 .75rem;font-size:1.1rem;color:var(--text)}
+    .iq-meta{margin:0 0 .4rem}
+    .lvl{display:inline-block;font-size:.68rem;padding:.15rem .55rem;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+    .lvl.warm{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+    .lvl.core{background:var(--warning-soft);color:var(--warning);border:1px solid var(--warning)}
+    .lvl.senior{background:var(--error-soft);color:var(--error);border:1px solid var(--error)}
+    .asked{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+    .say{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.85rem 1.15rem;border-radius:0 6px 6px 0;margin:1rem 0}
+    .say h4{margin:0 0 .35rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+    .say p{margin:0}
+    .follow{margin:.5rem 0;padding-left:1.25rem;font-size:.92rem}
+    .follow li{margin-bottom:.4rem}
+    .trap{background:var(--error-soft);border-left:4px solid var(--error);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0;font-size:.92rem}
+    .trap strong{color:var(--error)}
+    @media (max-width:1024px){.layout{flex-direction:column}.toc{width:100%;position:static}.toc nav{display:none}.toc nav.open{display:block}.comparison{grid-template-columns:1fr}.toc-toggle{display:inline-flex;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:.3rem .75rem;cursor:pointer;font-size:.9rem;margin-bottom:1rem}}
+    .toc-toggle{display:none}
+  </style>
+  <script>
+    (function(){var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));})();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="container">
+    <div>
+      <p class="crumb"><a href="../index.html">← 09 · Type Assertion, unknown &amp; never</a> · Notes</p>
+      <h1>Interview Prep</h1>
+      <p class="subtitle">How assertion, unknown and never questions get asked — and how to answer them out loud</p>
+    </div>
+    <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+  <div class="container layout">
+    <aside class="toc">
+      <button class="toc-toggle" id="tocToggle">☰ Contents</button>
+      <nav id="tocNav"><h4>On This Page</h4><ul id="tocList"></ul></nav>
+    </aside>
+    <main class="content">
+
+      <section id="how-to-answer">
+        <h2>How to Answer</h2>
+        <p class="lede">The definition is only the entry ticket. What separates a memorized answer from an experienced one is the example and the caveat. Use the same four beats for every question on this page.</p>
+        <article>
+          <div class="card-grid">
+            <div class="card"><h4>1 · Name it</h4><p>One precise sentence. “<code>unknown</code> is the top type: everything is assignable to it, but you can do nothing with it until you narrow.”</p></div>
+            <div class="card"><h4>2 · Say why</h4><p>The problem it solves. “It makes the compiler force validation at the boundary, where <code>any</code> would silently opt out.”</p></div>
+            <div class="card"><h4>3 · Show it</h4><p>The smallest example that proves the point. “Two lines: <code>raw: unknown</code> from <code>JSON.parse</code>, then a <code>typeof</code> guard before touching a property.”</p></div>
+            <div class="card"><h4>4 · Close the edge</h4><p>The caveat before they ask. “The catch is that <code>as</code> is compile-time only, so an assertion is a promise you still have to keep at runtime.”</p></div>
+          </div>
+
+          <table>
+            <thead><tr><th>They're listening for</th><th>What it sounds like</th></tr></thead>
+            <tbody>
+              <tr><td>Precision</td><td>You use the language's own terms: top type, bottom type, assertion, assertion signature, <code>satisfies</code>, narrowing, exhaustiveness.</td></tr>
+              <tr><td>Judgment</td><td>You say <em>when</em> to use it: <code>unknown</code> for external data, <code>satisfies</code> for validation, <code>as</code> only after a check, <code>never</code> to seal a union.</td></tr>
+              <tr><td>Evidence</td><td>A small parse function: <code>unknown</code> in, guards, one assert at the boundary, <code>assertNever</code> at the end.</td></tr>
+              <tr><td>Edges</td><td>The caveat you volunteer: <code>never</code> vs <code>void</code>, <code>as const</code> only on literals, <code>as any</code> defeats <code>unknown</code>, double assertions are a smell.</td></tr>
+            </tbody>
+          </table>
+
+          <div class="mental-model"><h4>💡 Mental Model</h4><p>“An answer here is a pipeline in miniature: boundary, proof, promise, seal. Say where each type sits in it.”</p></div>
+
+          <div class="callout"><p><strong>Practice mode:</strong> cover the answer block with your hand, say your version out loud, then uncover and compare. Target 30–60 seconds per answer.</p></div>
+        </article>
+      </section>
+
+      <section id="warm-ups">
+        <h2>Warm-Ups</h2>
+
+        <article class="iq" id="w1-unknown-vs-any">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>unknown</code> vs <code>any</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>unknown</code> and <code>any</code>?” · “Why prefer <code>unknown</code> for API data?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>Both accept every value, but they differ on the way out. <code>unknown</code> is the top type: everything assigns to it, and you can't use it until you narrow it with <code>typeof</code>, <code>instanceof</code> or a custom guard. <code>any</code> is an escape hatch: it assigns anywhere and allows anything, so errors move to runtime. For external data — <code>fetch</code>, <code>JSON.parse</code>, user input — I want <code>unknown</code>, because it forces the validation I'd otherwise forget.</p>
+          </div>
+
+          <pre><code class="language-typescript">function parseUnknown(data: unknown): string {
+  if (typeof data === "string") {
+    return data.toUpperCase(); // ✅ narrowed
+  }
+  // data.toUpperCase(); // ❌ 'data' is of type 'unknown' (TS18046)
+  return "not a string";
+}
+
+function parseAny(data: any): string {
+  return data.toUpperCase(); // ⚠️ compiles, crashes if data isn't a string
+}
+
+console.log(parseUnknown("chai"), parseAny("chai"));</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Is <code>unknown</code> assignable to <code>string</code>?”</strong> No — you must narrow first.</li>
+            <li><strong>“Where does <code>unknown</code> come from in practice?”</strong> <code>JSON.parse</code> returns <code>any</code>; annotate the result as <code>unknown</code> at the boundary.</li>
+            <li><strong>“What does <code>strict</code> do here?”</strong> <code>noImplicitAny</code> stops unannotated parameters from silently becoming <code>any</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>unknown</code> is just <code>any</code> with a different name.” <em>Why:</em> the whole difference is what you're allowed to do without narrowing.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>any</code>: in and out freely. <code>unknown</code>: in freely, out only after proof.”</p></div>
+        </article>
+
+        <article class="iq" id="w2-as-assertion">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3>What <code>as</code> actually does</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>as</code> do?” · “Does a cast convert the value?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>as</code> tells the compiler to treat a value as a type I claim — it's a compile-time relabel, with no conversion and no runtime check. If I'm right, I've helped the compiler where it couldn't infer; if I'm wrong, nothing stops me and the crash moves to runtime. I use it where I genuinely know more: <code>getElementById</code> returns <code>HTMLElement | null</code>, and I know the id refers to an input. Otherwise I narrow instead.</p>
+          </div>
+
+          <pre><code class="language-typescript">const raw = document.getElementById("email");
+// raw: HTMLElement | null
+const input = raw as HTMLInputElement; // you promise it's an input
+input.value = "user@example.com";      // ✅ compiles
+
+// `as` never converts or checks at runtime:
+const value = "42" as unknown as number; // compiles…
+console.log(value + 1);                 // …but at runtime: "421"
+
+// const x = "hello" as number; // ❌ neither type overlaps (TS2352)
+
+console.log(input.value);</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why did <code>as unknown as T</code> compile when <code>as T</code> didn't?”</strong> Assertions need comparable types; <code>unknown</code> is comparable to everything.</li>
+            <li><strong>“Does <code>as</code> silence errors forever?”</strong> No — it only changes the static type; runtime behavior is unchanged.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>as</code> converts the value to that type.” <em>Why:</em> it converts nothing at runtime — <code>"42" as unknown as number</code> is still a string.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>as</code> is a signed affidavit, not a transformation.”</p></div>
+        </article>
+
+        <article class="iq" id="w3-never-vs-void">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>never</code> vs <code>void</code> vs <code>undefined</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What's the difference between <code>never</code> and <code>void</code>?” · “When does a function return <code>never</code>?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>void</code> means the return value is unusable — a function that returns <code>undefined</code>, like a logger. <code>never</code> means there is no return at all: it throws, loops forever, or exits. <code>never</code> is the bottom type, assignable to everything, which is what makes it useful in exhaustiveness checks. A function that logs and forgets to throw is not <code>never</code> — the compiler rejects it: a function returning <code>never</code> cannot have a reachable end point.</p>
+          </div>
+
+          <pre><code class="language-typescript">function fail(msg: string): never {
+  throw new Error(msg);
+}
+
+function logMessage(msg: string): void {
+  console.log(msg); // returns undefined
+}
+
+// never is assignable to every type:
+function getChai(): string {
+  if (Math.random() &gt; 0.5) return "masala";
+  return fail("no chai"); // ✅ never satisfies the return type
+}
+
+// function forgotToThrow(msg: string): never {
+//   console.error(msg); // ❌ a never function cannot reach its end (TS2534)
+// }
+
+logMessage(getChai());</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Where else does <code>never</code> appear?”</strong> Unreachable branches, impossible intersections, and filtered conditional types like <code>Exclude</code>.</li>
+            <li><strong>“Can a <code>never</code> function be used in an expression?”</strong> Yes — <code>never</code> is assignable to every type, which is why <code>return fail()</code> type-checks.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>never</code> and <code>void</code> are the same in a callback.” <em>Why:</em> a <code>void</code> callback may return; a <code>never</code> callback must not.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>void</code> = returns nothing useful; <code>never</code> = never returns.”</p></div>
+        </article>
+
+        <article class="iq" id="w4-as-const">
+          <p class="iq-meta"><span class="lvl warm">🟢 Warm-up</span></p>
+          <h3><code>as const</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>as const</code> do?” · “Why does my array become readonly?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>as const</code> asks for the narrowest possible type: string literals stay literal, arrays become readonly tuples, and object properties become readonly. That's how <code>const roles = ["admin", "editor"] as const</code> gives me a literal union via <code>(typeof roles)[number]</code> — which <code>string[]</code> can't, because it widens to <code>string</code>. It applies only to literal expressions, not variables, and it's compile-time only: the runtime array is unchanged and still mutable.</p>
+          </div>
+
+          <pre><code class="language-typescript">const roles = ["admin", "editor", "viewer"] as const;
+type Role = (typeof roles)[number]; // "admin" | "editor" | "viewer"
+
+function checkRole(role: Role): string {
+  return role.toUpperCase();
+}
+checkRole("admin"); // ✅
+
+// Without as const the array widens:
+const loose = ["admin", "editor"];
+type LooseRole = (typeof loose)[number]; // string
+
+// as const needs a literal expression:
+let size = "large";
+// const bad = size as const; // ❌ only literals and enum refs (TS1355)
+
+const looseRole: LooseRole = "anything";
+console.log(roles, checkRole("editor"), looseRole);</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why can't I write <code>variable as const</code>?”</strong> The assertion needs a literal expression; a variable has already widened (TS1355).</li>
+            <li><strong>“<code>as const</code> vs <code>Readonly&lt;T&gt;</code>?”</strong> <code>as const</code> applies to a value and goes deep; <code>Readonly&lt;T&gt;</code> is a type-level map, one level.</li>
+            <li><strong>“Does it freeze at runtime?”</strong> No — <code>Object.freeze</code> is the runtime tool.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>as const</code> makes the value immutable.” <em>Why:</em> it makes the type readonly; the runtime object is untouched.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>as const</code> = ‘take me literally’ — literals, tuples, readonly.”</p></div>
+        </article>
+      </section>
+
+      <section id="core">
+        <h2>Core Questions</h2>
+
+        <article class="iq" id="c1-defensive-pipeline">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>The defensive pipeline: <code>unknown</code> → narrow → assert → <code>never</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you safely handle data from an API?” · “Walk me through your validation pattern.”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>I treat the boundary as untrusted: type the incoming value as <code>unknown</code>, narrow it with guards, and only assert after the checks. Check it's an object and not null, check each property with <code>typeof</code>, then return a constructed object. Then I seal the other side with <code>never</code>: a switch on a discriminated union ends in <code>assertNever</code>, so a new variant becomes a compile error instead of a runtime surprise.</p>
+          </div>
+
+          <pre><code class="language-typescript">function parseConfig(raw: unknown): { host: string; port: number } {
+  if (typeof raw !== "object" || raw === null) {
+    throw new Error("Expected an object");
+  }
+  const obj = raw as Record&lt;string, unknown&gt;; // assert only after the guard
+  if (typeof obj.host !== "string") throw new Error("Invalid host");
+  if (typeof obj.port !== "number") throw new Error("Invalid port");
+  return { host: obj.host, port: obj.port };
+}
+
+type Status = "idle" | "loading" | "success";
+function assertNever(x: never): never {
+  throw new Error(`Unhandled case: ${JSON.stringify(x)}`);
+}
+function getMessage(s: Status): string {
+  switch (s) {
+    case "idle": return "Waiting";
+    case "loading": return "Fetching...";
+    case "success": return "Done!";
+    default: return assertNever(s); // 🔒 all cases covered
+  }
+}
+console.log(parseConfig({ host: "localhost", port: 3000 }), getMessage("idle"));</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why assert after the checks at all?”</strong> To hand back the interface type; the checks proved the shape.</li>
+            <li><strong>“What would you use in production?”</strong> A schema validator like Zod; the type-level pattern is the same.</li>
+            <li><strong>“Where does <code>never</code> sit in the pipeline?”</strong> It proves the union is exhausted.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “I cast the response to the interface.” <em>Why:</em> that skips every check and trusts the network.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>unknown</code> in → prove → assert once → <code>never</code> seals.”</p></div>
+        </article>
+
+        <article class="iq" id="c2-exhaustiveness">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Exhaustiveness with <code>never</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you make a switch exhaustive?” · “What happens when a new union member is added?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>In the default branch I assign the remaining value to <code>never</code>: <code>const _exhaustive: never = s</code>. If every case is handled, <code>s</code> is <code>never</code> there and it compiles. The moment someone adds a variant, <code>s</code> is that variant in the default branch, the assignment fails, and the build breaks — exactly the reminder I want. I keep an <code>assertNever</code> helper so the default branch also throws at runtime, in case untyped data violates the type.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "rectangle"; width: number; height: number };
+
+function area(s: Shape): number {
+  switch (s.kind) {
+    case "circle": return Math.PI * s.radius ** 2;
+    case "rectangle": return s.width * s.height;
+    default: {
+      const _exhaustive: never = s; // ✅ s is never here
+      return _exhaustive;
+    }
+  }
+}
+
+// Add a variant and the check breaks:
+// type Shape2 = Shape | { kind: "triangle"; base: number; height: number };
+// declare const s2: Shape2;
+// const _exhaustive: never = s2; // ❌ still could be triangle (TS2322)
+
+console.log(area({ kind: "circle", radius: 1 }));</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why does the assignment work?”</strong> <code>never</code> is the empty type; a leftover union member isn't assignable to it.</li>
+            <li><strong>“Does the default branch need to return?”</strong> If the function returns a value, yes: <code>return assertNever(s)</code>, since <code>never</code> is assignable to the return type.</li>
+            <li><strong>“What about if/else instead of switch?”</strong> Same idea: end with <code>const _x: never = s</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>default: throw</code> is enough.” <em>Why:</em> a throw doesn't fail the build when a variant is added; the <code>never</code> assignment does.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>never</code> in the default branch = a compile-time alarm for a missing case.”</p></div>
+        </article>
+
+        <article class="iq" id="c3-satisfies">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3><code>satisfies</code> vs annotation vs <code>as</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “What does <code>satisfies</code> do?” · “<code>satisfies</code> vs <code>as</code>?” · “<code>satisfies</code> vs a type annotation?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A type annotation checks the value and widens it to the annotated type. <code>satisfies</code> checks the same compatibility but keeps the expression's own inferred type — so a tuple stays a tuple. <code>as</code> is different again: it's an assertion, it doesn't validate, it just tells the compiler to believe me. So for config objects I use <code>satisfies</code>: I get an error if a field is wrong, and I keep precise types for later.</p>
+          </div>
+
+          <pre><code class="language-typescript">type Colors = "red" | "green" | "blue";
+type RGB = [red: number, green: number, blue: number];
+type Palette = Record&lt;Colors, string | RGB&gt;;
+
+// Annotating validates but loses the precise inferred type:
+const annotated: Palette = {
+  red: [255, 0, 0],
+  green: "#00ff00",
+  blue: [0, 0, 255],
+};
+const annotatedRed = annotated.red[0]; // string | number
+
+// satisfies validates and keeps it:
+const palette = {
+  red: [255, 0, 0],
+  green: "#00ff00",
+  blue: [0, 0, 255],
+} satisfies Palette;
+const paletteRed = palette.red[0]; // number ✅
+
+// const bad = { red: [255, 0], green: "#00ff00", blue: [0, 0, 255] } satisfies Palette; // ❌ red is not RGB
+
+console.log(annotatedRed, paletteRed);</code></pre>
+
+          <ul class="follow">
+            <li><strong>“When do you still need an annotation?”</strong> When you want the value exposed as the general type, e.g. a function parameter or a mutable collection.</li>
+            <li><strong>“Does <code>satisfies</code> exist at runtime?”</strong> No, it's erased entirely.</li>
+            <li><strong>“How do you combine it with <code>as const</code>?”</strong> <code>{ ... } as const satisfies Config</code> — literals preserved and checked.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>satisfies</code> is just <code>as</code> with a different keyword.” <em>Why:</em> <code>as</code> skips validation; <code>satisfies</code> runs it.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“Annotation: check and widen. <code>satisfies</code>: check and keep. <code>as</code>: don't check, just claim.”</p></div>
+        </article>
+
+        <article class="iq" id="c4-double-assertion">
+          <p class="iq-meta"><span class="lvl core">🟡 Core</span></p>
+          <h3>Double assertions: <code>as unknown as T</code></h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why do I need <code>as unknown as T</code>?” · “When is a double assertion OK?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>A single assertion only works when the types are comparable — string to number isn't, so the compiler rejects it. Inserting <code>unknown</code> makes everything comparable, which is exactly why it's dangerous: <code>as unknown as T</code> is overriding the checker twice with no new evidence. I use it at a boundary after runtime validation, or when a library's types are wrong but the runtime fact is known, with a comment explaining why. Never to silence an error I don't understand.</p>
+          </div>
+
+          <pre><code class="language-typescript">const value: unknown = "chai";
+const str = value as string; // ✅ unknown narrows to anything
+
+// const num = str as number;  // ❌ string and number don't overlap (TS2352)
+const num = str as unknown as number; // ✅ compiles… but it's a lie
+
+// The safer move is narrowing:
+function toNumber(v: unknown): number | null {
+  return typeof v === "number" ? v : null;
+}
+console.log(num + 1, toNumber(value));</code></pre>
+
+          <ul class="follow">
+            <li><strong>“What's the error code for a bad single assertion?”</strong> TS2352: “Conversion of type X to type Y may be a mistake…”.</li>
+            <li><strong>“What's the alternative?”</strong> Narrow properly, use a schema validator, or fix the library's types.</li>
+            <li><strong>“Is <code>as any as T</code> the same?”</strong> Practically yes, but <code>any</code> disables checking downstream of the expression; <code>unknown</code> is the more contained version.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A double assertion is the safe version of <code>as</code>.” <em>Why:</em> it's less safe — it removes the comparability check.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“One <code>as</code> = a claim; two = a claim with the evidence check turned off.”</p></div>
+        </article>
+      </section>
+
+      <section id="senior">
+        <h2>Senior Follow-Ups</h2>
+
+        <article class="iq" id="s1-assertion-signatures">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Assertion signatures</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “How do you type an assert function?” · “Why doesn't my arrow assertion narrow?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p>An assertion signature is the return type <code>asserts condition</code>, like <code>asserts value is NonNullable&lt;T&gt;</code>. After the call, TypeScript narrows the argument for the rest of the scope — but only if the function is declared with an explicit type. A function declaration with the return annotation works; an arrow stored in a variable needs the <em>variable</em> annotated, or calls fail with TS2775. That's how I write <code>assertExists</code> for route params or DOM lookups: it throws on <code>null</code> and the type narrows afterwards.</p>
+          </div>
+
+          <pre><code class="language-typescript">function assertExists&lt;T&gt;(value: T): asserts value is NonNullable&lt;T&gt; {
+  if (value === null || value === undefined) {
+    throw new Error(`Expected non-null value, got ${value}`);
+  }
+}
+
+function getLength(input: string | null | undefined): number {
+  assertExists(input);
+  return input.length; // ✅ input is string
+}
+
+// An arrow assertion needs an explicit annotation on the const:
+const assertIsString = (x: unknown): asserts x is string =&gt; {
+  if (typeof x !== "string") throw new Error("not a string");
+};
+// assertIsString(v); // ❌ TS2775: call target has no explicit type
+
+const assertIsString2: (x: unknown) =&gt; asserts x is string = (x) =&gt; {
+  if (typeof x !== "string") throw new Error("not a string");
+};
+declare const v: unknown;
+assertIsString2(v);
+const s: string = v; // ✅ narrowed to string
+
+console.log(getLength("chai"));</code></pre>
+
+          <ul class="follow">
+            <li><strong>“How is it different from a type predicate?”</strong> A predicate returns a boolean and you branch on it; an assertion returns <code>void</code> and narrows just by being called.</li>
+            <li><strong>“Does it narrow every variable?”</strong> No — only the argument passed, and only where the call definitely happens.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “A boolean <code>isNonNull</code> check narrows automatically.” <em>Why:</em> you need a type predicate (<code>value is T</code>) and you must branch on the result.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>asserts x is T</code> = ‘if this call returns, <code>x</code> is <code>T</code>’.”</p></div>
+        </article>
+
+        <article class="iq" id="s2-never-conditional">
+          <p class="iq-meta"><span class="lvl senior">🔴 Senior follow-up</span></p>
+          <h3>Why <code>never</code> makes exhaustiveness work</h3>
+          <p class="asked"><strong>🎤 Asked as:</strong> “Why is <code>never</code> used in <code>NonNullable</code>?” · “What does <code>never</code> do in a distributive conditional?”</p>
+
+          <div class="say">
+            <h4>🗣️ Say it like this</h4>
+            <p><code>never</code> is the empty union: the identity element for unions, so <code>string | never</code> is <code>string</code>. Conditional types distribute over unions, and a branch that yields <code>never</code> drops that member — that's how <code>Exclude</code> and <code>NonNullable</code> work: <code>T extends null | undefined ? never : T</code> filters out <code>null</code> and <code>undefined</code>. And because an exhausted union reduces to <code>never</code>, the <code>never</code> assignment in the default branch means “no members left”. <code>never</code> is both the empty type and the filter.</p>
+          </div>
+
+          <pre><code class="language-typescript">type NonNullish&lt;T&gt; = T extends null | undefined ? never : T;
+
+type A = NonNullish&lt;string | null&gt;;       // string
+type B = NonNullish&lt;number | undefined&gt;;  // number
+type C = NonNullish&lt;null | undefined&gt;;    // never
+
+// never is the identity element for unions:
+type D = string | never; // string
+
+// Distributive conditional types filter by producing never:
+type IsString&lt;T&gt; = T extends string ? T : never;
+type F = IsString&lt;string | number&gt;; // string
+
+// An exhausted union is never:
+type E = Exclude&lt;"a" | "b", "a" | "b"&gt;; // never
+
+const a: A = "chai";
+const b: B = 42;
+const d: D = "masala";
+const f: F = "ginger";
+declare const c: C;
+const e: E = c; // ✅ never is assignable to every type
+// const bad: C = "x"; // ❌ no value is assignable to never (TS2322)
+console.log(a, b, d, f, e);</code></pre>
+
+          <ul class="follow">
+            <li><strong>“Why is <code>never</code> assignable to everything?”</strong> There are no values of it, so the check is vacuously true (bottom type).</li>
+            <li><strong>“How do you stop distribution?”</strong> Wrap it: <code>[T] extends [null | undefined] ? ... : ...</code>.</li>
+          </ul>
+
+          <p class="trap"><strong>⚠️ Don't say:</strong> “<code>never</code> is the same as <code>undefined</code>.” <em>Why:</em> <code>undefined</code> is a value; <code>never</code> has no values at all.</p>
+
+          <div class="mental-model"><h4>🧠 Remember it as</h4><p>“<code>never</code> = the empty union: it disappears in a union and filters a distributive conditional.”</p></div>
+        </article>
+      </section>
+
+      <section id="rapid-round">
+        <h2>Rapid Round</h2>
+        <p class="lede">Cover the right column and answer each one in a single sentence.</p>
+        <table>
+          <thead><tr><th>Question</th><th>10-second answer</th></tr></thead>
+          <tbody>
+            <tr><td><code>unknown</code> vs <code>any</code>?</td><td>Both accept everything; <code>unknown</code> must be narrowed before use.</td></tr>
+            <tr><td><code>never</code> assignable to <code>string</code>?</td><td>Yes, vacuously — it's the bottom type.</td></tr>
+            <tr><td><code>string</code> assignable to <code>never</code>?</td><td>No.</td></tr>
+            <tr><td>Does <code>as</code> check anything at runtime?</td><td>No: no conversion, no validation.</td></tr>
+            <tr><td><code>satisfies</code> vs <code>as</code>?</td><td><code>satisfies</code> validates without widening; <code>as</code> doesn't validate.</td></tr>
+            <tr><td><code>never</code> vs <code>void</code>?</td><td><code>never</code> never returns; <code>void</code> returns nothing useful.</td></tr>
+            <tr><td>How do you exhaust a switch?</td><td><code>default: return assertNever(x)</code>.</td></tr>
+            <tr><td>Why doesn't an arrow assertion narrow?</td><td>It needs an explicit type annotation (TS2775).</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="remember">
+        <h2>Three Things to Remember</h2>
+        <div class="card-grid">
+          <div class="card"><h4>🔒 <code>unknown</code> at the boundary</h4><p>External data starts <code>unknown</code>; narrow before touching it. <code>any</code> is the escape hatch you'll regret.</p></div>
+          <div class="card"><h4>📝 <code>as</code> is a promise, <code>satisfies</code> is a check</h4><p>Prefer <code>satisfies</code> for validation, assert only after proving, and treat double assertions as a smell.</p></div>
+          <div class="card"><h4>🕳️ <code>never</code> seals the union</h4><p><code>default: assertNever(x)</code> turns a missing case into a compile error; <code>never</code> is also what makes <code>NonNullable</code> and <code>Exclude</code> work.</p></div>
+        </div>
+      </section>
+
+      <div class="section-nav">
+        <span><a href="02-cheatsheet.html">← Cheat Sheet</a></span>
+        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+      </div>
+      <footer>
+        <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+  <script>
+    Prism = window.Prism || {};
+    Prism.autoloader = Prism.autoloader || {};
+    Prism.plugins = Prism.plugins || {};
+    Prism.plugins.autoloader = Prism.plugins.autoloader || {};
+    Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1/components/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+  <script>
+    (function themeManager(){
+      var toggle=document.getElementById('theme-toggle');
+      var prismLink=document.getElementById('prism-theme');
+      var root=document.documentElement;
+      function updatePrism(t){prismLink.href=t==='dark'?'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css':'https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css';}
+      var current=root.getAttribute('data-theme');
+      toggle.textContent=current==='dark'?'☀️':'🌙';
+      updatePrism(current);
+      toggle.addEventListener('click',function(){
+        var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme',next);
+        localStorage.setItem('theme',next);
+        toggle.textContent=next==='dark'?'☀️':'🌙';
+        updatePrism(next);
+      });
+    })();
+    (function buildTOC(){
+      var tocList=document.getElementById('tocList');
+      var nodes=document.querySelectorAll('section[id],article[id]');
+      nodes.forEach(function(n){
+        var h=n.querySelector('h2,h3');if(!h)return;
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href='#'+n.id;a.textContent=h.textContent;li.appendChild(a);tocList.appendChild(li);
+      });
+      var links=tocList.querySelectorAll('a');
+      var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active')});
+          var active=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+          if(active)active.classList.add('active');
+        }});
+      },{rootMargin:'-80px 0px -50% 0px'});
+      nodes.forEach(function(n){obs.observe(n)});
+    })();
+    (function(){var b=document.getElementById('tocToggle');var n=document.getElementById('tocNav');if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});})();
+    (function(){var bar=document.getElementById('progressBar');window.addEventListener('scroll',function(){var t=window.scrollY;var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?(t/h)*100:0)+'%';});})();
+  </script>
+</body>
+</html>

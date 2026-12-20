@@ -391,7 +391,7 @@ function ChaiCard({ chai }: { chai: Chai }) {
 // &lt;ChaiCard chai={{ flavor: "masala" }} /&gt; // ❌ missing 'price'</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 2: Optional & readonly -->
@@ -432,7 +432,7 @@ const hasMilk = s.milk ?? false; // ✅ safe default</code></pre>
             <div class="framework-label vue">🟢 Vue 3 — Optional &amp; Readonly Props</div>
             <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
 interface ChaiShop {
-  readonly id: number; // props are readonly in Vue anyway
+  readonly id: number; // Vue props are only shallowly readonly
   name: string;
   milk?: boolean;
 }
@@ -455,7 +455,7 @@ function ChaiShopCard({ id, name, milk = false }: ChaiShopProps) {
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 3: Signatures -->
@@ -552,7 +552,7 @@ function Price({ apply }: PriceProps) {
 // &lt;Price apply={(p) =&gt; p * 0.5} /&gt; // ✅</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 4: Merging & extending -->
@@ -666,7 +666,7 @@ function Button({ variant = "solid", ...rest }: ButtonProps) {
 }</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 5: Generics -->
@@ -771,7 +771,7 @@ add("lemon");  // ✅
 // add(42);    // ❌ number is not a string</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 6: Generic interfaces & utility types -->
@@ -881,7 +881,7 @@ const chai = useApi&lt;{ flavor: string }&gt;('/api/chai');
 // chai?.flavor is typed</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 7: Constraints & defaults -->
@@ -988,7 +988,7 @@ function List&lt;T extends { id: string | number }&gt;({ items }: { items: T[] }
 // &lt;List items={[{ flavor: "masala" }]} /&gt;          // ❌ missing id</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
 
         <!-- Concept 8: Overloads vs generics, variance -->
@@ -1068,13 +1068,16 @@ type Handler = (c: Cup) =&gt; void;
 const handleAnyObject = (c: { capacity: number; material?: string }) =&gt; {};
 const h: Handler = handleAnyObject; // ✅ parameter is wider
 
-// Arrays of objects are covariant (safe here because Cup is readonly-ish):
+// Arrays of objects are covariant too:
 const cups: Cup[] = [bigCup];
 
 // The classic unsoundness: mutable arrays are covariant in TS
-const animals: { name: string }[] = [{ name: "cat" }];
-const dogs: { name: string; bark(): void }[] = [];
-animals.push(...[]); // TS allows assigning dogs → animals
+interface Animal { name: string }
+interface Dog extends Animal { bark(): void }
+const dogs: Dog[] = [];
+const animals: Animal[] = dogs; // ✅ assignable...
+animals.push({ name: "cat" });  // ...so a cat can enter the dogs array
+// dogs[0].bark();              // 💥 crashes: the cat has no bark()
 // This is a known, pragmatic unsoundness in TypeScript.</code></pre>
           </div>
 
@@ -1107,7 +1110,7 @@ function Chip&lt;K extends keyof VariantMap&gt;(props: { as: K } &amp; VariantMa
 // &lt;Chip as="button" label="Brew" onClick={fn} /&gt; // ✅ onClick required</code></pre>
           </div>
 
-          <a href="https://www.typescriptlang.org/play?#code/C4TwDgpgBAysBOBzYAKAhJAvFA3gKClEigF8g" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
+          <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener" class="btn-playground">🎮 Try in Playground</a>
         </article>
       </section>
 
@@ -1761,12 +1764,13 @@ const list: ApiResponse&lt;string[]&gt; = { status: 200, data: ["masala"] };</co
       <!-- ===== STUDY NOTES & SOURCES ===== -->
       <section id="study-notes">
         <h2>Study Notes &amp; Sources</h2>
-        <p class="section-intro">Quick-revision notes for this topic — three short pages that expand the guide with the finer rules — plus where the material comes from.</p>
+        <p class="section-intro">Quick-revision notes for this topic — four short pages that expand the guide with the finer rules — plus where the material comes from.</p>
 
         <div class="card-grid">
           <div class="card"><h4><a href="notes/01-interfaces.html">01 · Interfaces</a></h4><p>Object contracts, optional/readonly, function/method/index signatures, declaration merging, extending, framework examples.</p></div>
           <div class="card"><h4><a href="notes/02-generics.html">02 · Generics</a></h4><p>Type parameters, generic functions/interfaces/classes, constraints, utility types, <code>ApiResponse&lt;T&gt;</code>, framework examples.</p></div>
           <div class="card"><h4><a href="notes/03-cheatsheet.html">03 · Cheat Sheet</a></h4><p>Everything on one page — interface syntax, generics syntax, gotchas, rules of thumb.</p></div>
+          <div class="card"><h4><a href="notes/04-interview-prep.html">04 · Interview Prep</a></h4><p>How each question is asked, how to answer out loud, the example to give, follow-ups and traps.</p></div>
         </div>
 
         <h3>Reading List</h3>

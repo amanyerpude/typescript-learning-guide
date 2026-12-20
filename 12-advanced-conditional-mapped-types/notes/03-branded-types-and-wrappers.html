@@ -194,12 +194,20 @@ function describe&lt;T&gt;(s: AsyncState&lt;T&gt;): string {
         <article>
           <div class="framework-label vue">🟢 Vue 3 — Branded Store IDs</div>
           <pre><code class="language-vue">&lt;script setup lang="ts"&gt;
+import { useRoute } from 'vue-router';
+
 type Brand&lt;T, B&gt; = T &amp; { readonly __brand: B };
 type UserId = Brand&lt;string, "UserId"&gt;;
 
+function toUserId(raw: string): UserId {
+  if (!raw.startsWith("u_")) throw new Error("bad user id");
+  return raw as UserId; // validated at the boundary
+}
+
 const route = useRoute();
-// validated at the boundary, branded inside
-const userId = route.params.id as UserId;
+const raw = route.params.id;
+if (typeof raw !== "string") throw new Error("missing id");
+const userId = toUserId(raw);
 &lt;/script&gt;</code></pre>
           <div class="framework-label react">⚛️ React — Async State in a Component</div>
           <pre><code class="language-tsx">type AsyncState&lt;T&gt; =

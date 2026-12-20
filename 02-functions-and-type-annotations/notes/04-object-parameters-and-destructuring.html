@@ -179,11 +179,11 @@ function printChai(
   return upper ? text.toUpperCase() : text;
 }
 
-printChai("masala");                        // "- masala"
-printChai("masala", { upper: true });       // "- MASALA"
-printChai("masala", { prefix: "★" });       // "★ masala"</code></pre>
+printChai("masala", {});                   // "- masala"
+printChai("masala", { upper: true });      // "- MASALA"
+printChai("masala", { prefix: "★" });      // "★ masala"</code></pre>
           <h3>The <code>= {}</code> trick for the whole object</h3>
-          <p>There's a trap in the example above: <code>printChai("masala")</code> works only because destructuring received an object. If the second argument is omitted entirely, JavaScript tries to destructure <code>undefined</code> — and throws a <code>TypeError</code> at runtime. The fix is a default for the whole object:</p>
+          <p>There's a trap waiting if you try to omit that second argument: <code>printChai("masala")</code> doesn't compile (TS2554) because the parameter is required. If the type were loosened, JavaScript would try to destructure <code>undefined</code> and throw a <code>TypeError</code> at runtime. The fix is a default for the whole object:</p>
           <pre><code class="language-typescript">function printChaiSafe(
   name: string,
   { prefix = "-", upper = false }: PrintOptions = {}

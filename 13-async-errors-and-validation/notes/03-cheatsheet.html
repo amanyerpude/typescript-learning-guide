@@ -85,7 +85,7 @@
               <tr><td><code>Promise.allSettled([...])</code></td><td><code>PromiseSettledResult&lt;T&gt;[]</code></td><td>Never rejects</td></tr>
               <tr><td><code>Promise.race([...])</code></td><td>first settled <code>T</code></td><td>Value or rejection of the first</td></tr>
               <tr><td><code>Promise.any([...])</code></td><td>first fulfilled <code>T</code></td><td><code>AggregateError</code> if all reject</td></tr>
-              <tr><td><code>new AbortController()</code></td><td><code>AbortSignal</code></td><td>Pass <code>controller.signal</code> to fetch, call <code>abort()</code></td></tr>
+              <tr><td><code>new AbortController()</code></td><td><code>AbortController</code></td><td><code>controller.signal</code> is an <code>AbortSignal</code>; pass it to fetch, call <code>abort()</code></td></tr>
             </tbody>
           </table>
           <pre><code class="language-typescript">// Common snippet: cancellable request
@@ -103,7 +103,7 @@ try {
         <h2>Error Handling</h2>
         <article>
           <pre><code class="language-typescript">// catch gives unknown under strict
-try { ... } catch (e) {
+try { await risky(); } catch (e) {
   if (e instanceof Error) e.message;
   else if (typeof e === "string") e;
   else String(e);
@@ -155,7 +155,7 @@ z.array(Schema);
 z.enum(["a", "b"]);
 z.literal("loading");
 z.union([A, B]);
-z.discriminatedUnion("status", [ ... ]);
+z.discriminatedUnion("status", [/* object schemas */]);
 z.record(z.string(), z.number());
 z.tuple([z.string(), z.number()]);
 z.optional(Schema); // or Schema.optional()
@@ -195,7 +195,7 @@ async function request&lt;S extends z.ZodTypeAny&gt;(url: string, schema: S): Pr
 
       <div class="section-nav">
         <span><a href="02-errors-unknown-never-zod.html">← Errors &amp; Validation</a></span>
-        <span><a href="../index.html">Back to 13 · Async, Errors &amp; Validation →</a></span>
+        <span><a href="04-interview-prep.html">Next: Interview Prep →</a></span>
       </div>
       <footer>
         <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>

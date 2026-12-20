@@ -98,7 +98,7 @@
             <tr><td><code>"prop" in x</code></td><td>property presence on objects</td></tr>
             <tr><td><code>Array.isArray(x)</code></td><td>arrays</td></tr>
             <tr><td><code>x === null</code></td><td>null check</td></tr>
-            <tr><td><code>if (x)</code></td><td>truthiness (drops null/undefined/0/"")</td></tr>
+            <tr><td><code>if (x)</code></td><td>truthiness (drops every falsy value: <code>false</code>, <code>0</code>, <code>0n</code>, <code>""</code>, <code>NaN</code>, <code>null</code>, <code>undefined</code>)</td></tr>
             <tr><td><code>function isX(x): x is X</code></td><td>custom type predicate</td></tr>
             <tr><td><code>switch (x.kind)</code></td><td>discriminated union</td></tr>
           </tbody>
@@ -148,13 +148,13 @@ function handle(r: Result&lt;number&gt;) {
           <li><strong>Subsumption</strong> — <code>"auto" | string</code> collapses to <code>string</code>.</li>
           <li><strong><code>any</code> propagates</strong> — one <code>any</code> disables checking downstream.</li>
           <li><strong>Non-literal tags</strong> — <code>status: string</code> can't discriminate; use literals.</li>
-          <li><strong>Optional tags</strong> — useless for narrowing; keep tags required.</li>
+          <li><strong>Optional tags</strong> — break exhaustiveness and <code>in</code>-checks; keep tags required.</li>
         </ul>
       </section>
 
       <div class="section-nav">
         <span><a href="03-any-and-its-alternatives.html">← any &amp; Its Alternatives</a></span>
-        <span><a href="../index.html#study-notes">Sources &amp; Notes →</a></span>
+        <span><a href="05-interview-prep.html">Next: Interview Prep →</a></span>
       </div>
       <footer>
         <p>Notes based on the <a href="../index.html#study-notes">sources</a> · Part of the <a href="../index.html">TypeScript Learning Guide</a></p>
